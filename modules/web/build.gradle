@@ -9,6 +9,13 @@ android {
 ext {
     addons = [
             [
+                    name   : 'arac',
+                    icon   : 'arac',
+                    class  : 'me.aap.fermata.addon.web.AracAddon',
+                    order  : 1,
+                    enabled: true
+            ],
+            [
                     name : 'youtube',
                     icon : 'youtube',
                     class: 'me.aap.fermata.addon.web.yt.YoutubeAddon',

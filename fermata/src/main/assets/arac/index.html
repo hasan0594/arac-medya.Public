@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Araç</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+:root{--bg:#0B1020;--kart:#15203A;--kart2:#1B2848;--cizgi:#22304F;--yazi:#EEF2FA;--soluk:#9AA6BF;--vurgu:#3DDBC4;--uyari:#FFB547;--kirmizi:#FF6B6B}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--yazi);font-family:system-ui,Roboto,sans-serif}
+body{display:flex;flex-direction:column}
+nav{display:flex;gap:6px;padding:8px;background:#0F1628;border-bottom:1px solid var(--cizgi);overflow-x:auto}
+nav button{flex:1;min-width:84px;min-height:52px;border:0;border-radius:14px;background:transparent;color:var(--soluk);font-size:17px;font-weight:600}
+nav button.secili{background:var(--kart);color:var(--vurgu)}
+main{flex:1;position:relative;overflow:hidden}
+section{position:absolute;inset:0;overflow-y:auto;padding:14px;display:none}
+section.acik{display:block}
+#harita{padding:0}
+#map{position:absolute;inset:0}
+.kart{background:var(--kart);border-radius:18px;padding:16px;margin-bottom:12px}
+.satir{display:flex;align-items:center;gap:12px}
+.buyuk{font-size:44px;font-weight:700;line-height:1}
+.orta{font-size:22px;font-weight:600}
+.soluk{color:var(--soluk);font-size:15px}
+.dugme{min-height:56px;border:0;border-radius:16px;background:var(--vurgu);color:#0B1020;font-size:18px;font-weight:700;padding:0 20px}
+.dugme.ikincil{background:var(--kart2);color:var(--yazi)}
+.dugme.tehlike{background:var(--kirmizi);color:#fff}
+.izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.izgara button{min-height:64px;border:0;border-radius:16px;background:var(--kart);color:var(--yazi);font-size:17px;font-weight:600}
+.izgara button.secili{background:var(--vurgu);color:#0B1020}
+.liste .oge{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--cizgi)}
+.liste .oge:last-child{border-bottom:0}
+.liste .ad{font-size:18px;font-weight:600}
+.liste .git{min-width:56px;min-height:52px;border:0;border-radius:14px;background:var(--kart2);color:var(--vurgu);font-size:15px;font-weight:700}
+.uyari{background:#3A2A12;color:#FFE1B0;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:16px}
+.olcu{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+#surus .olcu{grid-template-columns:repeat(4,minmax(0,1fr))}
+.olcu .kart{margin:0;text-align:center}
+#harita-dugmeler{position:absolute;right:12px;bottom:16px;display:flex;flex-direction:column;gap:10px;z-index:5}
+#harita-dugmeler button{width:58px;height:58px;border-radius:50%;border:0;background:var(--kart);color:var(--vurgu);font-size:24px;box-shadow:0 2px 8px #0008}
+#hiz-rozet{position:absolute;left:12px;bottom:16px;z-index:5;background:var(--kart);border-radius:18px;padding:10px 16px;text-align:center;min-width:96px}
+.durum{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:6;background:var(--kart);padding:8px 14px;border-radius:999px;font-size:14px;color:var(--soluk);display:none}
+</style>
+</head>
+<body>
+<nav>
+  <button data-s="harita" class="secili">Harita</button>
+  <button data-s="yakin">Yakında</button>
+  <button data-s="park">Park</button>
+  <button data-s="surus">Sürüş</button>
+  <button data-s="hava">Hava</button>
+</nav>
+<main>
+  <section id="harita" class="acik">
+    <div id="map"></div>
+    <div class="durum" id="harita-durum"></div>
+    <div id="hiz-rozet"><div class="buyuk" id="rozet-hiz">0</div><div class="soluk">km/sa</div></div>
+    <div id="harita-dugmeler">
+      <button id="btn-konum" aria-label="Konumuma git">◎</button>
+    </div>
+  </section>
+
+  <section id="yakin">
+    <div class="izgara" id="kategoriler"></div>
+    <div class="kart liste" id="yakin-liste"><div class="soluk">Bir kategori seçin.</div></div>
+  </section>
+
+  <section id="park">
+    <div class="kart" id="park-bilgi"><div class="soluk">Kayıtlı park yeri yok.</div></div>
+    <div class="satir" style="flex-wrap:wrap">
+      <button class="dugme" id="btn-park-kaydet">Park yerimi kaydet</button>
+      <button class="dugme ikincil" id="btn-park-git">Arabama yürü</button>
+      <button class="dugme ikincil" id="btn-park-sil">Sil</button>
+    </div>
+  </section>
+
+  <section id="surus">
+    <div class="olcu" style="margin-bottom:12px">
+      <div class="kart"><div class="buyuk" id="s-hiz">0</div><div class="soluk">km/sa</div></div>
+      <div class="kart"><div class="buyuk" id="s-puan">100</div><div class="soluk">sürüş puanı</div></div>
+      <div class="kart"><div class="orta" id="s-mesafe">0,0 km</div><div class="soluk">mesafe</div></div>
+      <div class="kart"><div class="orta" id="s-sure">0 dk</div><div class="soluk">süre</div></div>
+      <div class="kart"><div class="orta" id="s-fren">0</div><div class="soluk">sert fren</div></div>
+      <div class="kart"><div class="orta" id="s-hizlanma">0</div><div class="soluk">ani hızlanma</div></div>
+      <div class="kart"><div class="orta" id="s-max">0</div><div class="soluk">en yüksek hız</div></div>
+      <div class="kart"><div class="orta" id="s-ort">0</div><div class="soluk">ortalama hız</div></div>
+    </div>
+    <div class="satir" style="margin-bottom:12px;flex-wrap:wrap">
+      <button class="dugme" id="btn-surus">Yolculuğu başlat</button>
+      <span class="soluk" id="s-durum">Araç 15 km/sa'yi geçince kendiliğinden başlar.</span>
+    </div>
+    <div class="kart liste" id="gecmis"></div>
+  </section>
+
+  <section id="hava">
+    <div id="hava-icerik"><div class="soluk">Konum bekleniyor…</div></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+// ---------- yardımcılar ----------
+const $ = (id) => document.getElementById(id);
+const sakla = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const oku = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const sayi = (n, b = 1) => n.toLocaleString("tr-TR", { minimumFractionDigits: b, maximumFractionDigits: b });
+const kac = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function mesafe(a, b) { // metre
+  const R = 6371000, r = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+const mesafeYazi = (m) => m < 1000 ? Math.round(m) + " m" : sayi(m / 1000) + " km";
+const yolTarifi = (lat, lon) => "google.navigation:q=" + lat + "," + lon;
+const wazeTarifi = (lat, lon) => "https://waze.com/ul?ll=" + lat + "," + lon + "&navigate=yes";
+
+// ---------- sekmeler ----------
+document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach((x) => x.classList.toggle("secili", x === b));
+  document.querySelectorAll("section").forEach((s) => s.classList.toggle("acik", s.id === b.dataset.s));
+  if (b.dataset.s === "harita" && harita) harita.resize();
+  if (b.dataset.s === "hava") havaGetir();
+});
+
+// ---------- konum ----------
+let konum = null; // {lat, lon, hiz(m/s), zaman}
+const dinleyiciler = [];
+function konumBasla() {
+  if (!navigator.geolocation) { durumYaz("Bu cihazda konum yok"); return; }
+  navigator.geolocation.watchPosition((p) => {
+    const c = p.coords;
+    const yeni = { lat: c.latitude, lon: c.longitude, dogruluk: c.accuracy, zaman: p.timestamp,
+      hiz: (c.speed != null && c.speed >= 0) ? c.speed : null };
+    if (yeni.hiz == null && konum) {
+      const dt = (yeni.zaman - konum.zaman) / 1000;
+      yeni.hiz = dt > 0 ? mesafe(konum, yeni) / dt : 0;
+    }
+    if (yeni.hiz == null) yeni.hiz = 0;
+    const onceki = konum; konum = yeni;
+    durumYaz("");
+    dinleyiciler.forEach((f) => f(yeni, onceki));
+  }, (e) => durumYaz(e.code === 1 ? "Konum izni verilmedi" : "Konum alınamıyor"),
+  { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
+}
+function durumYaz(t) { if (!t && !harita && !window.maplibregl) t = "Harita yüklenemedi (internet?)"; const d = $("harita-durum"); d.textContent = t; d.style.display = t ? "block" : "none"; }
+
+// ---------- harita ----------
+let harita = null, benimIsaret = null, ilkOdak = true;
+const yerIsaretleri = [];
+function haritaKur() {
+  if (!window.maplibregl) { durumYaz("Harita yüklenemedi (internet?)"); return; }
+  harita = new maplibregl.Map({ container: "map", style: "https://tiles.openfreemap.org/styles/dark",
+    center: [31.6061, 40.7350], zoom: 12, attributionControl: { compact: true } });
+  const el = document.createElement("div");
+  el.style.cssText = "width:22px;height:22px;border-radius:50%;background:#3DDBC4;border:3px solid #fff;box-shadow:0 0 0 6px #3DDBC455";
+  benimIsaret = new maplibregl.Marker({ element: el });
+  $("btn-konum").onclick = () => { if (konum) harita.easeTo({ center: [konum.lon, konum.lat], zoom: 15 }); };
+}
+dinleyiciler.push((k) => {
+  $("rozet-hiz").textContent = Math.round(k.hiz * 3.6);
+  if (!harita) return;
+  benimIsaret.setLngLat([k.lon, k.lat]).addTo(harita);
+  if (ilkOdak) { ilkOdak = false; harita.jumpTo({ center: [k.lon, k.lat], zoom: 15 }); }
+});
+function isaretleriTemizle() { while (yerIsaretleri.length) yerIsaretleri.pop().remove(); }
+function isaretKoy(lat, lon, renk, baslik) {
+  if (!harita) return;
+  const el = document.createElement("div");
+  el.style.cssText = "width:16px;height:16px;border-radius:50%;border:2px solid #fff;background:" + renk;
+  el.title = baslik;
+  yerIsaretleri.push(new maplibregl.Marker({ element: el }).setLngLat([lon, lat]).addTo(harita));
+}
+
+// ---------- yakındakiler ----------
+const KATEGORILER = [
+  { ad: "Benzinlik", sorgu: '["amenity"="fuel"]', renk: "#FFB547" },
+  { ad: "Şarj", sorgu: '["amenity"="charging_station"]', renk: "#3DDBC4" },
+  { ad: "Eczane", sorgu: '["amenity"="pharmacy"]', renk: "#FF7A85" },
+  { ad: "Otopark", sorgu: '["amenity"="parking"]', renk: "#8FB4FF" },
+  { ad: "Hastane", sorgu: '["amenity"="hospital"]', renk: "#FF6B6B" },
+  { ad: "Market", sorgu: '["shop"="supermarket"]', renk: "#B8AEF5" },
+  { ad: "Yemek", sorgu: '["amenity"~"^(restaurant|fast_food|cafe)$"]', renk: "#FFD27A" },
+  { ad: "ATM", sorgu: '["amenity"="atm"]', renk: "#9AE6B4" },
+];
+let secKat = null;
+KATEGORILER.forEach((k) => {
+  const b = document.createElement("button"); b.textContent = k.ad;
+  b.onclick = () => { secKat = k; document.querySelectorAll("#kategoriler button").forEach((x) => x.classList.toggle("secili", x === b)); yakinAra(k); };
+  $("kategoriler").appendChild(b);
+});
+async function yakinAra(k) {
+  const L = $("yakin-liste");
+  if (!konum) { L.innerHTML = '<div class="soluk">Konum bekleniyor…</div>'; return; }
+  L.innerHTML = '<div class="soluk">' + kac(k.ad) + " aranıyor…</div>";
+  const q = "[out:json][timeout:20];nwr" + k.sorgu + "(around:6000," + konum.lat + "," + konum.lon + ");out center 40;";
+  const sunucular = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+  let veri = null;
+  for (const s of sunucular) {
+    try { const r = await fetch(s, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" } });
+      if (r.ok) { veri = await r.json(); break; } } catch (e) {}
+  }
+  if (!veri) { L.innerHTML = '<div class="soluk">Sonuç alınamadı. İnternet bağlantısını kontrol edin.</div>'; return; }
+  const yerler = veri.elements.map((e) => {
+    const lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon;
+    const t = e.tags || {};
+    return { lat, lon, ad: t.name || t.brand || t.operator || k.ad, m: mesafe(konum, { lat, lon }) };
+  }).filter((y) => y.lat != null).sort((a, b) => a.m - b.m).slice(0, 25);
+  isaretleriTemizle();
+  if (!yerler.length) { L.innerHTML = '<div class="soluk">6 km içinde ' + kac(k.ad.toLowerCase()) + " bulunamadı.</div>"; return; }
+  L.innerHTML = yerler.map((y) => '<div class="oge"><div style="flex:1;min-width:0"><div class="ad">' + kac(y.ad) +
+    '</div><div class="soluk">' + mesafeYazi(y.m) + '</div></div><a href="' + yolTarifi(y.lat, y.lon) +
+    '"><button class="git">Git</button></a><a href="' + wazeTarifi(y.lat, y.lon) + '"><button class="git">Waze</button></a></div>').join("");
+  yerler.forEach((y) => isaretKoy(y.lat, y.lon, k.renk, y.ad));
+}
+
+// ---------- park yerim ----------
+function parkGoster() {
+  const p = oku("park", null);
+  $("park-bilgi").innerHTML = p
+    ? '<div class="orta">Park yeri kayıtlı</div><div class="soluk">' + new Date(p.zaman).toLocaleString("tr-TR") +
+      (konum ? " · " + mesafeYazi(mesafe(konum, p)) + " uzakta" : "") + "</div>"
+    : '<div class="soluk">Kayıtlı park yeri yok. Arabayı park edince "Park yerimi kaydet"e basın.</div>';
+}
+$("btn-park-kaydet").onclick = () => {
+  if (!konum) { $("park-bilgi").innerHTML = '<div class="soluk">Konum henüz alınamadı, birkaç saniye sonra tekrar deneyin.</div>'; return; }
+  sakla("park", { lat: konum.lat, lon: konum.lon, zaman: Date.now() }); parkGoster();
+};
+$("btn-park-git").onclick = () => {
+  const p = oku("park", null); if (!p) return;
+  location.href = "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=" + p.lat + "," + p.lon;
+};
+$("btn-park-sil").onclick = () => { localStorage.removeItem("park"); parkGoster(); };
+
+// ---------- sürüş analizi ----------
+// Eşikler: sert fren < -3,0 m/s², ani hızlanma > 2,7 m/s² (yaklaşık saniyede 10 km/sa).
+const FREN = -3.0, HIZLANMA = 2.7, HIZ_SINIRI = 120 / 3.6;
+let yolculuk = null, yavasSure = 0, hizliSure = 0;
+function yolculukBasla() {
+  yolculuk = { bas: Date.now(), mesafe: 0, fren: 0, hizlanma: 0, max: 0, hizAsimi: 0, sonOlay: 0 };
+  $("btn-surus").textContent = "Yolculuğu bitir"; $("btn-surus").className = "dugme tehlike";
+  $("s-durum").textContent = "Yolculuk kaydediliyor.";
+}
+function puan(y) { return Math.max(0, Math.round(100 - y.fren * 4 - y.hizlanma * 3 - y.hizAsimi * 2)); }
+function yolculukBitir() {
+  if (!yolculuk) return;
+  const y = yolculuk; yolculuk = null;
+  const sure = (Date.now() - y.bas) / 1000;
+  if (y.mesafe > 300) {
+    const g = oku("gecmis", []);
+    g.unshift({ bas: y.bas, sure, mesafe: y.mesafe, fren: y.fren, hizlanma: y.hizlanma, max: y.max, puan: puan(y) });
+    sakla("gecmis", g.slice(0, 30));
+  }
+  $("btn-surus").textContent = "Yolculuğu başlat"; $("btn-surus").className = "dugme";
+  $("s-durum").textContent = "Araç 15 km/sa'yi geçince kendiliğinden başlar.";
+  gecmisGoster();
+}
+$("btn-surus").onclick = () => yolculuk ? yolculukBitir() : yolculukBasla();
+dinleyiciler.push((k, o) => {
+  $("s-hiz").textContent = Math.round(k.hiz * 3.6);
+  // Otomatik başlat / bitir
+  if (!yolculuk) {
+    hizliSure = k.hiz > 15 / 3.6 ? hizliSure + 1 : 0;
+    if (hizliSure >= 5) yolculukBasla();
+  } else {
+    yavasSure = k.hiz < 3 / 3.6 ? yavasSure + 1 : 0;
+    if (yavasSure > 300) { yavasSure = 0; yolculukBitir(); }
+  }
+  if (!yolculuk || !o) return;
+  const dt = (k.zaman - o.zaman) / 1000;
+  if (dt <= 0 || dt > 5) return;
+  const y = yolculuk;
+  if (k.dogruluk < 50) y.mesafe += mesafe(o, k);
+  y.max = Math.max(y.max, k.hiz);
+  const ivme = (k.hiz - o.hiz) / dt;
+  const simdi = Date.now();
+  if (simdi - y.sonOlay > 4000) {
+    if (ivme < FREN) { y.fren++; y.sonOlay = simdi; }
+    else if (ivme > HIZLANMA && k.hiz > 5) { y.hizlanma++; y.sonOlay = simdi; }
+  }
+  if (k.hiz > HIZ_SINIRI && simdi - (y.sonAsim || 0) > 30000) { y.hizAsimi++; y.sonAsim = simdi; }
+  surusGoster();
+});
+function surusGoster() {
+  const y = yolculuk; if (!y) return;
+  const sure = (Date.now() - y.bas) / 1000;
+  $("s-puan").textContent = puan(y);
+  $("s-mesafe").textContent = sayi(y.mesafe / 1000) + " km";
+  $("s-sure").textContent = Math.round(sure / 60) + " dk";
+  $("s-fren").textContent = y.fren; $("s-hizlanma").textContent = y.hizlanma;
+  $("s-max").textContent = Math.round(y.max * 3.6) + " km/sa";
+  $("s-ort").textContent = (sure > 0 ? Math.round(y.mesafe / sure * 3.6) : 0) + " km/sa";
+}
+function gecmisGoster() {
+  const g = oku("gecmis", []);
+  $("gecmis").innerHTML = '<div class="orta" style="margin-bottom:6px">Son yolculuklar</div>' + (g.length ? g.map((y) =>
+    '<div class="oge"><div style="flex:1"><div class="ad">' + new Date(y.bas).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) +
+    '</div><div class="soluk">' + sayi(y.mesafe / 1000) + " km · " + Math.round(y.sure / 60) + " dk · " + y.fren + " sert fren · en yüksek " + Math.round(y.max * 3.6) +
+    ' km/sa</div></div><div class="orta" style="color:' + (y.puan >= 85 ? "var(--vurgu)" : y.puan >= 70 ? "var(--uyari)" : "var(--kirmizi)") + '">' + y.puan + "</div></div>").join("")
+    : '<div class="soluk">Henüz kayıtlı yolculuk yok.</div>');
+}
+
+// ---------- hava ----------
+const HAVA_KOD = { 0: "Açık", 1: "Az bulutlu", 2: "Parçalı bulutlu", 3: "Kapalı", 45: "Sis", 48: "Kırağılı sis", 51: "Çisenti", 53: "Çisenti", 55: "Yoğun çisenti",
+  56: "Donan çisenti", 57: "Donan çisenti", 61: "Hafif yağmur", 63: "Yağmur", 65: "Kuvvetli yağmur", 66: "Donan yağmur", 67: "Donan yağmur",
+  71: "Hafif kar", 73: "Kar", 75: "Yoğun kar", 77: "Kar taneleri", 80: "Sağanak", 81: "Sağanak", 82: "Şiddetli sağanak", 85: "Kar sağanağı", 86: "Kar sağanağı",
+  95: "Gök gürültülü fırtına", 96: "Dolulu fırtına", 99: "Dolulu fırtına" };
+let havaZaman = 0;
+async function havaGetir() {
+  if (!konum) return;
+  if (Date.now() - havaZaman < 10 * 60 * 1000) return;
+  havaZaman = Date.now();
+  const H = $("hava-icerik");
+  try {
+    const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + konum.lat + "&longitude=" + konum.lon +
+      "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation,visibility" +
+      "&hourly=temperature_2m,weather_code,precipitation_probability&forecast_hours=8&timezone=auto");
+    const v = await r.json(); const c = v.current;
+    const uyarilar = [];
+    if (c.temperature_2m <= 2 && (c.precipitation > 0 || [56, 57, 66, 67, 71, 73, 75, 77, 85, 86].includes(c.weather_code)))
+      uyarilar.push("Buzlanma riski: yol kaygan olabilir, hızınızı düşürün.");
+    else if (c.temperature_2m <= 1) uyarilar.push("Hava dondurucu: köprü ve tünel çıkışlarında buzlanmaya dikkat.");
+    if ([45, 48].includes(c.weather_code) || (c.visibility != null && c.visibility < 500)) uyarilar.push("Sis: görüş mesafesi düşük, farlarınızı açın.");
+    if (c.wind_speed_10m >= 50) uyarilar.push("Kuvvetli rüzgâr: yan rüzgâra dikkat.");
+    H.innerHTML = uyarilar.map((u) => '<div class="uyari">⚠ ' + kac(u) + "</div>").join("") +
+      '<div class="kart satir"><div style="flex:1"><div class="soluk">Bulunduğunuz yer · şimdi</div><div class="buyuk">' + Math.round(c.temperature_2m) +
+      '°</div><div class="orta">' + kac(HAVA_KOD[c.weather_code] || "") + '</div><div class="soluk">Hissedilen ' + Math.round(c.apparent_temperature) +
+      "° · rüzgâr " + Math.round(c.wind_speed_10m) + ' km/sa</div></div></div><div class="kart"><div class="orta" style="margin-bottom:8px">Önümüzdeki saatler</div><div class="olcu">' +
+      v.hourly.time.map((t, i) => '<div class="kart" style="background:var(--kart2)"><div class="soluk">' + t.slice(11, 16) + '</div><div class="orta">' +
+        Math.round(v.hourly.temperature_2m[i]) + '°</div><div class="soluk">' + kac(HAVA_KOD[v.hourly.weather_code[i]] || "") + " · %" + (v.hourly.precipitation_probability[i] ?? 0) + "</div></div>").join("") +
+      "</div></div>";
+  } catch (e) { havaZaman = 0; H.innerHTML = '<div class="soluk">Hava durumu alınamadı.</div>'; }
+}
+
+// ---------- başlat ----------
+haritaKur(); konumBasla(); parkGoster(); gecmisGoster();
+setInterval(() => { surusGoster(); if ($("park").classList.contains("acik")) parkGoster(); }, 5000);
+window.addEventListener("pagehide", () => { if (yolculuk) yolculukBitir(); });
+</script>
+</body>
+</html>
