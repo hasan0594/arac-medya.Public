@@ -29,7 +29,7 @@ public class AracFragment extends WebBrowserFragment {
 		Context ctx = view.getContext();
 		FermataWebView webView = view.findViewById(R.id.browserWebView);
 		ViewGroup fullScreenView = view.findViewById(R.id.browserFullScreenView);
-		FermataChromeClient chromeClient = new FermataChromeClient(webView, fullScreenView);
+		FermataChromeClient chromeClient = new AracChromeClient(webView, fullScreenView);
 		webView.init(addon, new AracWebClient(ctx), chromeClient);
 		webView.loadUrl(AracAddon.START_URL);
 		MainActivityDelegate.getActivityDelegate(ctx).onSuccess(this::registerListeners);

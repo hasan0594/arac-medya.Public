@@ -1043,6 +1043,10 @@ public class MainActivityDelegate extends ActivityDelegate
 	private static String[] getRequiredPermissions() {
 		List<String> perms = new ArrayList<>();
 		perms.add(permission.READ_EXTERNAL_STORAGE);
+		// Araç Medya: Araç bölümü (harita, yakındakiler, sürüş) ve Türkçe sesli komut için
+		perms.add(permission.ACCESS_FINE_LOCATION);
+		perms.add(permission.ACCESS_COARSE_LOCATION);
+		perms.add(permission.RECORD_AUDIO);
 		if (VERSION.SDK_INT >= VERSION_CODES.P) {
 			perms.add(permission.FOREGROUND_SERVICE);
 		}

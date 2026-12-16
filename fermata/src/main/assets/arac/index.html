@@ -127,10 +127,12 @@ document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
 
 // ---------- konum ----------
 let konum = null; // {lat, lon, hiz(m/s), zaman}
+let izleme = null;
 const dinleyiciler = [];
 function konumBasla() {
   if (!navigator.geolocation) { durumYaz("Bu cihazda konum yok"); return; }
-  navigator.geolocation.watchPosition((p) => {
+  if (izleme != null) return;
+  izleme = navigator.geolocation.watchPosition((p) => {
     const c = p.coords;
     const yeni = { lat: c.latitude, lon: c.longitude, dogruluk: c.accuracy, zaman: p.timestamp,
       hiz: (c.speed != null && c.speed >= 0) ? c.speed : null };
@@ -142,7 +144,11 @@ function konumBasla() {
     const onceki = konum; konum = yeni;
     durumYaz("");
     dinleyiciler.forEach((f) => f(yeni, onceki));
-  }, (e) => durumYaz(e.code === 1 ? "Konum izni verilmedi" : "Konum alınamıyor"),
+  }, (e) => {
+    durumYaz(e.code === 1 ? "Konum izni yok: telefonda Araç Medya'yı açıp konuma izin verin" : "Konum alınamıyor, tekrar deneniyor…");
+    if (izleme != null) navigator.geolocation.clearWatch(izleme);
+    izleme = null; setTimeout(konumBasla, 15000);
+  },
   { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
 }
 function durumYaz(t) { if (!t && !harita && !window.maplibregl) t = "Harita yüklenemedi (internet?)"; const d = $("harita-durum"); d.textContent = t; d.style.display = t ? "block" : "none"; }
