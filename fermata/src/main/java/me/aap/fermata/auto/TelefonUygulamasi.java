@@ -22,13 +22,6 @@ public final class TelefonUygulamasi {
 	private static final Map<String, String> UYGULAMALAR = new LinkedHashMap<>();
 
 	static {
-		UYGULAMALAR.put("netflix", "com.netflix.mediaclient");
-		UYGULAMALAR.put("disney plus", "com.disney.disneyplus");
-		UYGULAMALAR.put("disney+", "com.disney.disneyplus");
-		UYGULAMALAR.put("disney", "com.disney.disneyplus");
-		UYGULAMALAR.put("prime video", "com.amazon.avod.thirdpartyclient");
-		UYGULAMALAR.put("amazon prime", "com.amazon.avod.thirdpartyclient");
-		UYGULAMALAR.put("prime", "com.amazon.avod.thirdpartyclient");
 		UYGULAMALAR.put("spotify", "com.spotify.music");
 		UYGULAMALAR.put("whatsapp", "com.whatsapp");
 		UYGULAMALAR.put("waze", "com.waze");
