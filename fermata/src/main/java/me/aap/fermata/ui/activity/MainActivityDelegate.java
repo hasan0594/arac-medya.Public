@@ -244,6 +244,7 @@ public class MainActivityDelegate extends ActivityDelegate
 		b.getMediaSessionCallback().addAssistant(this, isCarActivityNotMirror() ? 0 : 1);
 		if (b.getCurrentItem() == null) b.getMediaSessionCallback().onPrepare();
 		init();
+		hazirRadyolariEkle();
 
 		for (FermataAddon addon : AddonManager.get().getAddons()) {
 			if (addon instanceof FermataActivityAddon)
@@ -986,6 +987,23 @@ public class MainActivityDelegate extends ActivityDelegate
 	@Override
 	protected int getExitMsg() {
 		return R.string.press_back_again;
+	}
+
+	/**
+	 * Araç Medya: ilk açılışta Klasörler'e "Türk Radyoları" listesini ekler.
+	 * Başarılı olana kadar her açılışta yeniden dener, sonra bir daha eklemez.
+	 */
+	private void hazirRadyolariEkle() {
+		var pref = PreferenceStore.Pref.b("arac_medya_turk_radyolari_eklendi", false);
+		MainActivityPrefs ps = getPrefs();
+		if (ps.getBooleanPref(pref)) return;
+		me.aap.fermata.vfs.m3u.HazirListeler.ekle(
+				me.aap.fermata.vfs.m3u.HazirListeler.TURK_RADYOLARI_ADI,
+				me.aap.fermata.vfs.m3u.HazirListeler.TURK_RADYOLARI_URL, false).main().onSuccess(f -> {
+			if (f == null) return;
+			ps.applyBooleanPref(pref, true);
+			getLib().getFolders().addItem(f.getRid().toAndroidUri());
+		});
 	}
 
 	private void init() {
