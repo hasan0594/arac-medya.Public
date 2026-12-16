@@ -104,15 +104,19 @@ jobs:
         run: chmod +x gradlew
 
       - name: Create keystore and local.properties
+        env:
+          KEYSTORE_PWD: ${{ secrets.KEYSTORE_PWD }}
         run: |
-          [ -z "${{ secrets.CI_KEYSTORE }}" ] && exit 0
-          echo "${{ secrets.CI_KEYSTORE }}" | base64 -d > keystore.jks
-
+          if [ -z "$KEYSTORE_PWD" ]; then
+            echo "::warning::KEYSTORE_PWD gizli degeri yok: APK imzasiz olur, telefona kurulamaz."
+            exit 0
+          fi
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in keystore.jks.enc -out keystore.jks -pass env:KEYSTORE_PWD
           cat > local.properties <<EOF
           storeFile=$(pwd)/keystore.jks
-          keyAlias=${{ secrets.CI_ALIAS }}
-          keyPassword=${{ secrets.CI_KEY_PWD }}
-          storePassword=${{ secrets.CI_KEYSTORE_PWD }}
+          keyAlias=aracmedya
+          keyPassword=$KEYSTORE_PWD
+          storePassword=$KEYSTORE_PWD
           EOF
 
       - name: Build APKs
@@ -151,10 +155,11 @@ jobs:
         run: |
           mv dist/arm64/*.apk "dist/arac-medya-${APP_VERSION}-arm64.apk"
           mv dist/arm/*.apk "dist/arac-medya-${APP_VERSION}-arm.apk"
+          [ -f local.properties ] && echo "SIGNED=yes" >> $GITHUB_ENV || true
           ls -la dist
 
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') && env.SIGNED == 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
