@@ -75,6 +75,31 @@ class AracKopru {
 	}
 
 	/**
+	 * Kurulu sürüm, ör. "1.8.3".
+	 */
+	@JavascriptInterface
+	public String surum() {
+		return me.aap.fermata.BuildConfig.VERSION_NAME;
+	}
+
+	/**
+	 * İndirilip kurulmayı bekleyen yeni sürüm (yoksa ""). Gerekirse arka planda kontrol eder.
+	 */
+	@JavascriptInterface
+	public String guncelleme() {
+		me.aap.fermata.auto.OtoGuncelleme.kontrolEt(ctx, false);
+		return me.aap.fermata.auto.OtoGuncelleme.bekleyenSurum(ctx);
+	}
+
+	/**
+	 * Bekleyen güncellemeyi şimdi kurar (kullanıcı "Kur"a bastığında).
+	 */
+	@JavascriptInterface
+	public void guncelle() {
+		me.aap.fermata.auto.OtoGuncelleme.simdiKur(ctx);
+	}
+
+	/**
 	 * En sık açılan n öğe (JSON dizi).
 	 */
 	@JavascriptInterface

@@ -95,6 +95,27 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 	}
 
 	/**
+	 * İndirilmiş ve kurulmayı bekleyen sürüm (yoksa boş metin).
+	 */
+	public static String bekleyenSurum(Context c) {
+		File f = bekleyen(c.getApplicationContext());
+		return (f == null) ? "" : f.getName().substring(0, f.getName().length() - 4);
+	}
+
+	/**
+	 * Kullanıcı "Kur"a bastığında: izin yoksa izin ekranını açar, varsa bekleyeni kurar.
+	 */
+	public static void simdiKur(Context c) {
+		Context ctx = c.getApplicationContext();
+		if ((SDK_INT >= Build.VERSION_CODES.O) && !ctx.getPackageManager().canRequestPackageInstalls()) {
+			kurmaIzniIste(ctx);
+			return;
+		}
+		if (bekleyen(ctx) != null) bekleyeniKur(ctx);
+		else kontrolEt(ctx, true);
+	}
+
+	/**
 	 * Uygulamanın kendini kurmasına izin verilmemişse ayar ekranını açar.
 	 */
 	public static void kurmaIzniIste(Context ctx) {

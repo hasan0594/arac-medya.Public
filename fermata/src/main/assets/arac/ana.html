@@ -16,6 +16,8 @@ header{display:flex;align-items:center;gap:14px}
 #hava{display:flex;align-items:center;gap:8px;color:var(--soluk);font-size:17px}
 #hava b{color:var(--yazi);font-size:20px}
 #saat{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+#surum{font-size:12px;color:var(--soluk);font-weight:500}
+#guncelle{display:none;border:0;border-radius:999px;background:var(--vurgu);color:var(--bg);font:700 15px system-ui,Roboto,sans-serif;height:40px;padding:0 16px}
 .buyukler{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .buyuk{position:relative;border:0;border-radius:22px;padding:16px 18px;min-height:150px;text-align:left;color:#fff;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font-family:inherit}
 .buyuk svg.ikon{position:absolute;right:14px;top:14px;width:64px;height:64px;opacity:.95}
@@ -70,8 +72,9 @@ body.gece .marka i{background:linear-gradient(135deg,#E0A24A,#8A5A1E)}
 </head>
 <body>
 <header>
-  <div class="marka"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="#0B1020" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></i>Araç Medya</div>
+  <div class="marka" style="align-items:baseline"><i style="align-self:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="#0B1020" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></i>Araç Medya <span id="surum"></span></div>
   <div class="bosluk"></div>
+  <button id="guncelle"></button>
   <div id="hava"></div>
   <div id="saat">--:--</div>
 </header>
@@ -177,6 +180,18 @@ function sikGuncelle() {
     kutu.appendChild(d);
   });
 }
+// ---------- sürüm ve güncelleme ----------
+function guncellemeBak() {
+  if (!K || !K.surum) return;
+  document.getElementById("surum").textContent = "v" + K.surum();
+  const yeni = K.guncelleme ? K.guncelleme() : "";
+  const b = document.getElementById("guncelle");
+  b.style.display = yeni ? "block" : "none";
+  b.textContent = "Yeni sürüm " + yeni + " · Kur";
+}
+document.getElementById("guncelle").onclick = () => { if (K && K.guncelle) K.guncelle(); };
+guncellemeBak(); setInterval(guncellemeBak, 60000);
+
 calanGuncelle(); sikGuncelle();
 setInterval(calanGuncelle, 2000); setInterval(sikGuncelle, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { calanGuncelle(); sikGuncelle(); } });

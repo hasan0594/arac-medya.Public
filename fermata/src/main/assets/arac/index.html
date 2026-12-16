@@ -167,6 +167,8 @@ function haritaKur() {
 }
 dinleyiciler.push((k) => {
   $("rozet-hiz").textContent = Math.round(k.hiz * 3.6);
+  // Hava sekmesi açıkken konum gelince hava durumunu getir
+  if ($("hava").classList.contains("acik") && !havaZaman) havaGetir();
   if (!harita) return;
   benimIsaret.setLngLat([k.lon, k.lat]).addTo(harita);
   if (ilkOdak) { ilkOdak = false; harita.jumpTo({ center: [k.lon, k.lat], zoom: 15 }); }
