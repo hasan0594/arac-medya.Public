@@ -996,6 +996,12 @@ public class MainActivityDelegate extends ActivityDelegate
 	private void hazirRadyolariEkle() {
 		var pref = PreferenceStore.Pref.b("arac_medya_turk_radyolari_v2", false);
 		MainActivityPrefs ps = getPrefs();
+		// Araç Medya: ana ekran bir kez varsayılan açılış ekranı yapılır (Ayarlar'dan değiştirilebilir)
+		var anaPref = PreferenceStore.Pref.b("arac_medya_ana_ekran_v1", false);
+		if (!ps.getBooleanPref(anaPref)) {
+			ps.applyBooleanPref(anaPref, true);
+			ps.setShowAddonOnStartPref("me.aap.fermata.addon.web.AnaEkranAddon");
+		}
 		boolean kurulu = ps.getBooleanPref(pref);
 		java.io.File dosya = me.aap.fermata.vfs.m3u.HazirListeler.radyoDosyasi();
 		if (kurulu && dosya.isFile() &&

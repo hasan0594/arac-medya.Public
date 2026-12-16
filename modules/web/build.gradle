@@ -9,6 +9,13 @@ android {
 ext {
     addons = [
             [
+                    name   : 'ana',
+                    icon   : 'ana',
+                    class  : 'me.aap.fermata.addon.web.AnaEkranAddon',
+                    order  : 0,
+                    enabled: true
+            ],
+            [
                     name   : 'arac',
                     icon   : 'arac',
                     class  : 'me.aap.fermata.addon.web.AracAddon',

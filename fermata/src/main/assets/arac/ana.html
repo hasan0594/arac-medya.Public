@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Ana Ekran</title>
+<style>
+:root{--bg:#0B1020;--kart:#15203A;--kart2:#1B2848;--yazi:#EEF2FA;--soluk:#9AA6BF;--vurgu:#3DDBC4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--yazi);font-family:system-ui,Roboto,sans-serif}
+body{padding:14px 16px 18px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:center;gap:14px}
+.marka{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;letter-spacing:.2px}
+.marka i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#3DDBC4,#2B5CE6);display:inline-flex;align-items:center;justify-content:center}
+.bosluk{flex:1}
+#hava{display:flex;align-items:center;gap:8px;color:var(--soluk);font-size:17px}
+#hava b{color:var(--yazi);font-size:20px}
+#saat{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.buyukler{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.buyuk{position:relative;border:0;border-radius:22px;padding:16px 18px;min-height:150px;text-align:left;color:#fff;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font-family:inherit}
+.buyuk svg.ikon{position:absolute;right:14px;top:14px;width:64px;height:64px;opacity:.95}
+.buyuk svg.desen{position:absolute;right:-30px;bottom:-40px;width:200px;height:200px;opacity:.12}
+.buyuk .ad{font-size:26px;font-weight:700;position:relative}
+.buyuk .alt{font-size:15px;opacity:.85;position:relative;margin-top:2px}
+.tv{background:linear-gradient(135deg,#2B5CE6 0%,#7B3FE4 100%)}
+.yt{background:linear-gradient(135deg,#E53935 0%,#8E1B1B 100%)}
+.hr{background:linear-gradient(135deg,#0F9B8E 0%,#155E75 100%)}
+.kucukler{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.kucuk{border:0;border-radius:18px;background:var(--kart);color:var(--yazi);min-height:92px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-family:inherit;font-size:16px;font-weight:600}
+.kucuk:active,.buyuk:active{transform:scale(.97)}
+.kucuk .simge{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center}
+.kucuk .simge svg{width:24px;height:24px}
+.kucuk .harf{font-size:20px;font-weight:800;color:#fff}
+@media (max-width:700px){
+  .buyukler{grid-template-columns:1fr}
+  .buyuk{min-height:118px}
+  .kucukler{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="marka"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="#0B1020" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></i>Araç Medya</div>
+  <div class="bosluk"></div>
+  <div id="hava"></div>
+  <div id="saat">--:--</div>
+</header>
+
+<div class="buyukler">
+  <button class="buyuk tv" data-h="tv">
+    <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2.5"/><path d="M8 2l4 4 4-4"/></svg>
+    <svg class="desen" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2.5"/></svg>
+    <span class="ad">TV</span><span class="alt">Canlı kanallar · IPTV</span>
+  </button>
+  <button class="buyuk yt" data-h="youtube">
+    <svg class="ikon" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9C2 8.9 2 12 2 12s0 3.1.4 4.8a2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9c.4-1.7.4-4.8.4-4.8s0-3.1-.4-4.8z" opacity=".25"/><path d="M10 15.5V8.5L16 12z"/></svg>
+    <svg class="desen" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+    <span class="ad">YouTube</span><span class="alt">Video ara ve izle</span>
+  </button>
+  <button class="buyuk hr" data-h="arac" data-e="harita">
+    <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+    <svg class="desen" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/></svg>
+    <span class="ad">Harita</span><span class="alt">Yakındakiler · yol tarifi</span>
+  </button>
+</div>
+
+<div class="kucukler">
+  <button class="kucuk" data-h="radyo"><span class="simge" style="background:#E8590C"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l10-5"/><circle cx="16" cy="14" r="2"/><path d="M6 13h4M6 16h4"/></svg></span>Radyo</button>
+  <button class="kucuk" data-h="muzik"><span class="simge" style="background:#7048E8"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>Müzik</button>
+  <button class="kucuk" data-h="web" data-e="https://www.netflix.com/browse"><span class="simge" style="background:#141414;border:1px solid #333"><span class="harf" style="color:#E50914">N</span></span>Netflix</button>
+  <button class="kucuk" data-h="web" data-e="https://www.disneyplus.com"><span class="simge" style="background:#0E2A6B"><span class="harf">D+</span></span>Disney+</button>
+  <button class="kucuk" data-h="web" data-e="https://www.primevideo.com"><span class="simge" style="background:#0F79AF"><span class="harf">P</span></span>Prime Video</button>
+  <button class="kucuk" data-h="web" data-e="https://www.tabii.com"><span class="simge" style="background:#2B2B2B"><span class="harf" style="color:#00D2A0">t</span></span>tabii</button>
+  <button class="kucuk" data-h="favoriler"><span class="simge" style="background:#C2255C"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 21l-1.4-1.3C5.4 15 2 12 2 8.4 2 5.4 4.4 3 7.4 3c1.7 0 3.4.8 4.6 2.1C13.2 3.8 14.9 3 16.6 3 19.6 3 22 5.4 22 8.4c0 3.6-3.4 6.6-8.6 11.3z"/></svg></span>Favoriler</button>
+  <button class="kucuk" data-h="arac" data-e="park"><span class="simge" style="background:#1C7ED6"><span class="harf">P</span></span>Park yerim</button>
+  <button class="kucuk" data-h="arac" data-e="surus"><span class="simge" style="background:#2F9E44"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14l4-4"/><path d="M3.3 17a9 9 0 1 1 17.4 0"/></svg></span>Sürüş</button>
+  <button class="kucuk" data-h="arac" data-e="hava"><span class="simge" style="background:#1098AD"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4 12a4 4 0 0 0 .5 7z"/></svg></span>Hava</button>
+  <button class="kucuk" data-h="web" data-e="https://www.google.com"><span class="simge" style="background:#495057"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>Tarayıcı</button>
+  <button class="kucuk" data-h="ayarlar"><span class="simge" style="background:#343A40"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>Ayarlar</button>
+</div>
+
+<script>
+"use strict";
+document.querySelectorAll("button[data-h]").forEach((b) => b.addEventListener("click", () => {
+  if (window.AracMedya) window.AracMedya.ac(b.dataset.h, b.dataset.e || "");
+}));
+const saat = () => { document.getElementById("saat").textContent = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }); };
+saat(); setInterval(saat, 10000);
+
+const KOD = { 0: "Açık", 1: "Az bulutlu", 2: "Parçalı bulutlu", 3: "Kapalı", 45: "Sis", 48: "Sis", 51: "Çisenti", 53: "Çisenti", 55: "Çisenti",
+  61: "Yağmur", 63: "Yağmur", 65: "Kuvvetli yağmur", 66: "Donan yağmur", 67: "Donan yağmur", 71: "Kar", 73: "Kar", 75: "Yoğun kar", 77: "Kar",
+  80: "Sağanak", 81: "Sağanak", 82: "Sağanak", 85: "Kar", 86: "Kar", 95: "Fırtına", 96: "Fırtına", 99: "Fırtına" };
+function hava(lat, lon) {
+  fetch("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current=temperature_2m,weather_code&timezone=auto")
+    .then((r) => r.json()).then((v) => {
+      const c = v.current;
+      document.getElementById("hava").innerHTML = "<b>" + Math.round(c.temperature_2m) + "°</b>" + (KOD[c.weather_code] || "");
+    }).catch(() => {});
+}
+if (navigator.geolocation) navigator.geolocation.getCurrentPosition((p) => hava(p.coords.latitude, p.coords.longitude),
+  () => {}, { maximumAge: 15 * 60 * 1000, timeout: 20000 });
+</script>
+</body>
+</html>

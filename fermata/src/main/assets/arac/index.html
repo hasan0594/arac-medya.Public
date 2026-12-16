@@ -342,6 +342,9 @@ async function havaGetir() {
 
 // ---------- başlat ----------
 haritaKur(); konumBasla(); parkGoster(); gecmisGoster();
+// Ana ekrandan "#park", "#surus" gibi bir sekmeyle açılınca o sekmeye geç
+function sekmeAc() { const h = location.hash.slice(1); const b = document.querySelector('nav button[data-s="' + h + '"]'); if (b) b.click(); }
+window.addEventListener("hashchange", sekmeAc); sekmeAc();
 setInterval(() => { surusGoster(); if ($("park").classList.contains("acik")) parkGoster(); }, 5000);
 window.addEventListener("pagehide", () => { if (yolculuk) yolculukBitir(); });
 </script>
