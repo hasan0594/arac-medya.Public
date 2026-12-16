@@ -106,6 +106,12 @@ class AracKopru {
 					case "ayarlar" -> a.showFragment(R.id.settings_fragment);
 					case "ana" -> a.showFragment(R.id.ana_ekran_fragment);
 					case "web" -> {
+						// Yayın siteleri masaüstü sürümüyle açılır
+						if ((ek != null) && (ek.contains("netflix.") || ek.contains("disneyplus.") ||
+								ek.contains("primevideo."))) {
+							WebBrowserAddon wa = me.aap.fermata.addon.AddonManager.get().getAddon(WebBrowserAddon.class);
+							if ((wa != null) && !wa.isDesktopVersion()) wa.setDesktopVersion(true);
+						}
 						ActivityFragment f = a.showFragment(R.id.web_browser_fragment);
 						if ((f instanceof WebBrowserFragment w) && (ek != null) && !ek.isEmpty()) w.loadUrl(ek);
 					}

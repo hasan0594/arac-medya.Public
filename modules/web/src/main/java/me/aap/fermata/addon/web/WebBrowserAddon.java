@@ -48,7 +48,7 @@ public class WebBrowserAddon implements FermataFragmentAddon, SharedPreferenceSt
 					"AppleWebKit/{WEBKIT_VERSION} (KHTML, like Gecko) " +
 					"Chrome/{CHROME_VERSION} Mobile Safari/{WEBKIT_VERSION}");
 	private static final Pref<Supplier<String>> USER_AGENT_DESKTOP = Pref.s("USER_AGENT_DESKTOP",
-			"Mozilla/5.0 (X11; Linux x86_64) " +
+			"Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
 					"AppleWebKit/{WEBKIT_VERSION} (KHTML, like Gecko) " +
 					"Chrome/{CHROME_VERSION} Safari/{WEBKIT_VERSION}");
 	private static final Pref<BooleanSupplier> DESKTOP_VERSION = Pref.b("DESKTOP_VERSION", false);

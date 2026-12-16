@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Araç Medya: tarayıcı ve YouTube bölümü Türkçe metinleri (eksikler İngilizce kalır) -->
+<resources>
+    <string name="force_dark">Destekleniyorsa koyu temayı zorla</string>
+    <string name="force_dark_auto">Otomatik</string>
+    <string name="force_dark_enabled">Açık</string>
+    <string name="force_dark_disabled">Kapalı</string>
+    <string name="user_agent_desktop">User-Agent - Masaüstü sürümü</string>
+    <string name="desktop_version">Masaüstü sürümü</string>
+    <string name="full_screen">Tam ekran</string>
+    <string name="full_screen_exit">Tam ekrandan çık</string>
+    <string name="video_quality">Video kalitesi</string>
+    <string name="open_on_start">Açılışta aç</string>
+    <string name="resume_last_video">Son videoya devam et</string>
+    <string name="minutes_10">10 dakika</string>
+    <string name="minutes_30">30 dakika</string>
+    <string name="hours_1">1 saat</string>
+    <string name="hours_2">2 saat</string>
+    <string name="hours_6">6 saat</string>
+    <string name="hours_12">12 saat</string>
+    <string name="no_limit">Sınırsız</string>
+    <string name="auto_highest_video_quality">En yüksek video kalitesini kendiliğinden seç</string>
+    <string name="try_to_skip_ad">Reklamları atlamayı dene</string>
+</resources>

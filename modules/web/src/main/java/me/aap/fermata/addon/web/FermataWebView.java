@@ -103,6 +103,29 @@ public class FermataWebView extends WebView
 
 		setDesktopMode(addon, false);
 		setForceDark(addon, false);
+		yayinSiteleriIcinMasaustu();
+	}
+
+	/**
+	 * Araç Medya: Netflix, Disney+ ve Prime Video masaüstü sitelerinde tarayıcı kendini
+	 * Windows bilgisayar olarak tanıtır (sayfa açılmadan önce çalışan küçük bir betik).
+	 */
+	private void yayinSiteleriIcinMasaustu() {
+		if (!androidx.webkit.WebViewFeature.isFeatureSupported(
+				androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT)) return;
+		String js = "(function(){try{var d=function(p,v){Object.defineProperty(Navigator.prototype,p," +
+				"{get:function(){return v},configurable:true})};" +
+				"if(navigator.userAgent.indexOf('Windows')>=0){d('platform','Win32');d('userAgentData',undefined);" +
+				"d('maxTouchPoints',0);}}catch(e){}})();";
+		java.util.Set<String> siteler = new java.util.HashSet<>(java.util.Arrays.asList(
+				"https://*.netflix.com", "https://netflix.com", "https://*.disneyplus.com",
+				"https://disneyplus.com", "https://*.primevideo.com", "https://primevideo.com",
+				"https://*.amazon.com", "https://*.amazon.com.tr"));
+		try {
+			androidx.webkit.WebViewCompat.addDocumentStartJavaScript(this, js, siteler);
+		} catch (Exception ex) {
+			Log.e(ex, "Masaustu betigi eklenemedi");
+		}
 	}
 
 	@Override
@@ -464,7 +487,7 @@ public class FermataWebView extends WebView
 				Log.w("User-Agent does not match the pattern ", pattern, ": " + ua);
 				int i1 = ua.indexOf('(') + 1;
 				int i2 = ua.indexOf(')', i1);
-				uaDesktop = ua.substring(0, i1) + "X11; Linux x86_64" +
+				uaDesktop = ua.substring(0, i1) + "Windows NT 10.0; Win64; x64" +
 						ua.substring(i2).replace(" Mobile ", " ").replaceFirst(" Version/\\d+\\.\\d+ ", " ");
 			}
 
