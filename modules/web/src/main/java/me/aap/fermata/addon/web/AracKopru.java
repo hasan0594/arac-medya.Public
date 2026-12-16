@@ -4,9 +4,16 @@ import android.content.Context;
 import android.webkit.JavascriptInterface;
 
 import java.util.List;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+
+import org.json.JSONObject;
 
 import me.aap.fermata.R;
 import me.aap.fermata.media.lib.MediaLib;
+import me.aap.fermata.media.service.FermataServiceUiBinder;
+import me.aap.fermata.media.service.MediaSessionCallback;
+import me.aap.fermata.media.service.SikAcilanlar;
 import me.aap.fermata.ui.activity.MainActivityDelegate;
 import me.aap.fermata.ui.fragment.MediaLibFragment;
 import me.aap.fermata.vfs.m3u.HazirListeler;
@@ -23,6 +30,67 @@ class AracKopru {
 
 	AracKopru(Context ctx) {
 		this.ctx = ctx;
+	}
+
+	/**
+	 * Şu an çalan: {"var":true,"ad":"…","alt":"…","caliyor":true}
+	 */
+	@JavascriptInterface
+	public String calan() {
+		FutureTask<String> t = new FutureTask<>(() -> {
+			JSONObject o = new JSONObject();
+			MainActivityDelegate a = MainActivityDelegate.getActivityDelegate(ctx).peek();
+			if (a == null) return o.put("var", false).toString();
+			FermataServiceUiBinder b = a.getMediaServiceBinder();
+			MediaLib.PlayableItem i = b.getCurrentItem();
+			if (i == null) return o.put("var", false).toString();
+			android.support.v4.media.MediaDescriptionCompat md = i.getMediaDescription().peek();
+			String ad = ((md != null) && (md.getTitle() != null)) ? md.getTitle().toString() : i.getName();
+			String alt = ((md != null) && (md.getSubtitle() != null)) ? md.getSubtitle().toString() : "";
+			return o.put("var", true).put("ad", ad).put("alt", alt).put("caliyor", b.isPlaying()).toString();
+		});
+		App.get().run(t);
+		try {
+			return t.get(500, TimeUnit.MILLISECONDS);
+		} catch (Exception ex) {
+			return "{\"var\":false}";
+		}
+	}
+
+	/**
+	 * Oynatma kontrolü: "oynat", "duraklat", "sonraki", "onceki".
+	 */
+	@JavascriptInterface
+	public void kontrol(String k) {
+		App.get().run(() -> MainActivityDelegate.getActivityDelegate(ctx).onSuccess(a -> {
+			MediaSessionCallback cb = a.getMediaSessionCallback();
+			switch (k) {
+				case "oynat" -> cb.onPlay();
+				case "duraklat" -> cb.onPause();
+				case "sonraki" -> cb.onSkipToNext();
+				case "onceki" -> cb.onSkipToPrevious();
+				default -> Log.w("Bilinmeyen kontrol: ", k);
+			}
+		}));
+	}
+
+	/**
+	 * En sık açılan n öğe (JSON dizi).
+	 */
+	@JavascriptInterface
+	public String sik(int n) {
+		return SikAcilanlar.enCok(ctx, n);
+	}
+
+	/**
+	 * Kimliği verilen radyo/kanal/parçayı çalar.
+	 */
+	@JavascriptInterface
+	public void oyna(String id) {
+		App.get().run(() -> MainActivityDelegate.getActivityDelegate(ctx).onSuccess(a ->
+				a.getLib().getItem(id).main().onSuccess(i -> {
+					if (i instanceof MediaLib.PlayableItem p) a.getMediaServiceBinder().playItem(p);
+				})));
 	}
 
 	@JavascriptInterface

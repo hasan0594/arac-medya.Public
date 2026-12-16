@@ -36,6 +36,36 @@ header{display:flex;align-items:center;gap:14px}
   .buyuk{min-height:118px}
   .kucukler{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+.buyuk{min-height:124px}
+.kucuk{min-height:78px;padding:8px 6px;gap:6px;font-size:15px}
+.kucuk .simge{width:36px;height:36px}
+.calan{display:none;align-items:center;gap:14px;background:var(--kart);border-radius:20px;padding:10px 14px}
+.calan.var{display:flex}
+.calan .logo{width:48px;height:48px;flex:0 0 48px;border-radius:12px;background:linear-gradient(135deg,#FF8A00,#E52E71);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:17px}
+.calan .bilgi{min-width:0;max-width:34%}
+.calan .bilgi b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calan .bilgi span{display:block;font-size:14px;color:var(--soluk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dalga{display:flex;gap:3px;align-items:flex-end;height:22px;flex:0 0 auto}
+.dalga i{width:4px;height:30%;background:var(--vurgu);border-radius:2px}
+.calan.caliyor .dalga i{animation:dalga 1s ease-in-out infinite}
+.dalga i:nth-child(2){animation-delay:-.6s}.dalga i:nth-child(3){animation-delay:-.3s}.dalga i:nth-child(4){animation-delay:-.8s}.dalga i:nth-child(5){animation-delay:-.45s}
+@keyframes dalga{0%,100%{height:25%}50%{height:100%}}
+.kontrol{display:flex;gap:8px;flex:0 0 auto}
+.kontrol button{width:46px;height:46px;border-radius:50%;border:0;background:var(--kart2);display:flex;align-items:center;justify-content:center}
+.kontrol button svg{fill:var(--yazi)}
+.kontrol button.ana{background:var(--vurgu);width:52px;height:52px}
+.kontrol button.ana svg{fill:var(--bg)}
+.sik{flex:1;display:flex;gap:8px;justify-content:flex-end;align-items:center;min-width:0;overflow:hidden}
+.sik .baslik{font-size:13px;color:var(--soluk);margin-right:2px;white-space:nowrap}
+.sik button{border:0;border-radius:999px;background:var(--kart2);color:var(--yazi);font:600 15px system-ui,Roboto,sans-serif;padding:0 14px;height:44px;white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+body{transition:background .6s}
+body.gece{--bg:#04060C;--kart:#0C1222;--kart2:#121A30;--yazi:#C9CFDA;--soluk:#6E7890;--vurgu:#E0A24A}
+body.gece .tv{background:linear-gradient(135deg,#1E3A8A,#4C1D95)}
+body.gece .yt{background:linear-gradient(135deg,#7F1D1D,#450A0A)}
+body.gece .hr{background:linear-gradient(135deg,#0B5D56,#0B3B4A)}
+body.gece .simge,body.gece .calan .logo{filter:brightness(.75) saturate(.8)}
+body.gece .marka i{background:linear-gradient(135deg,#E0A24A,#8A5A1E)}
+@media (max-width:700px){.calan{flex-wrap:wrap}.calan .bilgi{max-width:none;flex:1}.sik{flex-basis:100%;justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -62,6 +92,18 @@ header{display:flex;align-items:center;gap:14px}
     <svg class="desen" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/></svg>
     <span class="ad">Harita</span><span class="alt">Yakındakiler · yol tarifi</span>
   </button>
+</div>
+
+<div class="calan" id="calan">
+  <div class="logo" id="c-logo">FM</div>
+  <div class="bilgi"><b id="c-ad"></b><span id="c-alt"></span></div>
+  <div class="dalga" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="kontrol">
+    <button id="c-onceki" aria-label="Önceki"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+    <button id="c-oynat" class="ana" aria-label="Oynat / duraklat"><svg width="22" height="22" viewBox="0 0 24 24" id="c-oynat-simge"><path d="M8 5v14l11-7z"/></svg></button>
+    <button id="c-sonraki" aria-label="Sonraki"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+  </div>
+  <div class="sik" id="sik"></div>
 </div>
 
 <div class="kucukler">
@@ -91,12 +133,65 @@ const KOD = { 0: "Açık", 1: "Az bulutlu", 2: "Parçalı bulutlu", 3: "Kapalı"
   61: "Yağmur", 63: "Yağmur", 65: "Kuvvetli yağmur", 66: "Donan yağmur", 67: "Donan yağmur", 71: "Kar", 73: "Kar", 75: "Yoğun kar", 77: "Kar",
   80: "Sağanak", 81: "Sağanak", 82: "Sağanak", 85: "Kar", 86: "Kar", 95: "Fırtına", 96: "Fırtına", 99: "Fırtına" };
 function hava(lat, lon) {
-  fetch("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current=temperature_2m,weather_code&timezone=auto")
+  fetch("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current=temperature_2m,weather_code&daily=sunrise,sunset&forecast_days=1&timezone=auto")
     .then((r) => r.json()).then((v) => {
       const c = v.current;
+      if (v.daily && v.daily.sunrise) { gunes = { dogus: new Date(v.daily.sunrise[0]), batis: new Date(v.daily.sunset[0]) }; temaGuncelle(); }
       document.getElementById("hava").innerHTML = "<b>" + Math.round(c.temperature_2m) + "°</b>" + (KOD[c.weather_code] || "");
     }).catch(() => {});
 }
+
+// ---------- şu an çalan + kontroller ----------
+const K = window.AracMedya;
+let caliyor = false;
+const DURAKLAT = '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
+const OYNAT = '<path d="M8 5v14l11-7z"/>';
+function kisalt(ad) { const k = ad.replace(/[^\p{L}\p{N} ]/gu, "").trim().split(/\s+/); return ((k[0] || "")[0] || "") + ((k[1] || "")[0] || ""); }
+function calanGuncelle() {
+  if (!K || !K.calan) return;
+  let c; try { c = JSON.parse(K.calan()); } catch (e) { return; }
+  const el = document.getElementById("calan");
+  el.classList.toggle("var", !!c.var);
+  if (!c.var) return;
+  caliyor = !!c.caliyor;
+  el.classList.toggle("caliyor", caliyor);
+  document.getElementById("c-ad").textContent = c.ad || "";
+  document.getElementById("c-alt").textContent = c.alt || "";
+  document.getElementById("c-logo").textContent = (kisalt(c.ad || "") || "♪").toUpperCase();
+  document.getElementById("c-oynat-simge").innerHTML = caliyor ? DURAKLAT : OYNAT;
+}
+document.getElementById("c-oynat").onclick = () => { if (K) { K.kontrol(caliyor ? "duraklat" : "oynat"); setTimeout(calanGuncelle, 400); } };
+document.getElementById("c-sonraki").onclick = () => { if (K) { K.kontrol("sonraki"); setTimeout(calanGuncelle, 800); } };
+document.getElementById("c-onceki").onclick = () => { if (K) { K.kontrol("onceki"); setTimeout(calanGuncelle, 800); } };
+
+function sikGuncelle() {
+  if (!K || !K.sik) return;
+  let l; try { l = JSON.parse(K.sik(3)); } catch (e) { return; }
+  const kutu = document.getElementById("sik");
+  kutu.innerHTML = "";
+  if (!l.length) return;
+  const b = document.createElement("span"); b.className = "baslik"; b.textContent = "Sık açılanlar"; kutu.appendChild(b);
+  l.forEach((x) => {
+    const d = document.createElement("button"); d.textContent = x.ad;
+    d.onclick = () => { K.oyna(x.id); setTimeout(calanGuncelle, 1000); };
+    kutu.appendChild(d);
+  });
+}
+calanGuncelle(); sikGuncelle();
+setInterval(calanGuncelle, 2000); setInterval(sikGuncelle, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { calanGuncelle(); sikGuncelle(); } });
+
+// ---------- gece teması: gün batımından gün doğumuna kadar ----------
+let gunes = null; // {dogus, batis} (Date)
+function temaGuncelle() {
+  const s = new Date();
+  let gece;
+  if (gunes) gece = s < gunes.dogus || s > gunes.batis;
+  else { const h = s.getHours(); gece = h >= 19 || h < 7; }
+  document.body.classList.toggle("gece", gece);
+}
+temaGuncelle(); setInterval(temaGuncelle, 60000);
+
 if (navigator.geolocation) navigator.geolocation.getCurrentPosition((p) => hava(p.coords.latitude, p.coords.longitude),
   () => {}, { maximumAge: 15 * 60 * 1000, timeout: 20000 });
 </script>

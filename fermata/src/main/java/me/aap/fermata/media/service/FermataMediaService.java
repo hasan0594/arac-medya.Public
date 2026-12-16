@@ -136,6 +136,7 @@ public class FermataMediaService extends MediaBrowserServiceCompat {
 		App.get().getScheduler().schedule(lib::cleanUpPrefs, 1, TimeUnit.HOURS);
 		Log.d("FermataMediaService created");
 		me.aap.fermata.auto.OtoGuncelleme.kontrolEt(this, false);
+		SikAcilanlar.bagla(this, callback);
 		for (FermataAddon a : AddonManager.get().getAddons()) {
 			if (a instanceof FermataMediaServiceAddon)
 				((FermataMediaServiceAddon) a).onServiceCreate(callback);
