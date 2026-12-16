@@ -203,7 +203,9 @@ class VoiceCommandHandler {
 
 		if ((m = cFindPlayOpen.matcher(cmd)).matches()) {
 			String q = cFindPlayOpen.group(m, QUERY);
-			if ((q == null) || (q.trim().isEmpty())) return false;
+			// Araç Medya: "youtube aç", "tv aç" gibi sadece bölüm açan komutlar
+			boolean onlyLocation = (q == null) || (q.trim().isEmpty());
+			if (onlyLocation && (cFindPlayOpen.group(m, LOCATION) == null)) return false;
 			int action = matches(aFind, cFindPlayOpen.group(m, ACTION)) ? VoiceCommand.ACTION_FIND :
 					matches(aOpen, cFindPlayOpen.group(m, ACTION)) ? VoiceCommand.ACTION_OPEN :
 							VoiceCommand.ACTION_PLAY;
@@ -232,7 +234,7 @@ class VoiceCommandHandler {
 
 			if (fid == ID_NULL) return false;
 			activity.showFragment(fid);
-			searchInFragment(fid, vcmd, 0);
+			if (!onlyLocation) searchInFragment(fid, vcmd, 0);
 			return true;
 		}
 
