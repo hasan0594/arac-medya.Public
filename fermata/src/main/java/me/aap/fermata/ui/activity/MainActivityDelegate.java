@@ -990,19 +990,44 @@ public class MainActivityDelegate extends ActivityDelegate
 	}
 
 	/**
-	 * Araç Medya: ilk açılışta Klasörler'e "Türk Radyoları" listesini ekler.
-	 * Başarılı olana kadar her açılışta yeniden dener, sonra bir daha eklemez.
+	 * Araç Medya: Klasörler'e logolu, numarasız "Türk Radyoları" listesini ekler.
+	 * Eski (1.1–1.3) listeyi kaldırır. Liste dosyası günde bir yenilenir.
 	 */
 	private void hazirRadyolariEkle() {
-		var pref = PreferenceStore.Pref.b("arac_medya_turk_radyolari_eklendi", false);
+		var pref = PreferenceStore.Pref.b("arac_medya_turk_radyolari_v2", false);
 		MainActivityPrefs ps = getPrefs();
-		if (ps.getBooleanPref(pref)) return;
-		me.aap.fermata.vfs.m3u.HazirListeler.ekle(
-				me.aap.fermata.vfs.m3u.HazirListeler.TURK_RADYOLARI_ADI,
-				me.aap.fermata.vfs.m3u.HazirListeler.TURK_RADYOLARI_URL, false).main().onSuccess(f -> {
-			if (f == null) return;
-			ps.applyBooleanPref(pref, true);
-			getLib().getFolders().addItem(f.getRid().toAndroidUri());
+		boolean kurulu = ps.getBooleanPref(pref);
+		java.io.File dosya = me.aap.fermata.vfs.m3u.HazirListeler.radyoDosyasi();
+		if (kurulu && dosya.isFile() &&
+				(System.currentTimeMillis() - dosya.lastModified() < 24L * 60 * 60 * 1000)) return;
+
+		me.aap.fermata.vfs.m3u.HazirListeler.radyoDosyasiHazirla().main().onSuccess(f -> {
+			if (kurulu) return; // Sadece dosya yenilendi
+			me.aap.fermata.media.lib.MediaLib.Folders folders = getLib().getFolders();
+			folders.<me.aap.fermata.media.lib.MediaLib.Item>getUnsortedChildren().main().onSuccess(list -> {
+				List<me.aap.fermata.media.lib.MediaLib.Item> eskiler = new ArrayList<>();
+				for (me.aap.fermata.media.lib.MediaLib.Item i : list) {
+					if (me.aap.fermata.vfs.m3u.HazirListeler.TURK_RADYOLARI_ADI.equals(i.getName())) eskiler.add(i);
+				}
+				for (me.aap.fermata.media.lib.MediaLib.Item i : eskiler) folders.removeItem(i);
+
+				me.aap.fermata.vfs.m3u.HazirListeler.ekle(
+						me.aap.fermata.vfs.m3u.HazirListeler.TURK_RADYOLARI_ADI, f.getAbsolutePath(), false)
+						.main().onSuccess(m -> {
+							if (m == null) return;
+							ps.applyBooleanPref(pref, true);
+							folders.addItem(m.getRid().toAndroidUri()).main().onSuccess(item -> {
+								if (item instanceof me.aap.fermata.media.lib.MediaLib.BrowsableItem b) {
+									var p = b.getPrefs();
+									p.setTitleSeqNumPref(false);
+									p.setSubtitleFileNamePref(false);
+									p.setSubtitleDurationPref(false);
+									p.setSubtitleAlbumPref(true);
+									p.setSubtitleArtistPref(true);
+								}
+							});
+						});
+			});
 		});
 	}
 
