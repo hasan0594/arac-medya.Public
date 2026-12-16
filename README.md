@@ -7,7 +7,7 @@ Bu proje, Andrey Pavlenko'nun açık kaynak **Fermata Auto** uygulamasının (ht
 ## Derleme ve güncelleme
 
 - `main` dalına her gönderimde GitHub Actions APK derler (Actions › son çalışma › Artifacts).
-- `v1.0.0` gibi bir etiket gönderilince APK'ler **Releases** sayfasına konur; telefondaki uygulama yeni sürümü buradan görür.
+- `SURUM` dosyasındaki numara (örn. 1.0.1) artırılıp gönderilince imzalı APKler **Releases** sayfasına konur; telefondaki uygulama yeni sürümü buradan görür.
 - İmza anahtarı depoda şifreli durur (`keystore.jks.enc`). Derleme için depo ayarlarında tek bir gizli değer gerekir: `KEYSTORE_PWD`.
 
 ---
