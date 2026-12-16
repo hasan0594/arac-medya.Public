@@ -120,6 +120,9 @@ class VoiceCommandHandler {
 		init();
 		cmd = subst(cmd);
 
+		// Araç Medya: "netflix aç" gibi komutlar telefondaki uygulamayı açar
+		if (me.aap.fermata.auto.TelefonUygulamasi.sesliKomut(activity.getContext(), cmd)) return true;
+
 		AddonManager amgr = AddonManager.get();
 
 		if (amgr.hasAddon(R.id.chat_addon)) {

@@ -105,6 +105,7 @@ class AracKopru {
 					case "listeler" -> a.showFragment(R.id.playlists_fragment);
 					case "ayarlar" -> a.showFragment(R.id.settings_fragment);
 					case "ana" -> a.showFragment(R.id.ana_ekran_fragment);
+					case "uygulama" -> me.aap.fermata.auto.TelefonUygulamasi.ac(ctx, ek);
 					case "web" -> {
 						// Yayın siteleri masaüstü sürümüyle açılır
 						if ((ek != null) && (ek.contains("netflix.") || ek.contains("disneyplus.") ||
