@@ -76,6 +76,8 @@ public final class HazirListeler {
 				if (!gorulen.add(ad.toLowerCase(Locale.ROOT))) continue;
 
 				String logo = o.optString("favicon", "").trim();
+				// Çoğu logo "http://" ile kayıtlı; Android şifresiz bağlantıyı engellediği için https'e çevir
+				if (logo.startsWith("http://")) logo = "https://" + logo.substring(7);
 				String sehir = temizle(o.optString("state"));
 				String tur = turler(o.optString("tags"));
 

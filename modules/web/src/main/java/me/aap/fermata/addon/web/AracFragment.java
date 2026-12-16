@@ -43,6 +43,12 @@ public class AracFragment extends WebBrowserFragment {
 	}
 
 	@Override
+	public me.aap.utils.ui.view.ToolBarView.Mediator getToolBarMediator() {
+		// Ana ekran ve Araç sayfasında adres çubuğu gösterilmez
+		return me.aap.utils.ui.view.ToolBarView.Mediator.Invisible.instance;
+	}
+
+	@Override
 	public boolean isVoiceCommandsSupported() {
 		return false;
 	}
