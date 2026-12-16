@@ -68,6 +68,33 @@ body.gece .hr{background:linear-gradient(135deg,#0B5D56,#0B3B4A)}
 body.gece .simge,body.gece .calan .logo{filter:brightness(.75) saturate(.8)}
 body.gece .marka i{background:linear-gradient(135deg,#E0A24A,#8A5A1E)}
 @media (max-width:700px){.calan{flex-wrap:wrap}.calan .bilgi{max-width:none;flex:1}.sik{flex-basis:100%;justify-content:flex-start}}
+/* Araç Medya 1.8.4: ekran yüksekliğine sığan esnek yerleşim (altta oynatma çubuğu olsa da) */
+html,body{height:100%}
+body{height:100vh;overflow:hidden;padding:10px 14px 10px;gap:9px}
+header{flex:0 0 auto}
+.buyukler{flex:1.25 1 0;min-height:64px}
+.buyuk{min-height:0;height:100%;padding:12px 16px}
+.calan{flex:0 0 auto}
+.kucukler{flex:2 1 0;min-height:0;grid-auto-rows:minmax(0,1fr)}
+.kucuk{min-height:0;padding:4px}
+@media (max-height:470px){
+  .buyuk .alt{display:none}
+  .buyuk svg.ikon{width:44px;height:44px}
+  .buyuk .ad{font-size:22px}
+  .kucuk{flex-direction:row;gap:10px;font-size:15px}
+  .kucuk .simge{width:30px;height:30px;border-radius:9px}
+  .kucuk .simge svg{width:18px;height:18px}
+  .kucuk .harf{font-size:15px}
+  #saat{font-size:22px}
+  .calan{padding:6px 10px}
+  .calan .logo{width:38px;height:38px;flex-basis:38px}
+  .kontrol button{width:40px;height:40px}
+  .kontrol button.ana{width:44px;height:44px}
+  .sik button{height:38px}
+}
+@media (max-height:360px){ .sik .baslik{display:none} .dalga{display:none} }
+.sik button{max-width:150px}
+@media (max-width:700px){ body{height:auto;min-height:100vh;overflow:auto} .buyukler{flex:none} .kucukler{flex:none;grid-auto-rows:auto} .kucuk{min-height:78px;flex-direction:column} }
 </style>
 </head>
 <body>
@@ -149,6 +176,7 @@ const K = window.AracMedya;
 let caliyor = false;
 const DURAKLAT = '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
 const OYNAT = '<path d="M8 5v14l11-7z"/>';
+function temizAd(ad) { return (ad || "").replace(/^\s*\d+\s*[.)-]\s*/, ""); }
 function kisalt(ad) { const k = ad.replace(/[^\p{L}\p{N} ]/gu, "").trim().split(/\s+/); return ((k[0] || "")[0] || "") + ((k[1] || "")[0] || ""); }
 function calanGuncelle() {
   if (!K || !K.calan) return;
@@ -158,9 +186,9 @@ function calanGuncelle() {
   if (!c.var) return;
   caliyor = !!c.caliyor;
   el.classList.toggle("caliyor", caliyor);
-  document.getElementById("c-ad").textContent = c.ad || "";
+  document.getElementById("c-ad").textContent = temizAd(c.ad);
   document.getElementById("c-alt").textContent = c.alt || "";
-  document.getElementById("c-logo").textContent = (kisalt(c.ad || "") || "♪").toUpperCase();
+  document.getElementById("c-logo").textContent = (kisalt(temizAd(c.ad).replace(/^(HD|FHD|4K|SD|HEVC|FEED|RAW)\s*:\s*/i, "")) || "♪").toUpperCase();
   document.getElementById("c-oynat-simge").innerHTML = caliyor ? DURAKLAT : OYNAT;
 }
 document.getElementById("c-oynat").onclick = () => { if (K) { K.kontrol(caliyor ? "duraklat" : "oynat"); setTimeout(calanGuncelle, 400); } };
@@ -175,7 +203,7 @@ function sikGuncelle() {
   if (!l.length) return;
   const b = document.createElement("span"); b.className = "baslik"; b.textContent = "Sık açılanlar"; kutu.appendChild(b);
   l.forEach((x) => {
-    const d = document.createElement("button"); d.textContent = x.ad;
+    const d = document.createElement("button"); d.textContent = temizAd(x.ad);
     d.onclick = () => { K.oyna(x.id); setTimeout(calanGuncelle, 1000); };
     kutu.appendChild(d);
   });

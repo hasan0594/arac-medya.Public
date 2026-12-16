@@ -29,6 +29,8 @@ public class FloatingButtonMediator implements BackMenu {
 	public int getIcon(FloatingButton fb) {
 		MainActivityDelegate a = MainActivityDelegate.get(fb.getContext());
 		if (a.isVideoMode() || !a.isRootPage()) return getBackIcon();
+		// Araç Medya: Ana Ekran dışındaki her bölümde geri tuşu Ana Ekran'a döner
+		if (anaEkranVar(a)) return getBackIcon();
 		if (isAddFolderEnabled(a.getActiveFragment())) return R.drawable.add_folder;
 		return getMenuIcon();
 	}
@@ -39,11 +41,21 @@ public class FloatingButtonMediator implements BackMenu {
 
 		if (a.isVideoMode() || !a.isRootPage()) {
 			a.onBackPressed();
+		} else if (anaEkranVar(a)) {
+			a.showFragment(R.id.ana_ekran_fragment);
 		} else {
 			ActivityFragment f = a.getActiveFragment();
 			if (isAddFolderEnabled(f)) ((FoldersFragment) f).addFolder();
 			else showMenu((FloatingButton) v);
 		}
+	}
+
+	/**
+	 * Ana Ekran eklentisi açık ve şu an başka bir bölümdeysek true.
+	 */
+	private static boolean anaEkranVar(MainActivityDelegate a) {
+		return (a.getActiveFragmentId() != R.id.ana_ekran_fragment) &&
+				me.aap.fermata.addon.AddonManager.get().hasAddon(R.id.ana_ekran_fragment);
 	}
 
 	@Override
