@@ -138,5 +138,9 @@
                 <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
             </intent-filter>
         </receiver>
+        <!-- Araç Medya: otomatik güncelleme sonucu -->
+        <receiver
+            android:name="me.aap.fermata.auto.OtoGuncelleme"
+            android:exported="false" />
     </application>
 </manifest>

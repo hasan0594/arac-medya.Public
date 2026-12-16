@@ -135,6 +135,7 @@ public class FermataMediaService extends MediaBrowserServiceCompat {
 		notifColor = Color.parseColor(DEFAULT_NOTIF_COLOR);
 		App.get().getScheduler().schedule(lib::cleanUpPrefs, 1, TimeUnit.HOURS);
 		Log.d("FermataMediaService created");
+		me.aap.fermata.auto.OtoGuncelleme.kontrolEt(this, false);
 		for (FermataAddon a : AddonManager.get().getAddons()) {
 			if (a instanceof FermataMediaServiceAddon)
 				((FermataMediaServiceAddon) a).onServiceCreate(callback);
@@ -143,6 +144,7 @@ public class FermataMediaService extends MediaBrowserServiceCompat {
 
 	@Override
 	public void onDestroy() {
+		me.aap.fermata.auto.OtoGuncelleme.bekleyeniKur(this);
 		for (FermataAddon a : AddonManager.get().getAddons()) {
 			if (a instanceof FermataMediaServiceAddon)
 				((FermataMediaServiceAddon) a).onServiceDestroy(callback);

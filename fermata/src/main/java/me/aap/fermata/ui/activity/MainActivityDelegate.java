@@ -362,7 +362,7 @@ public class MainActivityDelegate extends ActivityDelegate
 	private void checkUpdates() {
 		if (!AUTO) return;
 		if (getAppActivity() instanceof MainActivity a) a.uninstallControl().thenRun(() -> {
-			if (getPrefs().getCheckUpdatesPref()) a.checkUpdates();
+			if (getPrefs().getBooleanPref(MainActivityPrefs.CHECK_UPDATES)) a.checkUpdates();
 		});
 	}
 

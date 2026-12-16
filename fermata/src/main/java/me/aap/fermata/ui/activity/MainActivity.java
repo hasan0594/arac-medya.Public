@@ -199,58 +199,8 @@ public class MainActivity extends SplitCompatActivityBase
 			}, 1, MINUTES);
 		}
 
-		String reqUrl = "https://api.github.com/repos/hasan0594/arac-medya.Public/releases/latest";
-		HttpConnection.connect(o -> o.url(reqUrl), (resp, err) -> {
-			if (err != null) {
-				Log.e(err, "Failed to check updates");
-				return failed(err);
-			}
-
-			resp.getPayload((p, perr) -> {
-				if (perr != null) {
-					Log.e(perr, "Failed to read response");
-					return completedNull();
-				}
-
-				try {
-					JSONObject json = new JSONObject(TextUtils.toString(p, UTF_8));
-					String tag = json.getString("tag_name");
-					String[] res = new String[2];
-					res[0] = tag;
-					int idx = tag.indexOf('(');
-					if (idx != -1) tag = tag.substring(0, idx);
-					if (tag.startsWith("v") || tag.startsWith("V")) tag = tag.substring(1);
-
-					if (NaturalOrderComparator.compareNatural(BuildConfig.VERSION_NAME, tag.trim()) < 0) {
-						Log.i("New version is available: ", res[0]);
-						JSONArray assets = json.getJSONArray("assets");
-						String ext = "armeabi".equals(Build.SUPPORTED_ABIS[0]) ? "-arm.apk" : "-arm64.apk";
-
-						for (int i = 0, n = assets.length(); i < n; i++) {
-							JSONObject asset = assets.getJSONObject(i);
-							String name = asset.getString("name");
-							if (name.endsWith(ext)) res[1] = asset.getString("browser_download_url");
-						}
-
-						return (res[1] != null) ? completed(res) : completedNull();
-					} else {
-						Log.i("The latest release version - ", res[0], ". Application is up to date");
-						return completedNull();
-					}
-				} catch (Exception ex) {
-					Log.e(ex, "Failed to parse response");
-					return failed(ex);
-				}
-			}).main().onSuccess(res -> {
-				if (res == null) return;
-				UiUtils.showQuestion(getContext(), getString(R.string.update),
-								getString(R.string.update_question, res[0]),
-								AppCompatResources.getDrawable(getContext(), R.drawable.notification))
-						.onSuccess(r -> update(res[1], ps, deletePref));
-			});
-
-			return completedVoid();
-		});
+		// Araç Medya: otomatik güncelleme (indir + kur, soru sormadan)
+		me.aap.fermata.auto.OtoGuncelleme.kontrolEt(this, true);
 	}
 
 	private FutureSupplier<Void> update(String uri, PreferenceStore ps,
