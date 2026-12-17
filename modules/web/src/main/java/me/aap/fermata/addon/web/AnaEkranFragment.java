@@ -20,14 +20,23 @@ public class AnaEkranFragment extends AracFragment {
 				@Override
 				public void enable(me.aap.utils.ui.view.FloatingButton fb,
 													 me.aap.utils.ui.fragment.ActivityFragment f) {
-					fb.setVisibility(android.view.View.GONE);
+					// Başka yerler düğmeyi "görünür" yapabildiği için saydam ve dokunulmaz yapılır
+					fb.setOnClickListener(null);
+					fb.setOnLongClickListener(null);
+					fb.setClickable(false);
+					fb.setLongClickable(false);
+					fb.setFocusable(false);
+					fb.setAlpha(0f);
 				}
 
 				@Override
 				public void disable(me.aap.utils.ui.view.FloatingButton fb) {
 					fb.setOnClickListener(null);
 					fb.setOnLongClickListener(null);
-					fb.setVisibility(android.view.View.VISIBLE);
+					fb.setClickable(true);
+					fb.setLongClickable(true);
+					fb.setFocusable(true);
+					fb.setAlpha(0.92f);
 				}
 			};
 

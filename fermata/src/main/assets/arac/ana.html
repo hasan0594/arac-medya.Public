@@ -95,6 +95,24 @@ header{flex:0 0 auto}
 }
 @media (max-height:360px){ .sik .baslik{display:none} .dalga{display:none} }
 .sik button{max-width:150px}
+@media (max-width:700px){
+  header{gap:8px;flex-wrap:nowrap}
+  .marka{font-size:17px;white-space:nowrap;gap:8px}
+  .marka i{width:26px;height:26px}
+  #surum{padding:4px 8px;white-space:nowrap}
+  #hava{font-size:14px;white-space:nowrap}
+  #hava b{font-size:17px}
+  #hava .kod{display:none}
+  #saat{font-size:22px}
+}
+@media (max-width:420px){
+  body{padding-left:10px;padding-right:10px}
+  header{gap:6px}
+  .marka{font-size:16px}
+  #surum{font-size:11px;padding:4px 7px;margin-left:2px}
+  #hava b{font-size:15px}
+  #saat{font-size:19px}
+}
 @media (max-width:700px){ body{height:auto;min-height:100vh;overflow:auto} .buyukler{flex:none} .kucukler{flex:none;grid-auto-rows:auto} .kucuk{min-height:78px;flex-direction:column} }
 </style>
 </head>
@@ -168,7 +186,7 @@ function hava(lat, lon) {
     .then((r) => r.json()).then((v) => {
       const c = v.current;
       if (v.daily && v.daily.sunrise) { gunes = { dogus: new Date(v.daily.sunrise[0]), batis: new Date(v.daily.sunset[0]) }; temaGuncelle(); }
-      document.getElementById("hava").innerHTML = "<b>" + Math.round(c.temperature_2m) + "°</b>" + (KOD[c.weather_code] || "");
+      document.getElementById("hava").innerHTML = "<b>" + Math.round(c.temperature_2m) + "°</b><span class=\"kod\">" + (KOD[c.weather_code] || "") + "</span>";
     }).catch(() => {});
 }
 
@@ -210,17 +228,19 @@ function sikGuncelle() {
   });
 }
 // ---------- sürüm ve güncelleme ----------
-const DURUM = { guncel: "Güncel ✓", denetleniyor: "Denetleniyor…", indiriliyor: "Yeni sürüm indiriliyor…", hata: "Denetlenemedi, tekrar dokun" };
+const DAR = window.innerWidth < 700;
+const DURUM = DAR ? { guncel: "✓", denetleniyor: "…", indiriliyor: "İndiriliyor…", hata: "Tekrar dene" }
+  : { guncel: "Güncel ✓", denetleniyor: "Denetleniyor…", indiriliyor: "Yeni sürüm indiriliyor…", hata: "Denetlenemedi, tekrar dokun" };
 function guncellemeBak() {
   if (!K || !K.surum) return;
   const yeni = K.guncelleme ? K.guncelleme() : "";
   const d = K.guncellemeDurumu ? K.guncellemeDurumu() : "";
   const s = document.getElementById("surum");
-  s.textContent = "v" + K.surum() + (yeni ? "" : (DURUM[d] ? " · " + DURUM[d] : " · Güncellemeleri denetle"));
+  s.textContent = "v" + K.surum() + (yeni ? "" : (DURUM[d] ? " · " + DURUM[d] : (DAR ? " · Denetle" : " · Güncellemeleri denetle")));
   s.classList.toggle("guncel", !yeni && d === "guncel");
   const b = document.getElementById("guncelle");
   b.style.display = yeni ? "block" : "none";
-  b.textContent = "Yeni sürüm " + yeni + " · Kur";
+  b.textContent = DAR ? yeni + " · Kur" : "Yeni sürüm " + yeni + " · Kur";
 }
 document.getElementById("guncelle").onclick = () => { if (K && K.guncelle) K.guncelle(); };
 document.getElementById("surum").onclick = () => {
