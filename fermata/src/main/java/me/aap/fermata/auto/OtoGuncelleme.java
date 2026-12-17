@@ -172,6 +172,9 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 	}
 
 	private static File bekleyen(Context ctx) {
+		if (ctx.getSharedPreferences("oto_guncelleme", Context.MODE_PRIVATE).getLong("dm_id", -1) != -1) {
+			return null; // indirme sürüyor
+		}
 		File[] files = klasor(ctx).listFiles((d, n) -> n.endsWith(".apk"));
 		if (files == null) return null;
 		File enYeni = null;
@@ -209,7 +212,17 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 				}
 			}
 			if (st == android.app.DownloadManager.STATUS_SUCCESSFUL) {
-				prefs.edit().remove("dm_id").apply();
+				String sv = prefs.getString("dm_surum", null);
+				prefs.edit().remove("dm_id").remove("dm_surum").apply();
+				if (sv != null) {
+					File tmp = new File(klasor(ctx), sv + ".tmp");
+					File apk = new File(klasor(ctx), sv + ".apk");
+					if (tmp.isFile() && (tmp.length() > 0)) {
+						//noinspection ResultOfMethodCallIgnored
+						apk.delete();
+						if (!tmp.renameTo(apk)) Log.e("Indirilen dosya adlandirilamadi: ", tmp);
+					}
+				}
 				durum = "";
 				return bekleyen(ctx);
 			} else if ((st == android.app.DownloadManager.STATUS_RUNNING) ||
@@ -262,9 +275,9 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 				.setDescription("Güncelleme indiriliyor")
 				.setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE)
 				.setMimeType("application/vnd.android.package-archive")
-				.setDestinationInExternalFilesDir(ctx, "guncelleme", surum + ".apk");
+				.setDestinationInExternalFilesDir(ctx, "guncelleme", surum + ".tmp");
 		long id = dm.enqueue(r);
-		prefs.edit().putLong("dm_id", id).apply();
+		prefs.edit().putLong("dm_id", id).putString("dm_surum", surum).apply();
 		durum = "indiriliyor";
 		return null;
 	}
