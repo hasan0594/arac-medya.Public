@@ -2,6 +2,10 @@
     <cache-path
         name="updates"
         path="updates/" />
+    <!-- Araç Medya: otomatik güncelleme APK'leri -->
+    <files-path
+        name="guncelleme"
+        path="guncelleme/" />
     <external-cache-path
         name="ext_updates"
         path="updates/" />

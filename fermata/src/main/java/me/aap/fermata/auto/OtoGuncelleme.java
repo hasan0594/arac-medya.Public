@@ -125,12 +125,26 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 	 */
 	public static void simdiKur(Context c) {
 		Context ctx = c.getApplicationContext();
-		if ((SDK_INT >= Build.VERSION_CODES.O) && !ctx.getPackageManager().canRequestPackageInstalls()) {
-			kurmaIzniIste(ctx);
+		File apk = bekleyen(ctx);
+		if (apk == null) {
+			simdiDenetle(ctx);
 			return;
 		}
-		if (bekleyen(ctx) != null) bekleyeniKur(ctx);
-		else kontrolEt(ctx, true);
+		// Kullanıcı bastığı için Android'in kendi kurulum ekranını aç: "Güncelle"ye basılır.
+		// (Bilinmeyen kaynak izni gerekiyorsa bu ekran kendisi sorar.)
+		try {
+			Uri u = androidx.core.content.FileProvider.getUriForFile(ctx,
+					ctx.getPackageName() + ".FileProvider", apk);
+			Intent i = new Intent(Intent.ACTION_VIEW);
+			i.setDataAndType(u, "application/vnd.android.package-archive");
+			i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+			i.putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true);
+			i.putExtra(Intent.EXTRA_RETURN_RESULT, false);
+			ctx.startActivity(i);
+		} catch (Exception ex) {
+			Log.e(ex, "Kurulum ekrani acilamadi, oturumla deneniyor");
+			bekleyeniKur(ctx);
+		}
 	}
 
 	/**
