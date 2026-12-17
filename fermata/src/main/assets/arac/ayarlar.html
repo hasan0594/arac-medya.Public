@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Araç Medya</title>
+<link rel="stylesheet" href="ortak.css">
+<link rel="stylesheet" href="ray.css">
+<style>
+.sayfa{height:100vh;min-height:0;overflow-y:auto}
+.ikili{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;flex:1;align-content:start}
+.sutun{display:flex;flex-direction:column;gap:12px}
+.satir{display:flex;align-items:center;gap:16px;background:var(--kart);border-radius:18px;padding:12px 20px;min-height:84px}
+.satir .y{flex:1;min-width:0}
+.satir .b{font-size:20px;font-weight:600}
+.satir .a{font-size:15px;color:var(--soluk);margin-top:4px}
+.dg{height:52px;border:0;border-radius:14px;background:var(--kart2);color:var(--yazi);padding:0 20px;font-size:16px;font-weight:700;flex:none}
+.dg.vurgu{background:var(--vurgu);color:var(--vurguYazi)}
+.seg{display:flex;background:var(--bg);border-radius:14px;padding:4px;gap:4px;flex:none}
+.seg button{height:46px;border:0;border-radius:11px;padding:0 16px;font-size:15px;font-weight:600;background:transparent;color:var(--soluk)}
+.seg button.secili{background:var(--vurgu);color:var(--vurguYazi)}
+.not{font-size:14px;color:var(--soluk)}
+@media (max-width:900px){.ikili{grid-template-columns:1fr}}
+@media (max-width:700px){.satir{flex-wrap:wrap}.satir .b{font-size:17px}}
+</style>
+</head>
+<body data-ray="ayarlar">
+<div class="sayfa">
+  <header class="ust">
+    <div class="bas"><h1>Ayarlar</h1><p class="alt">Arabada gereken seçenekler</p></div>
+    <span class="saat">--:--</span>
+  </header>
+  <div class="ikili">
+    <div class="sutun">
+      <div class="satir"><div class="y"><p class="b">Güncelleme</p><p class="a" id="gDurum">…</p></div><button class="dg vurgu" id="gDugme" type="button">Denetle</button></div>
+      <div class="satir"><div class="y"><p class="b">IPTV listem</p><p class="a">Kanal listesi ekle, sil ya da değiştir</p></div><button class="dg" type="button" data-h="iptv">Değiştir</button></div>
+      <div class="satir"><div class="y"><p class="b">Türk Radyoları</p><p class="a">Her gün kendiliğinden yenilenir</p></div><button class="dg" type="button" onclick="location.replace('radyo.html')">Aç</button></div>
+      <div class="satir"><div class="y"><p class="b">Favoriler</p><p class="a">Kanala ya da radyoya basılı tutunca eklenir</p></div><button class="dg" type="button" onclick="location.href='tv.html?k=fav'">Aç</button></div>
+    </div>
+    <div class="sutun">
+      <div class="satir"><div class="y"><p class="b">Gece teması</p><p class="a">Oto: gün batımında koyulaşır</p></div>
+        <div class="seg" id="tema"><button type="button" data-t="oto">Oto</button><button type="button" data-t="acik">Açık</button><button type="button" data-t="koyu">Koyu</button></div></div>
+      <div class="satir"><div class="y"><p class="b">Sesli komut</p><p class="a">"TRT 1 aç", "radyo aç", "YouTube aç"</p></div><button class="dg" type="button" data-h="ses">Dene</button></div>
+      <div class="satir"><div class="y"><p class="b">Ekran yansıtma</p><p class="a">Android Auto'da "Araç Medya Ayna"yı aç</p></div></div>
+      <div class="satir"><div class="y"><p class="b">Gelişmiş ayarlar</p><p class="a">Oynatıcı, ses, altyazı ve diğerleri</p></div><button class="dg" type="button" data-h="gelismis">Aç</button></div>
+    </div>
+  </div>
+  <p class="not" id="surumNot"></p>
+</div>
+<script src="ortak.js"></script>
+<script>
+document.querySelectorAll("[data-h]").forEach((b) => b.addEventListener("click", () => { if (K) K.ac(b.dataset.h, ""); }));
+
+function temaSec() {
+  const s = depoOku("tema", "oto");
+  document.querySelectorAll("#tema button").forEach((b) => b.classList.toggle("secili", b.dataset.t === s));
+}
+document.querySelectorAll("#tema button").forEach((b) => b.addEventListener("click", () => { depoYaz("tema", b.dataset.t); temaSec(); temaGuncelle(); }));
+temaSec();
+
+const YAZI = { guncel: "Güncel ✓", denetleniyor: "Denetleniyor…", indiriliyor: "Yeni sürüm indiriliyor…", hata: "Denetlenemedi" };
+let bekleyen = "";
+function guncellemeBak() {
+  if (!K || !K.surum) { document.getElementById("gDurum").textContent = "Uygulama dışında açıldı"; return; }
+  bekleyen = K.guncelleme ? K.guncelleme() : "";
+  const d = K.guncellemeDurumu ? K.guncellemeDurumu() : "";
+  let y = YAZI[d] || (d.startsWith("indiriliyor ") ? "Yeni sürüm indiriliyor %" + d.split(" ")[1] : "Yeni sürüm arka planda kendiliğinden iner");
+  document.getElementById("gDurum").textContent = "v" + K.surum() + " yüklü · " + (bekleyen ? "v" + bekleyen + " kurulmaya hazır" : y);
+  document.getElementById("gDugme").textContent = bekleyen ? "Kur" : "Denetle";
+  document.getElementById("surumNot").textContent = "Araç Medya v" + K.surum() + " · Fermata Auto tabanlı (GPL-3.0)";
+}
+document.getElementById("gDugme").onclick = () => {
+  if (!K) return;
+  if (bekleyen) { K.guncelle(); return; }
+  K.denetle(); guncellemeBak();
+  let n = 0; const t = setInterval(() => { guncellemeBak(); if (++n > 40 || !K.guncellemeDurumu().startsWith("denetleniyor") && !K.guncellemeDurumu().startsWith("indiriliyor")) clearInterval(t); }, 1500);
+};
+guncellemeBak(); setInterval(guncellemeBak, 5000);
+</script>
+</body>
+</html>

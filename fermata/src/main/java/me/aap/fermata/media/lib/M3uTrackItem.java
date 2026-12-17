@@ -125,6 +125,24 @@ public class M3uTrackItem extends PlayableItemBase {
 		return logo;
 	}
 
+	/** Araç Medya: logo adresi (TV listelerinde kanal logosu). */
+	public String aracLogo() {
+		return getLogo();
+	}
+
+	/** Araç Medya: albüm / tür / sanatçı bilgileri. */
+	public String aracAlbum() {
+		return album;
+	}
+
+	public String aracGenre() {
+		return genre;
+	}
+
+	public String aracArtist() {
+		return artist;
+	}
+
 	@NonNull
 	@Override
 	protected FutureSupplier<MediaMetadataCompat> loadMeta() {

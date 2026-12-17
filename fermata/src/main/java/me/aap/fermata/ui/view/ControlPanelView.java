@@ -207,6 +207,15 @@ public class ControlPanelView extends ConstraintLayout
 		return mask != 0;
 	}
 
+	/** Araç Medya: kendi ekranlarımızda Fermata'nın alt çalma çubuğu gizlenir. */
+	private boolean aracGizli;
+
+	public void setAracGizli(boolean gizli) {
+		aracGizli = gizli;
+		if ((mask & MASK_VIDEO_MODE) != 0) return;
+		super.setVisibility((!gizli && ((mask & MASK_VISIBLE) != 0)) ? VISIBLE : GONE);
+	}
+
 	@Override
 	public void setVisibility(int visibility) {
 		MainActivityDelegate a = getActivity();
@@ -214,6 +223,11 @@ public class ControlPanelView extends ConstraintLayout
 		if (visibility == VISIBLE) {
 			mask |= MASK_VISIBLE;
 			if ((mask & MASK_VIDEO_MODE) != 0) return;
+			if (aracGizli) {
+				super.setVisibility(GONE);
+				checkPlaybackTimer(a);
+				return;
+			}
 
 			super.setVisibility(VISIBLE);
 
@@ -272,7 +286,7 @@ public class ControlPanelView extends ConstraintLayout
 			super.setVisibility(GONE);
 			a.setBarsHidden(false);
 		} else {
-			super.setVisibility(VISIBLE);
+			super.setVisibility(aracGizli ? GONE : VISIBLE);
 			a.setBarsHidden(a.getPrefs().getHideBarsPref(a));
 		}
 

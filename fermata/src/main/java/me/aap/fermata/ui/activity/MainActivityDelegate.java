@@ -592,8 +592,19 @@ public class MainActivityDelegate extends ActivityDelegate
 			int visibility = barsHidden ? GONE : VISIBLE;
 			ToolBarView tb = getToolBar();
 			if (tb.getMediator() != ToolBarView.Mediator.Invisible.instance) tb.setVisibility(visibility);
-			getNavBar().setVisibility(visibility);
+			getNavBar().setVisibility(aracNavGizli ? GONE : visibility);
 		});
+	}
+
+	/** Araç Medya: kendi arayüzümüz açıkken Fermata'nın alt çubuğu (ve istenirse çalma çubuğu) gizlenir. */
+	private boolean aracNavGizli;
+
+	public void setAracArayuz(boolean navGizli, boolean calmaCubuguGizli) {
+		aracNavGizli = navGizli;
+		NavBarView nb = getNavBar();
+		if (nb != null) nb.setVisibility((navGizli || barsHidden) ? GONE : VISIBLE);
+		ControlPanelView cp = getControlPanel();
+		if (cp != null) cp.setAracGizli(calmaCubuguGizli);
 	}
 
 	public void setVideoMode(boolean videoMode, @Nullable VideoView v) {

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Araç Medya</title>
+<link rel="stylesheet" href="ortak.css">
+<link rel="stylesheet" href="ray.css">
+<style>
+.sayfa{height:100vh;min-height:0;overflow:hidden;flex-direction:row;gap:26px}
+.sol{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px}
+.orta{flex:1;min-height:0;display:flex;align-items:center;gap:34px}
+#logo{flex:none}
+.bilgi{display:flex;flex-direction:column;gap:12px;min-width:0}
+.canli{font-size:14px;color:var(--vurgu);font-weight:700;letter-spacing:.08em}
+#ad{font-size:50px;font-weight:800;letter-spacing:-0.03em;line-height:1.05;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#alt{font-size:20px;color:var(--soluk)}
+.dalga{display:flex;align-items:flex-end;gap:5px;height:56px}
+.dalga i{width:8px;border-radius:4px;background:var(--vurgu);height:20%;animation:d 1.1s ease-in-out infinite alternate}
+.dalga i:nth-child(2n){animation-duration:.8s}.dalga i:nth-child(3n){animation-duration:1.4s}.dalga i:nth-child(5n){animation-duration:.65s}
+body.durdu .dalga i{animation:none;height:12%;opacity:.5}
+@keyframes d{from{height:15%}to{height:100%}}
+@media (prefers-reduced-motion:reduce){.dalga i{animation:none;height:50%}}
+.kontrol{display:flex;align-items:center;gap:22px;flex:none}
+.yd{width:84px;height:84px;border:0;border-radius:50%;background:var(--kart);color:var(--yazi);display:flex;align-items:center;justify-content:center}
+.yd.ana{width:108px;height:108px;background:var(--vurgu);color:var(--vurguYazi);padding:30px}
+#fav{width:72px;height:72px}
+#fav.acik{color:var(--kalp)}
+.bosluk{flex:1}
+.sag{width:300px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;flex:none}
+.sag .baslik{font-size:15px;color:var(--soluk);font-weight:600;padding:14px 4px 4px}
+.sag button{border:0;border-radius:16px;background:var(--kart);color:var(--yazi);display:flex;align-items:center;gap:12px;padding:10px 14px;text-align:left;font-size:16px;font-weight:600;min-height:64px;flex:none}
+.sag button span.a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:900px){.sag{display:none}}
+@media (max-height:560px){#ad{font-size:36px}.yd{width:64px;height:64px}.yd.ana{width:80px;height:80px;padding:22px}#fav{width:56px;height:56px}.orta{gap:24px}}
+@media (max-width:700px){
+  .orta{flex-direction:column;align-items:flex-start;gap:18px}
+  #ad{font-size:32px}
+  .yd{width:64px;height:64px}.yd.ana{width:84px;height:84px;padding:24px}#fav{width:58px;height:58px}
+}
+</style>
+</head>
+<body data-ray="radyo">
+<div class="sayfa">
+  <section class="sol">
+    <header class="ust">
+      <button class="geri" id="geri" type="button" aria-label="Geri"></button>
+      <p class="bas" style="font-size:16px;color:var(--soluk);font-weight:600">Türk Radyoları</p>
+      <span class="saat">--:--</span>
+    </header>
+    <div class="orta">
+      <span id="logo"></span>
+      <div class="bilgi">
+        <p class="canli" id="durum">CANLI YAYIN</p>
+        <h1 id="ad">—</h1>
+        <p id="alt"></p>
+        <div class="dalga" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    <div class="kontrol">
+      <button class="yd" id="onceki" type="button" aria-label="Önceki istasyon"></button>
+      <button class="yd ana" id="oynat" type="button" aria-label="Oynat / durdur"></button>
+      <button class="yd" id="sonraki" type="button" aria-label="Sonraki istasyon"></button>
+      <div class="bosluk"></div>
+      <button class="yd" id="fav" type="button" aria-label="Favorilere ekle"></button>
+    </div>
+  </section>
+  <aside class="sag" id="diger"><p class="baslik">Diğer istasyonlar</p></aside>
+</div>
+<script src="ortak.js"></script>
+<script>
+const KB = Math.round(Math.max(140, Math.min(300, window.innerHeight * 0.42, window.innerWidth < 700 ? 200 : 300)));
+document.getElementById("geri").innerHTML = svg("geri", 26);
+document.getElementById("onceki").innerHTML = svg("onceki", 32, true);
+document.getElementById("sonraki").innerHTML = svg("sonraki", 32, true);
+document.getElementById("fav").innerHTML = svg("kalp", 28);
+document.getElementById("geri").onclick = () => { if (history.length > 1) history.back(); else location.replace("radyo.html"); };
+
+let son = null, caliyor = false;
+function guncelle() {
+  const c = calanBilgi();
+  if (!c.var) { document.getElementById("ad").textContent = "Şu an bir şey çalmıyor"; document.getElementById("alt").textContent = ""; document.body.classList.add("durdu"); return; }
+  caliyor = !!c.caliyor;
+  document.body.classList.toggle("durdu", !caliyor);
+  document.getElementById("durum").textContent = caliyor ? "CANLI YAYIN" : "DURAKLATILDI";
+  document.getElementById("oynat").innerHTML = caliyor ? DURAKLAT_SVG : OYNAT_SVG;
+  document.getElementById("fav").classList.toggle("acik", !!c.fav);
+  document.getElementById("fav").innerHTML = svg("kalp", 28, !!c.fav);
+  if (!son || son.id !== c.id) {
+    document.getElementById("ad").textContent = temizAd(c.ad);
+    const l = document.getElementById("logo");
+    l.innerHTML = ""; l.appendChild(logoKutu(c.ad, c.logo, KB, KB / 7.5, KB / 3.2));
+    digerleri(c);
+  }
+  document.getElementById("alt").textContent = c.alt || "";
+  son = c;
+}
+function digerleri(c) {
+  const kutu = document.getElementById("diger");
+  kutu.querySelectorAll("button").forEach((b) => b.remove());
+  const l = json(depoOku("liste_radyo", "[]"), []);
+  if (!l.length) return;
+  let i = l.findIndex((x) => x.id === c.id);
+  const secim = [];
+  for (let n = 1; secim.length < 6 && n < l.length; n++) secim.push(l[((i < 0 ? 0 : i) + n) % l.length]);
+  secim.forEach((x) => {
+    const b = document.createElement("button"); b.type = "button";
+    b.appendChild(logoKutu(x.ad, x.logo, 44, 12, 14));
+    const s = document.createElement("span"); s.className = "a"; s.textContent = temizAd(x.ad); b.appendChild(s);
+    b.onclick = () => { if (K) { K.cal(x.id); setTimeout(guncelle, 900); } };
+    kutu.appendChild(b);
+  });
+}
+document.getElementById("oynat").onclick = () => { if (K) { K.kontrol(caliyor ? "duraklat" : "oynat"); setTimeout(guncelle, 400); } };
+document.getElementById("sonraki").onclick = () => { if (K) { K.kontrol("sonraki"); setTimeout(guncelle, 900); } };
+document.getElementById("onceki").onclick = () => { if (K) { K.kontrol("onceki"); setTimeout(guncelle, 900); } };
+document.getElementById("fav").onclick = () => { if (K && son) { K.favori(son.id); setTimeout(guncelle, 500); } };
+guncelle(); setInterval(guncelle, 2000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) guncelle(); });
+</script>
+</body>
+</html>

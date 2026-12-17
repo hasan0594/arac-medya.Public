@@ -210,6 +210,12 @@ public class WebBrowserFragment extends MainActivityFragment
 		return WebToolBarMediator.getInstance();
 	}
 
+	/** Araç Medya: YouTube ve tarayıcıda Fermata'nın alt çubuğu gösterilmez. */
+	@Override
+	public me.aap.fermata.ui.fragment.NavBarMediator getNavBarMediator() {
+		return AracArayuz.NAV;
+	}
+
 	@Nullable
 	protected WebBrowserAddon getAddon() {
 		return AddonManager.get().getAddon(WebBrowserAddon.class);

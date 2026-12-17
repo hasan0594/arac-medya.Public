@@ -1,0 +1,129 @@
+"use strict";
+/* Araç Medya: bütün ekranlarda ortak parçalar — sol şerit, saat, gece teması, logolar. */
+const K = window.AracMedya || null;
+
+const SIMGE = {
+  ana: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  tv: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="m7 2 5 5 5-5"/>',
+  radyo: '<path d="M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4"/><circle cx="12" cy="12" r="2"/>',
+  youtube: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/>',
+  harita: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+  ayarlar: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  mik: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>',
+  geri: '<path d="M15 18 9 12l6-6"/>',
+  kalp: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>',
+  onceki: '<path d="M19 20 9 12l10-8zM5 4h2v16H5z"/>',
+  sonraki: '<path d="m5 4 10 8-10 8zM17 4h2v16h-2z"/>'
+};
+function svg(ad, boyut, dolu) {
+  const b = boyut || 24;
+  return dolu
+    ? '<svg width="' + b + '" height="' + b + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + SIMGE[ad] + '</svg>'
+    : '<svg width="' + b + '" height="' + b + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SIMGE[ad] + '</svg>';
+}
+const DURAKLAT_SVG = '<svg width="100%" height="100%" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+const OYNAT_SVG = '<svg width="100%" height="100%" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>';
+
+/* ---------- sol şerit ---------- */
+const RAY = [
+  ["ana", "Ana", "ana.html"], ["tv", "TV", "tv.html"], ["radyo", "Radyo", "radyo.html"],
+  ["youtube", "YouTube", null], ["harita", "Harita", "index.html"], ["ayarlar", "Ayarlar", "ayarlar.html"]
+];
+function git(adres) {
+  // Ana ekrandan açılan bölüm geri tuşuyla ana ekrana döner; bölümler arası geçiş geçmişi büyütmez
+  const ana = /ana\.html/.test(location.pathname);
+  if (ana) location.href = adres; else location.replace(adres);
+}
+function rayKur(aktif) {
+  const r = document.createElement("aside");
+  r.id = "ray";
+  r.setAttribute("aria-label", "Ana menü");
+  RAY.forEach(([k, ad, adres]) => {
+    const b = document.createElement("button");
+    b.className = "r" + (k === aktif ? " aktif" : "");
+    b.setAttribute("aria-label", ad);
+    b.innerHTML = svg(k, 26) + "<span>" + ad + "</span>";
+    b.onclick = () => {
+      if (k === aktif) return;
+      if (adres) git(adres); else if (K) K.ac(k, "");
+    };
+    r.appendChild(b);
+  });
+  const bos = document.createElement("div"); bos.className = "bosluk"; r.appendChild(bos);
+  const m = document.createElement("button");
+  m.className = "mik"; m.setAttribute("aria-label", "Sesli komut");
+  m.innerHTML = svg("mik", 26);
+  m.onclick = () => { if (K) K.ac("ses", ""); };
+  r.appendChild(m);
+  document.body.prepend(r);
+  document.body.classList.add("rayli");
+}
+
+/* ---------- saat ---------- */
+function saatKur() {
+  const f = () => {
+    const t = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    document.querySelectorAll(".saat").forEach((e) => { e.textContent = t; });
+  };
+  f(); setInterval(f, 10000);
+}
+
+/* ---------- gece teması: Oto / Açık / Koyu ---------- */
+function depoOku(k, v) { try { const x = localStorage.getItem(k); return x === null ? v : x; } catch (e) { return v; } }
+function depoYaz(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function temaGuncelle() {
+  const secim = depoOku("tema", "oto");
+  let gece;
+  if (secim === "koyu") gece = true;
+  else if (secim === "acik") gece = false;
+  else {
+    const s = new Date();
+    let g = null;
+    try { g = JSON.parse(depoOku("gunes", "null")); } catch (e) {}
+    if (g && g.gun === s.toDateString()) gece = s < new Date(g.dogus) || s > new Date(g.batis);
+    else { const h = s.getHours(); gece = h >= 19 || h < 7; }
+  }
+  document.body.classList.toggle("gece", gece);
+}
+
+/* ---------- logolar ---------- */
+const RENKLER = ["#5B3FD0", "#B3122E", "#137A5E", "#1E6FD9", "#C2410C", "#7C3AED", "#0F766E", "#BE185D", "#4D7C0F", "#9333EA", "#0369A1", "#B45309"];
+function temizAd(ad) {
+  return (ad || "").replace(/^\s*\d+\s*[.)-]\s*/, "").replace(/^(HD|FHD|UHD|4K|SD|HEVC|FEED|RAW|TR)\s*[:|]\s*/i, "").trim();
+}
+function kisalt(ad) {
+  const k = temizAd(ad).replace(/[^\p{L}\p{N} ]/gu, "").trim().split(/\s+/);
+  if (k.length === 1) return (k[0] || "?").slice(0, 3).toUpperCase();
+  return (((k[0] || "")[0] || "") + ((k[1] || "")[0] || "")).toUpperCase();
+}
+function renk(ad) {
+  let h = 0; for (const c of ad || "") h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return RENKLER[h % RENKLER.length];
+}
+/* Logo kutusu: önce baş harfler görünür; resim yüklenirse üstüne gelir */
+function logoKutu(ad, logo, boyut, yaricap, yaziBoyut) {
+  const d = document.createElement("span");
+  d.className = "logo";
+  d.style.cssText = "width:" + boyut + "px;height:" + boyut + "px;border-radius:" + yaricap + "px;background:" + renk(ad) + ";font-size:" + (yaziBoyut || Math.round(boyut / 3.2)) + "px";
+  d.textContent = kisalt(ad);
+  if (logo) {
+    const i = new Image();
+    i.alt = "";
+    i.loading = "lazy";
+    i.onload = () => d.appendChild(i);
+    i.src = logo;
+  }
+  return d;
+}
+
+/* ---------- yardımcılar ---------- */
+function json(s, v) { try { return JSON.parse(s); } catch (e) { return v; } }
+function calanBilgi() { return (K && K.calan) ? json(K.calan(), { var: false }) : { var: false }; }
+
+/* Sayfa açılışında: <body data-ray="tv"> */
+document.addEventListener("DOMContentLoaded", () => {
+  const a = document.body.dataset.ray;
+  if (a) rayKur(a);
+  saatKur();
+  temaGuncelle(); setInterval(temaGuncelle, 60000);
+});

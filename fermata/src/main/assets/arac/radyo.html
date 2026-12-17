@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Araç Medya</title>
+<link rel="stylesheet" href="ortak.css">
+<link rel="stylesheet" href="ray.css">
+<link rel="stylesheet" href="liste.css">
+</head>
+<body data-ray="radyo" data-kaynak="radyo">
+<div class="sayfa">
+  <header class="ust">
+    <div class="bas"><h1 id="baslik"></h1><p class="alt" id="altBaslik"></p></div>
+    <input class="ara" id="ara" type="search" placeholder="Radyo ara" aria-label="Radyo ara">
+    <span class="saat">--:--</span>
+  </header>
+  <div class="cipler" id="cipler"></div>
+  <div id="izgara"></div>
+  <p class="ipucu">Basılı tutunca favorilere eklenir</p>
+</div>
+<div id="bildirim" role="status"></div>
+<script src="ortak.js"></script>
+<script>if (new URLSearchParams(location.search).get("k") === "fav") document.body.classList.add("fav");</script>
+<script src="liste.js"></script>
+</body>
+</html>

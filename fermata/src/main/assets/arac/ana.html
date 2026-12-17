@@ -3,231 +3,184 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Ana Ekran</title>
+<title>Araç Medya</title>
+<link rel="stylesheet" href="ortak.css">
+<link rel="stylesheet" href="ray.css">
 <style>
-:root{--bg:#0B1020;--kart:#15203A;--kart2:#1B2848;--yazi:#EEF2FA;--soluk:#9AA6BF;--vurgu:#3DDBC4}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--yazi);font-family:system-ui,Roboto,sans-serif}
-body{padding:14px 16px 18px;display:flex;flex-direction:column;gap:12px}
-header{display:flex;align-items:center;gap:14px}
-.marka{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;letter-spacing:.2px}
-.marka i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#3DDBC4,#2B5CE6);display:inline-flex;align-items:center;justify-content:center}
+.sayfa{height:100vh;min-height:0;overflow:hidden}
+.marka{font-size:24px;font-weight:800;letter-spacing:-0.02em}
+#surum{border:0;border-radius:999px;background:var(--kart);color:var(--soluk);font-size:13px;font-weight:600;padding:7px 12px}
+#surum.guncel{color:var(--vurgu)}
+#guncelle{display:none;border:0;border-radius:999px;background:var(--vurgu);color:var(--vurguYazi);font-size:14px;font-weight:700;padding:8px 14px}
+#hava{font-size:16px;color:var(--soluk);white-space:nowrap}
+#hava b{color:var(--yazi)}
 .bosluk{flex:1}
-#hava{display:flex;align-items:center;gap:8px;color:var(--soluk);font-size:17px}
-#hava b{color:var(--yazi);font-size:20px}
-#saat{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
-#surum{font-size:12px;color:var(--soluk);font-weight:500;border:0;background:var(--kart);border-radius:999px;padding:5px 10px;font-family:inherit;margin-left:4px}
-#surum.guncel{color:#7EE2B8}
-#guncelle{display:none;border:0;border-radius:999px;background:var(--vurgu);color:var(--bg);font:700 15px system-ui,Roboto,sans-serif;height:40px;padding:0 16px}
-.buyukler{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.buyuk{position:relative;border:0;border-radius:22px;padding:16px 18px;min-height:150px;text-align:left;color:#fff;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font-family:inherit}
-.buyuk svg.ikon{position:absolute;right:14px;top:14px;width:64px;height:64px;opacity:.95}
-.buyuk svg.desen{position:absolute;right:-30px;bottom:-40px;width:200px;height:200px;opacity:.12}
-.buyuk .ad{font-size:26px;font-weight:700;position:relative}
-.buyuk .alt{font-size:15px;opacity:.85;position:relative;margin-top:2px}
-.tv{background:linear-gradient(135deg,#2B5CE6 0%,#7B3FE4 100%)}
-.yt{background:linear-gradient(135deg,#E53935 0%,#8E1B1B 100%)}
-.hr{background:linear-gradient(135deg,#0F9B8E 0%,#155E75 100%)}
-.kucukler{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
-.kucuk{border:0;border-radius:18px;background:var(--kart);color:var(--yazi);min-height:92px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-family:inherit;font-size:16px;font-weight:600}
-.kucuk:active,.buyuk:active{transform:scale(.97)}
-.kucuk .simge{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center}
-.kucuk .simge svg{width:24px;height:24px}
-.kucuk .harf{font-size:20px;font-weight:800;color:#fff}
+.buyukler{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;flex:1.25;min-height:120px;max-height:210px}
+.buyuk{border:0;border-radius:24px;color:#fff;padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;text-align:left}
+.buyuk b{font-size:30px;font-weight:800;display:block}
+.buyuk span{font-size:15px;opacity:.85}
+.b-tv{background:#5B3FD0}.b-yt{background:#B3122E}.b-hr{background:#137A5E}
+body.gece .buyuk{filter:brightness(.62)}
+#calan{display:none;height:80px;flex:none;border-radius:20px;background:var(--kart);align-items:center;gap:14px;padding:0 12px}
+#calan.var{display:flex}
+#calan .bilgi{flex:1;min-width:0;border:0;background:transparent;color:var(--yazi);text-align:left;padding:0;display:flex;align-items:center;gap:14px;height:100%}
+#calan .ad{font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#calan .alt{font-size:14px;color:var(--soluk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yd{width:54px;height:54px;border:0;border-radius:50%;background:var(--kart2);color:var(--yazi);display:flex;align-items:center;justify-content:center;flex:none}
+.yd.ana{width:62px;height:62px;background:var(--vurgu);color:var(--vurguYazi);padding:17px}
+#sik{display:flex;align-items:center;gap:10px;overflow:hidden;flex:none;min-height:0}
+#sik:empty{display:none}
+#sik .baslik{font-size:14px;color:var(--soluk);font-weight:600;white-space:nowrap}
+#sik button{flex:none;border:0;border-radius:999px;background:var(--kart);color:var(--yazi);padding:10px 16px;font-size:15px;font-weight:600;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kucukler{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px;flex:1;min-height:0}
+.kucuk{border:0;border-radius:18px;background:var(--kart);color:var(--yazi);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;min-height:0;overflow:hidden}
+.kucuk svg{width:30px;height:30px;flex:none}
+.kucuk .harf{font-size:17px;font-weight:800;line-height:30px}
+@media (max-height:560px) and (min-width:701px){
+  .sayfa{padding-top:12px;padding-bottom:12px;gap:10px}
+  .buyukler{max-height:118px;min-height:96px;gap:10px}
+  .buyuk{padding:12px 16px;border-radius:20px}
+  .buyuk svg{width:28px;height:28px}
+  .buyuk b{font-size:22px}
+  .buyuk span{font-size:13px}
+  #calan{height:62px}
+  #c-logo .logo{width:46px!important;height:46px!important}
+  .yd{width:46px;height:46px}.yd.ana{width:52px;height:52px;padding:14px}
+  #sik{display:none}
+  .kucukler{gap:8px}
+  .kucuk{flex-direction:row;gap:8px;font-size:14px;border-radius:14px;padding:0 6px}
+  .kucuk svg{width:22px;height:22px}
+  .kucuk .harf{font-size:13px;line-height:22px}
+}
 @media (max-width:700px){
-  .buyukler{grid-template-columns:1fr}
-  .buyuk{min-height:118px}
-  .kucukler{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .buyukler{grid-template-columns:1fr;max-height:none;flex:none}
+  .buyuk{min-height:72px;flex-direction:row;align-items:center}
+  .buyuk b{font-size:22px}
+  .kucukler{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:84px;overflow-y:auto}
+  .sayfa{height:auto;overflow:visible}
+  #hava{display:none}
+  #c-onceki,#c-sonraki{display:none}
 }
-.buyuk{min-height:124px}
-.kucuk{min-height:78px;padding:8px 6px;gap:6px;font-size:15px}
-.kucuk .simge{width:36px;height:36px}
-.calan{display:none;align-items:center;gap:14px;background:var(--kart);border-radius:20px;padding:10px 14px}
-.calan.var{display:flex}
-.calan .logo{width:48px;height:48px;flex:0 0 48px;border-radius:12px;background:linear-gradient(135deg,#FF8A00,#E52E71);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:17px}
-.calan .bilgi{min-width:0;max-width:34%}
-.calan .bilgi b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.calan .bilgi span{display:block;font-size:14px;color:var(--soluk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dalga{display:flex;gap:3px;align-items:flex-end;height:22px;flex:0 0 auto}
-.dalga i{width:4px;height:30%;background:var(--vurgu);border-radius:2px}
-.calan.caliyor .dalga i{animation:dalga 1s ease-in-out infinite}
-.dalga i:nth-child(2){animation-delay:-.6s}.dalga i:nth-child(3){animation-delay:-.3s}.dalga i:nth-child(4){animation-delay:-.8s}.dalga i:nth-child(5){animation-delay:-.45s}
-@keyframes dalga{0%,100%{height:25%}50%{height:100%}}
-.kontrol{display:flex;gap:8px;flex:0 0 auto}
-.kontrol button{width:46px;height:46px;border-radius:50%;border:0;background:var(--kart2);display:flex;align-items:center;justify-content:center}
-.kontrol button svg{fill:var(--yazi)}
-.kontrol button.ana{background:var(--vurgu);width:52px;height:52px}
-.kontrol button.ana svg{fill:var(--bg)}
-.sik{flex:1;display:flex;gap:8px;justify-content:flex-end;align-items:center;min-width:0;overflow:hidden}
-.sik .baslik{font-size:13px;color:var(--soluk);margin-right:2px;white-space:nowrap}
-.sik button{border:0;border-radius:999px;background:var(--kart2);color:var(--yazi);font:600 15px system-ui,Roboto,sans-serif;padding:0 14px;height:44px;white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis}
-body{transition:background .6s}
-body.gece{--bg:#04060C;--kart:#0C1222;--kart2:#121A30;--yazi:#C9CFDA;--soluk:#6E7890;--vurgu:#E0A24A}
-body.gece .tv{background:linear-gradient(135deg,#1E3A8A,#4C1D95)}
-body.gece .yt{background:linear-gradient(135deg,#7F1D1D,#450A0A)}
-body.gece .hr{background:linear-gradient(135deg,#0B5D56,#0B3B4A)}
-body.gece .simge,body.gece .calan .logo{filter:brightness(.75) saturate(.8)}
-body.gece .marka i{background:linear-gradient(135deg,#E0A24A,#8A5A1E)}
-@media (max-width:700px){.calan{flex-wrap:wrap}.calan .bilgi{max-width:none;flex:1}.sik{flex-basis:100%;justify-content:flex-start}}
-/* Araç Medya 1.8.4: ekran yüksekliğine sığan esnek yerleşim (altta oynatma çubuğu olsa da) */
-html,body{height:100%}
-body{height:100vh;overflow:hidden;padding:10px 14px 10px;gap:9px}
-header{flex:0 0 auto}
-.buyukler{flex:1.25 1 0;min-height:64px}
-.buyuk{min-height:0;height:100%;padding:12px 16px}
-.calan{flex:0 0 auto}
-.kucukler{flex:2 1 0;min-height:0;grid-auto-rows:minmax(0,1fr)}
-.kucuk{min-height:0;padding:4px}
-@media (max-height:470px){
-  .buyuk .alt{display:none}
-  .buyuk svg.ikon{width:44px;height:44px}
-  .buyuk .ad{font-size:22px}
-  .kucuk{flex-direction:row;gap:10px;font-size:15px}
-  .kucuk .simge{width:30px;height:30px;border-radius:9px}
-  .kucuk .simge svg{width:18px;height:18px}
-  .kucuk .harf{font-size:15px}
-  #saat{font-size:22px}
-  .calan{padding:6px 10px}
-  .calan .logo{width:38px;height:38px;flex-basis:38px}
-  .kontrol button{width:40px;height:40px}
-  .kontrol button.ana{width:44px;height:44px}
-  .sik button{height:38px}
-}
-@media (max-height:360px){ .sik .baslik{display:none} .dalga{display:none} }
-.sik button{max-width:150px}
-@media (max-width:700px){
-  header{gap:8px;flex-wrap:nowrap}
-  .marka{font-size:17px;white-space:nowrap;gap:8px}
-  .marka i{width:26px;height:26px}
-  #surum{padding:4px 8px;white-space:nowrap}
-  #hava{font-size:14px;white-space:nowrap}
-  #hava b{font-size:17px}
-  #hava .kod{display:none}
-  #saat{font-size:22px}
-}
-@media (max-width:420px){
-  body{padding-left:10px;padding-right:10px}
-  header{gap:6px}
-  .marka{font-size:16px}
-  #surum{font-size:11px;padding:4px 7px;margin-left:2px}
-  #hava b{font-size:15px}
-  #saat{font-size:19px}
-}
-@media (max-width:700px){ body{height:auto;min-height:100vh;overflow:auto} .buyukler{flex:none} .kucukler{flex:none;grid-auto-rows:auto} .kucuk{min-height:78px;flex-direction:column} }
 </style>
 </head>
-<body>
-<header>
-  <div class="marka" style="align-items:baseline"><i style="align-self:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="#0B1020" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></i>Araç Medya <button id="surum" aria-label="Güncellemeleri denetle"></button></div>
-  <div class="bosluk"></div>
-  <button id="guncelle"></button>
-  <div id="hava"></div>
-  <div id="saat">--:--</div>
-</header>
+<body data-ray="ana">
+<div class="sayfa">
+  <header class="ust">
+    <span class="marka">Araç Medya</span>
+    <button id="surum" type="button">v…</button>
+    <button id="guncelle" type="button">Kur</button>
+    <div class="bosluk"></div>
+    <span id="hava"></span>
+    <span class="saat">--:--</span>
+  </header>
 
-<div class="buyukler">
-  <button class="buyuk tv" data-h="tv">
-    <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2.5"/><path d="M8 2l4 4 4-4"/></svg>
-    <svg class="desen" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2.5"/></svg>
-    <span class="ad">TV</span><span class="alt">Canlı kanallar · IPTV</span>
-  </button>
-  <button class="buyuk yt" data-h="youtube">
-    <svg class="ikon" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9C2 8.9 2 12 2 12s0 3.1.4 4.8a2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9c.4-1.7.4-4.8.4-4.8s0-3.1-.4-4.8z" opacity=".25"/><path d="M10 15.5V8.5L16 12z"/></svg>
-    <svg class="desen" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-    <span class="ad">YouTube</span><span class="alt">Video ara ve izle</span>
-  </button>
-  <button class="buyuk hr" data-h="arac" data-e="harita">
-    <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-    <svg class="desen" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/></svg>
-    <span class="ad">Harita</span><span class="alt">Yakındakiler · yol tarifi</span>
-  </button>
-</div>
-
-<div class="calan" id="calan">
-  <div class="logo" id="c-logo">FM</div>
-  <div class="bilgi"><b id="c-ad"></b><span id="c-alt"></span></div>
-  <div class="dalga" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="kontrol">
-    <button id="c-onceki" aria-label="Önceki"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
-    <button id="c-oynat" class="ana" aria-label="Oynat / duraklat"><svg width="22" height="22" viewBox="0 0 24 24" id="c-oynat-simge"><path d="M8 5v14l11-7z"/></svg></button>
-    <button id="c-sonraki" aria-label="Sonraki"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+  <div class="buyukler">
+    <button class="buyuk b-tv" type="button" data-git="tv.html">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="m7 2 5 5 5-5"/></svg>
+      <div><b>TV</b><span id="sonTv">Canlı kanallar</span></div>
+    </button>
+    <button class="buyuk b-yt" type="button" data-h="youtube">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></svg>
+      <div><b>YouTube</b><span>Abonelikler ve arama</span></div>
+    </button>
+    <button class="buyuk b-hr" type="button" data-git="index.html">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <div><b>Harita</b><span>Yakındakiler · Park yerim</span></div>
+    </button>
   </div>
-  <div class="sik" id="sik"></div>
+
+  <div id="calan">
+    <button class="bilgi" id="c-bilgi" type="button"><span id="c-logo"></span><span style="min-width:0"><span class="ad" id="c-ad" style="display:block"></span><span class="alt" id="c-alt" style="display:block"></span></span></button>
+    <button class="yd" id="c-onceki" type="button" aria-label="Önceki"></button>
+    <button class="yd ana" id="c-oynat" type="button" aria-label="Oynat / durdur"></button>
+    <button class="yd" id="c-sonraki" type="button" aria-label="Sonraki"></button>
+  </div>
+
+  <div id="sik"></div>
+
+  <div class="kucukler">
+    <button class="kucuk" type="button" data-git="radyo.html"><svg viewBox="0 0 24 24" fill="none" stroke="#E0A24A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4"/><circle cx="12" cy="12" r="2"/></svg>Radyo</button>
+    <button class="kucuk" type="button" data-h="ses"><svg viewBox="0 0 24 24" fill="none" stroke="#3DDBC4" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>Sesli komut</button>
+    <button class="kucuk" type="button" data-git="tv.html?k=fav"><svg viewBox="0 0 24 24" fill="none" stroke="#F28B82" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg>Favoriler</button>
+    <button class="kucuk" type="button" data-h="muzik"><svg viewBox="0 0 24 24" fill="none" stroke="#8AB4F8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Müzik</button>
+    <button class="kucuk" type="button" data-h="web" data-e="https://www.disneyplus.com"><span class="harf" style="color:#7DA8FF">D+</span>Disney+</button>
+    <button class="kucuk" type="button" data-h="web" data-e="https://www.primevideo.com"><span class="harf" style="color:#5FC8FF">prime</span>Prime Video</button>
+    <button class="kucuk" type="button" data-h="web" data-e="https://www.tabii.com"><span class="harf" style="color:#FF8A65">tabii</span>tabii</button>
+    <button class="kucuk" type="button" data-git="index.html#park"><svg viewBox="0 0 24 24" fill="none" stroke="#81C995" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg>Park yerim</button>
+    <button class="kucuk" type="button" data-git="index.html#surus"><svg viewBox="0 0 24 24" fill="none" stroke="#8AB4F8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14v-5l-2-5H7l-2 5v5z"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></svg>Sürüş</button>
+    <button class="kucuk" type="button" data-git="index.html#hava"><svg viewBox="0 0 24 24" fill="none" stroke="#FDD663" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/></svg>Hava</button>
+    <button class="kucuk" type="button" data-h="web" data-e="https://www.google.com"><svg viewBox="0 0 24 24" fill="none" stroke="#C58AF9" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>Tarayıcı</button>
+    <button class="kucuk" type="button" data-git="ayarlar.html"><svg viewBox="0 0 24 24" fill="none" stroke="#9AA6BF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Ayarlar</button>
+  </div>
 </div>
 
-<div class="kucukler">
-  <button class="kucuk" data-h="radyo"><span class="simge" style="background:#E8590C"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l10-5"/><circle cx="16" cy="14" r="2"/><path d="M6 13h4M6 16h4"/></svg></span>Radyo</button>
-  <button class="kucuk" data-h="muzik"><span class="simge" style="background:#7048E8"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>Müzik</button>
-  <button class="kucuk" data-h="ses"><span class="simge" style="background:#0CA678"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></span>Sesli komut</button>
-  <button class="kucuk" data-h="web" data-e="https://www.disneyplus.com"><span class="simge" style="background:#0E2A6B"><span class="harf">D+</span></span>Disney+</button>
-  <button class="kucuk" data-h="web" data-e="https://www.primevideo.com"><span class="simge" style="background:#0F79AF"><span class="harf">P</span></span>Prime Video</button>
-  <button class="kucuk" data-h="web" data-e="https://www.tabii.com"><span class="simge" style="background:#2B2B2B"><span class="harf" style="color:#00D2A0">t</span></span>tabii</button>
-  <button class="kucuk" data-h="favoriler"><span class="simge" style="background:#C2255C"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 21l-1.4-1.3C5.4 15 2 12 2 8.4 2 5.4 4.4 3 7.4 3c1.7 0 3.4.8 4.6 2.1C13.2 3.8 14.9 3 16.6 3 19.6 3 22 5.4 22 8.4c0 3.6-3.4 6.6-8.6 11.3z"/></svg></span>Favoriler</button>
-  <button class="kucuk" data-h="arac" data-e="park"><span class="simge" style="background:#1C7ED6"><span class="harf">P</span></span>Park yerim</button>
-  <button class="kucuk" data-h="arac" data-e="surus"><span class="simge" style="background:#2F9E44"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14l4-4"/><path d="M3.3 17a9 9 0 1 1 17.4 0"/></svg></span>Sürüş</button>
-  <button class="kucuk" data-h="arac" data-e="hava"><span class="simge" style="background:#1098AD"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4 12a4 4 0 0 0 .5 7z"/></svg></span>Hava</button>
-  <button class="kucuk" data-h="web" data-e="https://www.google.com"><span class="simge" style="background:#495057"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>Tarayıcı</button>
-  <button class="kucuk" data-h="ayarlar"><span class="simge" style="background:#343A40"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>Ayarlar</button>
-</div>
-
+<script src="ortak.js"></script>
 <script>
-"use strict";
-document.querySelectorAll("button[data-h]").forEach((b) => b.addEventListener("click", () => {
-  if (window.AracMedya) window.AracMedya.ac(b.dataset.h, b.dataset.e || "");
-}));
-const saat = () => { document.getElementById("saat").textContent = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }); };
-saat(); setInterval(saat, 10000);
+document.querySelectorAll("[data-git]").forEach((b) => b.addEventListener("click", () => { location.href = b.dataset.git; }));
+document.querySelectorAll("[data-h]").forEach((b) => b.addEventListener("click", () => { if (K) K.ac(b.dataset.h, b.dataset.e || ""); }));
 
-const KOD = { 0: "Açık", 1: "Az bulutlu", 2: "Parçalı bulutlu", 3: "Kapalı", 45: "Sis", 48: "Sis", 51: "Çisenti", 53: "Çisenti", 55: "Çisenti",
-  61: "Yağmur", 63: "Yağmur", 65: "Kuvvetli yağmur", 66: "Donan yağmur", 67: "Donan yağmur", 71: "Kar", 73: "Kar", 75: "Yoğun kar", 77: "Kar",
-  80: "Sağanak", 81: "Sağanak", 82: "Sağanak", 85: "Kar", 86: "Kar", 95: "Fırtına", 96: "Fırtına", 99: "Fırtına" };
+/* ---------- hava ve gün doğumu/batımı (gece teması için saklanır) ---------- */
+const KOD = { 0: "açık", 1: "az bulutlu", 2: "parçalı bulutlu", 3: "kapalı", 45: "sis", 48: "sis", 51: "çisenti", 53: "çisenti", 55: "çisenti",
+  61: "yağmur", 63: "yağmur", 65: "kuvvetli yağmur", 66: "donan yağmur", 67: "donan yağmur", 71: "kar", 73: "kar", 75: "yoğun kar", 77: "kar",
+  80: "sağanak", 81: "sağanak", 82: "sağanak", 85: "kar", 86: "kar", 95: "fırtına", 96: "fırtına", 99: "fırtına" };
 function hava(lat, lon) {
   fetch("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current=temperature_2m,weather_code&daily=sunrise,sunset&forecast_days=1&timezone=auto")
     .then((r) => r.json()).then((v) => {
       const c = v.current;
-      if (v.daily && v.daily.sunrise) { gunes = { dogus: new Date(v.daily.sunrise[0]), batis: new Date(v.daily.sunset[0]) }; temaGuncelle(); }
-      document.getElementById("hava").innerHTML = "<b>" + Math.round(c.temperature_2m) + "°</b><span class=\"kod\">" + (KOD[c.weather_code] || "") + "</span>";
+      if (v.daily && v.daily.sunrise) {
+        depoYaz("gunes", JSON.stringify({ gun: new Date().toDateString(), dogus: v.daily.sunrise[0], batis: v.daily.sunset[0] }));
+        temaGuncelle();
+      }
+      document.getElementById("hava").innerHTML = "<b>" + Math.round(c.temperature_2m) + "°</b> " + (KOD[c.weather_code] || "");
     }).catch(() => {});
 }
+if (navigator.geolocation) navigator.geolocation.getCurrentPosition((p) => hava(p.coords.latitude, p.coords.longitude),
+  () => {}, { maximumAge: 15 * 60 * 1000, timeout: 20000 });
 
-// ---------- şu an çalan + kontroller ----------
-const K = window.AracMedya;
-let caliyor = false;
-const DURAKLAT = '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
-const OYNAT = '<path d="M8 5v14l11-7z"/>';
-function temizAd(ad) { return (ad || "").replace(/^\s*\d+\s*[.)-]\s*/, ""); }
-function kisalt(ad) { const k = ad.replace(/[^\p{L}\p{N} ]/gu, "").trim().split(/\s+/); return ((k[0] || "")[0] || "") + ((k[1] || "")[0] || ""); }
+/* ---------- şu an çalan ---------- */
+let caliyor = false, sonCalan = null;
+document.getElementById("c-onceki").innerHTML = svg("onceki", 24, true);
+document.getElementById("c-sonraki").innerHTML = svg("sonraki", 24, true);
 function calanGuncelle() {
-  if (!K || !K.calan) return;
-  let c; try { c = JSON.parse(K.calan()); } catch (e) { return; }
+  const c = calanBilgi();
   const el = document.getElementById("calan");
   el.classList.toggle("var", !!c.var);
   if (!c.var) return;
   caliyor = !!c.caliyor;
-  el.classList.toggle("caliyor", caliyor);
   document.getElementById("c-ad").textContent = temizAd(c.ad);
-  document.getElementById("c-alt").textContent = c.alt || "";
-  document.getElementById("c-logo").textContent = (kisalt(temizAd(c.ad).replace(/^(HD|FHD|4K|SD|HEVC|FEED|RAW)\s*:\s*/i, "")) || "♪").toUpperCase();
-  document.getElementById("c-oynat-simge").innerHTML = caliyor ? DURAKLAT : OYNAT;
+  document.getElementById("c-alt").textContent = c.video ? "TV" : (c.alt || "Radyo");
+  document.getElementById("c-oynat").innerHTML = caliyor ? DURAKLAT_SVG : OYNAT_SVG;
+  if (!sonCalan || sonCalan.id !== c.id) {
+    const l = document.getElementById("c-logo");
+    l.innerHTML = ""; l.appendChild(logoKutu(c.ad, c.logo, 56, 14));
+  }
+  sonCalan = c;
+  if (c.video) document.getElementById("sonTv").textContent = "Son izlenen: " + temizAd(c.ad);
 }
+document.getElementById("c-bilgi").onclick = () => {
+  if (!sonCalan) return;
+  if (sonCalan.video) { if (K) K.cal(sonCalan.id); } else location.href = "calan.html";
+};
 document.getElementById("c-oynat").onclick = () => { if (K) { K.kontrol(caliyor ? "duraklat" : "oynat"); setTimeout(calanGuncelle, 400); } };
 document.getElementById("c-sonraki").onclick = () => { if (K) { K.kontrol("sonraki"); setTimeout(calanGuncelle, 800); } };
 document.getElementById("c-onceki").onclick = () => { if (K) { K.kontrol("onceki"); setTimeout(calanGuncelle, 800); } };
 
+/* ---------- sık açılanlar ---------- */
 function sikGuncelle() {
   if (!K || !K.sik) return;
-  let l; try { l = JSON.parse(K.sik(3)); } catch (e) { return; }
+  const l = json(K.sik(4), []);
   const kutu = document.getElementById("sik");
   kutu.innerHTML = "";
   if (!l.length) return;
   const b = document.createElement("span"); b.className = "baslik"; b.textContent = "Sık açılanlar"; kutu.appendChild(b);
   l.forEach((x) => {
-    const d = document.createElement("button"); d.textContent = temizAd(x.ad);
-    d.onclick = () => { K.oyna(x.id); setTimeout(calanGuncelle, 1000); };
+    const d = document.createElement("button"); d.type = "button"; d.textContent = temizAd(x.ad);
+    d.onclick = () => { K.cal(x.id); setTimeout(calanGuncelle, 1000); };
     kutu.appendChild(d);
   });
 }
-// ---------- sürüm ve güncelleme ----------
+
+/* ---------- sürüm ve güncelleme ---------- */
 const DAR = window.innerWidth < 700;
 const DURUM = DAR ? { guncel: "✓", denetleniyor: "…", indiriliyor: "İndiriliyor…", hata: "Tekrar dene" }
   : { guncel: "Güncel ✓", denetleniyor: "Denetleniyor…", indiriliyor: "Yeni sürüm indiriliyor…", hata: "Denetlenemedi, tekrar dokun" };
@@ -239,9 +192,7 @@ function guncellemeBak() {
   let yazi = DURUM[d];
   if (!yazi && d.startsWith("indiriliyor ")) yazi = (DAR ? "İndiriliyor %" : "Yeni sürüm indiriliyor %") + d.split(" ")[1];
   s.textContent = "v" + K.surum() + (yeni ? "" : (yazi ? " · " + yazi : (DAR ? " · Denetle" : " · Güncellemeleri denetle")));
-  // Denetleme birkaç saniyede biter: yazıyı hemen yenile
   if (d === "denetleniyor" && !window.__den) { window.__den = setTimeout(() => { window.__den = null; guncellemeBak(); }, 2000); }
-  // İndirme sürerken sık güncelle
   if (d.startsWith("indiriliyor") && !window.__sik) { window.__sik = setInterval(() => { guncellemeBak(); if (!K.guncellemeDurumu().startsWith("indiriliyor")) { clearInterval(window.__sik); window.__sik = null; guncellemeBak(); } }, 3000); }
   s.classList.toggle("guncel", !yeni && d === "guncel");
   const b = document.getElementById("guncelle");
@@ -254,25 +205,11 @@ document.getElementById("surum").onclick = () => {
   K.denetle(); guncellemeBak();
   let n = 0; const t = setInterval(() => { guncellemeBak(); if (++n > 40 || K.guncellemeDurumu() !== "denetleniyor") clearInterval(t); }, 1500);
 };
-guncellemeBak(); setInterval(guncellemeBak, 60000);
 
+guncellemeBak(); setInterval(guncellemeBak, 60000);
 calanGuncelle(); sikGuncelle();
 setInterval(calanGuncelle, 2000); setInterval(sikGuncelle, 30000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) { calanGuncelle(); sikGuncelle(); } });
-
-// ---------- gece teması: gün batımından gün doğumuna kadar ----------
-let gunes = null; // {dogus, batis} (Date)
-function temaGuncelle() {
-  const s = new Date();
-  let gece;
-  if (gunes) gece = s < gunes.dogus || s > gunes.batis;
-  else { const h = s.getHours(); gece = h >= 19 || h < 7; }
-  document.body.classList.toggle("gece", gece);
-}
-temaGuncelle(); setInterval(temaGuncelle, 60000);
-
-if (navigator.geolocation) navigator.geolocation.getCurrentPosition((p) => hava(p.coords.latitude, p.coords.longitude),
-  () => {}, { maximumAge: 15 * 60 * 1000, timeout: 20000 });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { calanGuncelle(); sikGuncelle(); guncellemeBak(); } });
 </script>
 </body>
 </html>

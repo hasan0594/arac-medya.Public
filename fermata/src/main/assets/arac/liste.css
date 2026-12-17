@@ -1,0 +1,26 @@
+/* Araç Medya: kanal ve radyo listeleri */
+.sayfa{height:100vh;min-height:0;overflow:hidden}
+#izgara{flex:1;min-height:0;overflow-y:auto;display:grid;gap:14px;align-content:start;padding-bottom:20px}
+body[data-kaynak="tv"] #izgara{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));grid-auto-rows:150px}
+body[data-kaynak="radyo"] #izgara,body.fav #izgara{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));grid-auto-rows:92px;gap:12px}
+.oge{position:relative;border:0;border-radius:20px;background:var(--kart);color:var(--yazi);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px;text-align:center;min-width:0}
+.oge.satir{flex-direction:row;justify-content:flex-start;gap:14px;padding:0 16px;text-align:left}
+.oge .yazi{display:flex;flex-direction:column;gap:4px;min-width:0;max-width:100%}
+.oge .ad{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oge .alt2{font-size:14px;color:var(--soluk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oge .kalp{position:absolute;top:10px;right:12px;color:var(--kalp)}
+.oge.caliyor{background:var(--kart2);outline:2px solid var(--vurgu);outline-offset:-2px}
+.oge.caliyor .alt2{color:var(--vurgu);font-weight:700}
+.oge:active{transform:scale(.97)}
+.daha{grid-column:1/-1;justify-self:center;margin-top:6px}
+.ipucu{font-size:14px;color:var(--soluk);text-align:center;flex:none}
+#bildirim{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--kart2);color:var(--yazi);border-radius:999px;padding:12px 22px;font-size:16px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
+#bildirim.acik{opacity:1}
+@media (max-width:700px){
+  body[data-kaynak="tv"] #izgara{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));grid-auto-rows:124px}
+  body[data-kaynak="radyo"] #izgara,body.fav #izgara{grid-template-columns:1fr;grid-auto-rows:80px}
+}
+@media (max-height:560px){
+  body[data-kaynak="tv"] #izgara{grid-auto-rows:124px;gap:10px}
+  .ipucu{display:none}
+}

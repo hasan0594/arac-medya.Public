@@ -2,12 +2,19 @@ package me.aap.fermata.addon.web;
 
 import android.content.Context;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Callable;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
+
+import me.aap.fermata.media.lib.M3uTrackItem;
+import me.aap.utils.async.FutureSupplier;
 
 import me.aap.fermata.R;
 import me.aap.fermata.media.lib.MediaLib;
@@ -27,9 +34,111 @@ import me.aap.utils.ui.fragment.ActivityFragment;
  */
 class AracKopru {
 	private final Context ctx;
+	private final WebView web;
 
-	AracKopru(Context ctx) {
+	AracKopru(Context ctx, WebView web) {
 		this.ctx = ctx;
+		this.web = web;
+	}
+
+	/** Ana iş parçacığında bir FutureSupplier başlatır ve sonucunu bekler (arka planda çağrılır). */
+	private static <T> T bekle(Callable<FutureSupplier<T>> c, int sn) throws Exception {
+		FutureTask<FutureSupplier<T>> t = new FutureTask<>(c);
+		App.get().run(t);
+		FutureSupplier<T> f = t.get(10, TimeUnit.SECONDS);
+		return (f == null) ? null : f.get(sn, TimeUnit.SECONDS);
+	}
+
+	private void cevap(String cb, String json) {
+		if ((cb == null) || !cb.matches("[A-Za-z_][A-Za-z0-9_]*")) return;
+		web.post(() -> web.evaluateJavascript("window." + cb + "&&" + cb + "(" + json + ")", null));
+	}
+
+	/**
+	 * Kanal / radyo listesi. kaynak: "tv", "radyo" ya da "fav". Sonuç sayfadaki cb
+	 * fonksiyonuna verilir: [{"id","ad","grup","alt","logo","video","fav"}].
+	 */
+	@SuppressWarnings("unchecked")
+	@JavascriptInterface
+	public void liste(String kaynak, String cb) {
+		new Thread(() -> {
+			JSONArray out = new JSONArray();
+			try {
+				MainActivityDelegate a = bekle(() -> MainActivityDelegate.getActivityDelegate(ctx), 10);
+				MediaLib lib = a.getLib();
+				MediaLib.Favorites fav = lib.getFavorites();
+				List<MediaLib.Item> kokler = new ArrayList<>();
+				switch (kaynak) {
+					case "tv" -> {
+						MediaLib.Item k = bekle(() -> (FutureSupplier<MediaLib.Item>) lib.getItem("TV"), 20);
+						if (k != null) kokler.add(k);
+					}
+					case "fav" -> kokler.add(fav);
+					default -> {
+						List<MediaLib.Item> l = bekle(() -> lib.getFolders().<MediaLib.Item>getUnsortedChildren(), 20);
+						if (l != null) for (MediaLib.Item i : l) {
+							if (HazirListeler.TURK_RADYOLARI_ADI.equals(i.getName())) {
+								kokler.add(i);
+								break;
+							}
+						}
+					}
+				}
+				for (MediaLib.Item k : kokler) topla(k, null, fav, out, 0);
+			} catch (Exception ex) {
+				Log.e(ex, "Liste alinamadi: ", kaynak);
+			}
+			cevap(cb, out.toString());
+		}, "AracListe").start();
+	}
+
+	private void topla(MediaLib.Item i, String grup, MediaLib.Favorites fav, JSONArray out, int derinlik)
+			throws Exception {
+		if (out.length() >= 3000) return;
+		if (i instanceof MediaLib.PlayableItem p) {
+			JSONObject o = new JSONObject();
+			o.put("id", p.getId()).put("ad", p.getName()).put("video", p.isVideo());
+			String g = grup, alt = "", logo = null;
+			if (p instanceof M3uTrackItem m) {
+				logo = m.aracLogo();
+				if (!p.isVideo()) {
+					if ((m.aracAlbum() != null) && !m.aracAlbum().isEmpty()) g = m.aracAlbum();
+					if (m.aracArtist() != null) alt = m.aracArtist();
+				}
+			}
+			if ((logo != null) && logo.startsWith("http://")) logo = "https://" + logo.substring(7);
+			o.put("grup", (g == null) ? "" : g).put("alt", alt).put("logo", (logo == null) ? "" : logo);
+			o.put("fav", fav.isFavoriteItemId(p.getId()));
+			out.put(o);
+		} else if ((i instanceof MediaLib.BrowsableItem b) && (derinlik < 4)) {
+			List<MediaLib.Item> l = bekle(() -> b.<MediaLib.Item>getUnsortedChildren(), 30);
+			if (l == null) return;
+			String g = (derinlik == 0) ? grup : i.getName();
+			for (MediaLib.Item c : l) topla(c, g, fav, out, derinlik + 1);
+		}
+	}
+
+	/** Kanalı / radyoyu çalar. Video ise tam ekran açılır. */
+	@JavascriptInterface
+	public void cal(String id) {
+		App.get().run(() -> MainActivityDelegate.getActivityDelegate(ctx).onSuccess(a ->
+				a.getLib().getItem(id).main().onSuccess(i -> {
+					if (!(i instanceof MediaLib.PlayableItem p)) return;
+					if (p.isVideo()) a.getBody().playItem(p);
+					else a.getMediaServiceBinder().playItem(p);
+				})));
+	}
+
+	/** Favoriye ekler / çıkarır. */
+	@JavascriptInterface
+	public void favori(String id) {
+		App.get().run(() -> MainActivityDelegate.getActivityDelegate(ctx).onSuccess(a ->
+				a.getLib().getItem(id).main().onSuccess(i -> {
+					if (!(i instanceof MediaLib.PlayableItem p)) return;
+					MediaLib.Favorites f = a.getLib().getFavorites();
+					if (f.isFavoriteItem(p)) f.removeItem(p);
+					else f.addItem(p);
+				})));
 	}
 
 	/**
@@ -47,7 +156,11 @@ class AracKopru {
 			android.support.v4.media.MediaDescriptionCompat md = i.getMediaDescription().peek();
 			String ad = ((md != null) && (md.getTitle() != null)) ? md.getTitle().toString() : i.getName();
 			String alt = ((md != null) && (md.getSubtitle() != null)) ? md.getSubtitle().toString() : "";
-			return o.put("var", true).put("ad", ad).put("alt", alt).put("caliyor", b.isPlaying()).toString();
+			String logo = (i instanceof M3uTrackItem m) ? m.aracLogo() : null;
+			if ((logo != null) && logo.startsWith("http://")) logo = "https://" + logo.substring(7);
+			return o.put("var", true).put("ad", ad).put("alt", alt).put("caliyor", b.isPlaying())
+					.put("id", i.getId()).put("video", i.isVideo()).put("logo", (logo == null) ? "" : logo)
+					.put("fav", a.getLib().getFavorites().isFavoriteItem(i)).toString();
 		});
 		App.get().run(t);
 		try {
@@ -144,7 +257,8 @@ class AracKopru {
 					case "muzik" -> a.showFragment(R.id.folders_fragment);
 					case "favoriler" -> a.showFragment(R.id.favorites_fragment);
 					case "listeler" -> a.showFragment(R.id.playlists_fragment);
-					case "ayarlar" -> a.showFragment(R.id.settings_fragment);
+					case "ayarlar", "gelismis" -> a.showFragment(R.id.settings_fragment);
+					case "iptv" -> a.showFragment(R.id.tv_fragment);
 					case "ana" -> a.showFragment(R.id.ana_ekran_fragment);
 					case "ses" -> a.startVoiceAssistant();
 					case "uygulama" -> me.aap.fermata.auto.TelefonUygulamasi.ac(ctx, ek);

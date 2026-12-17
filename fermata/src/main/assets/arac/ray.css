@@ -1,0 +1,23 @@
+/* Araç Medya: sol şerit (bütün ekranlarda) */
+:root{--ray-g:104px}
+body.rayli{padding-left:var(--ray-g)!important}
+#ray{position:fixed;left:0;top:0;bottom:0;width:var(--ray-g);background:var(--ray,#070B16);display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 0;z-index:50;overflow-y:auto}
+#ray .r{width:76px;min-height:62px;border:0;border-radius:18px;background:transparent;color:var(--soluk);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;flex:none}
+#ray .r svg{width:26px;height:26px}
+#ray .r.aktif{background:var(--vurgu);color:var(--vurguYazi,#0B1020);font-weight:700}
+#ray .bosluk{flex:1}
+#ray .mik{width:64px;height:64px;border:0;border-radius:50%;background:var(--kart2);color:var(--vurgu);display:flex;align-items:center;justify-content:center;flex:none}
+
+@media (max-width:700px){
+  :root{--ray-g:72px}
+  #ray .r{width:60px;min-height:54px;font-size:10px}
+  #ray .r svg{width:22px;height:22px}
+  #ray .mik{width:52px;height:52px}
+}
+/* Arabanın kısa ekranı (ör. 800×480) */
+@media (max-height:560px){
+  #ray{gap:4px;padding:8px 0}
+  #ray .r{min-height:52px;font-size:11px}
+  #ray .r svg{width:22px;height:22px}
+  #ray .mik{width:52px;height:52px}
+}
