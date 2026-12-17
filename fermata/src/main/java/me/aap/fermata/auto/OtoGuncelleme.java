@@ -319,12 +319,7 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 		if (SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
 			p.setRequestUpdateOwnership(true);
 		}
-		if (SDK_INT >= Build.VERSION_CODES.R) {
-			try {
-				p.setInstallerPackageName("com.android.vending");
-			} catch (Exception ignore) {
-			}
-		}
+
 
 		int id = pi.createSession(p);
 		try (PackageInstaller.Session s = pi.openSession(id)) {
