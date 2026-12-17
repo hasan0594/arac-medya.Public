@@ -236,7 +236,11 @@ function guncellemeBak() {
   const yeni = K.guncelleme ? K.guncelleme() : "";
   const d = K.guncellemeDurumu ? K.guncellemeDurumu() : "";
   const s = document.getElementById("surum");
-  s.textContent = "v" + K.surum() + (yeni ? "" : (DURUM[d] ? " · " + DURUM[d] : (DAR ? " · Denetle" : " · Güncellemeleri denetle")));
+  let yazi = DURUM[d];
+  if (!yazi && d.startsWith("indiriliyor ")) yazi = (DAR ? "İndiriliyor %" : "Yeni sürüm indiriliyor %") + d.split(" ")[1];
+  s.textContent = "v" + K.surum() + (yeni ? "" : (yazi ? " · " + yazi : (DAR ? " · Denetle" : " · Güncellemeleri denetle")));
+  // İndirme sürerken sık güncelle
+  if (d.startsWith("indiriliyor") && !window.__sik) { window.__sik = setInterval(() => { guncellemeBak(); if (!K.guncellemeDurumu().startsWith("indiriliyor")) { clearInterval(window.__sik); window.__sik = null; guncellemeBak(); } }, 3000); }
   s.classList.toggle("guncel", !yeni && d === "guncel");
   const b = document.getElementById("guncelle");
   b.style.display = yeni ? "block" : "none";

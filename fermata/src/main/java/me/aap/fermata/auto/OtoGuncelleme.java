@@ -164,7 +164,8 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 	}
 
 	private static File klasor(Context ctx) {
-		File d = new File(ctx.getFilesDir(), "guncelleme");
+		File ext = ctx.getExternalFilesDir("guncelleme");
+		File d = (ext != null) ? ext : new File(ctx.getFilesDir(), "guncelleme");
 		//noinspection ResultOfMethodCallIgnored
 		d.mkdirs();
 		return d;
@@ -192,6 +193,41 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 		File hazir = bekleyen(ctx);
 		var prefs = ctx.getSharedPreferences("oto_guncelleme", Context.MODE_PRIVATE);
 		long simdi = System.currentTimeMillis();
+
+		// Android indirme yöneticisinde süren bir indirme var mı?
+		long dmId = prefs.getLong("dm_id", -1);
+		if ((hazir == null) && (dmId != -1)) {
+			android.app.DownloadManager dm =
+					(android.app.DownloadManager) ctx.getSystemService(Context.DOWNLOAD_SERVICE);
+			int st = -1;
+			long inen = 0, toplam = 0;
+			try (android.database.Cursor cur = dm.query(new android.app.DownloadManager.Query().setFilterById(dmId))) {
+				if ((cur != null) && cur.moveToFirst()) {
+					st = cur.getInt(cur.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_STATUS));
+					inen = cur.getLong(cur.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
+					toplam = cur.getLong(cur.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+				}
+			}
+			if (st == android.app.DownloadManager.STATUS_SUCCESSFUL) {
+				prefs.edit().remove("dm_id").apply();
+				durum = "";
+				return bekleyen(ctx);
+			} else if ((st == android.app.DownloadManager.STATUS_RUNNING) ||
+					(st == android.app.DownloadManager.STATUS_PENDING) ||
+					(st == android.app.DownloadManager.STATUS_PAUSED)) {
+				durum = (toplam > 0) ? "indiriliyor " + (inen * 100 / toplam) : "indiriliyor";
+				return null;
+			} else {
+				// Başarısız ya da silinmiş: temizle, yeniden denenecek
+				if (st != -1) dm.remove(dmId);
+				prefs.edit().remove("dm_id").apply();
+				prefs.edit().remove("son_kontrol").apply();
+				if (st == android.app.DownloadManager.STATUS_FAILED) {
+					durum = "hata";
+					return null;
+				}
+			}
+		}
 		if ((hazir == null) && (simdi - prefs.getLong("son_kontrol", 0) < KONTROL_ARALIGI)) return null;
 		prefs.edit().putLong("son_kontrol", simdi).apply();
 
@@ -217,20 +253,20 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 		}
 		if (adres == null) return null;
 
+		// İndirmeyi Android'in indirme yöneticisine ver: kopmalarda devam eder, bildirimde ilerleme görünür
 		Log.i("Yeni surum indiriliyor: ", surum);
+		android.app.DownloadManager dm =
+				(android.app.DownloadManager) ctx.getSystemService(Context.DOWNLOAD_SERVICE);
+		android.app.DownloadManager.Request r = new android.app.DownloadManager.Request(Uri.parse(adres))
+				.setTitle("Araç Medya " + surum)
+				.setDescription("Güncelleme indiriliyor")
+				.setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE)
+				.setMimeType("application/vnd.android.package-archive")
+				.setDestinationInExternalFilesDir(ctx, "guncelleme", surum + ".apk");
+		long id = dm.enqueue(r);
+		prefs.edit().putLong("dm_id", id).apply();
 		durum = "indiriliyor";
-		File gecici = new File(hedef.getPath() + ".part");
-		HttpURLConnection c = baglan(adres);
-		try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(gecici)) {
-			byte[] buf = new byte[64 * 1024];
-			for (int n; (n = in.read(buf)) != -1; ) out.write(buf, 0, n);
-		} finally {
-			c.disconnect();
-		}
-		if (!gecici.renameTo(hedef)) throw new IOException("Indirilen dosya tasinamadi");
-		Log.i("Yeni surum indirildi: ", hedef);
-		durum = "";
-		return hedef;
+		return null;
 	}
 
 	private static void yukle(Context ctx, File apk) throws IOException {

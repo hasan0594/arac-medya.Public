@@ -6,6 +6,9 @@
     <files-path
         name="guncelleme"
         path="guncelleme/" />
+    <external-files-path
+        name="guncelleme_dis"
+        path="guncelleme/" />
     <external-cache-path
         name="ext_updates"
         path="updates/" />
