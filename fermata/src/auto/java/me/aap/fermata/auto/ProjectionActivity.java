@@ -141,6 +141,11 @@ public class ProjectionActivity extends ActivityBase {
 		AccessibilityEventDispatcherService.autoClickOnButton(
 				getString(R.string.media_projection_action_text));
 		var mm = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
+		// Araç Medya: Android 14+ "tek uygulama / tüm ekran" sormasın, doğrudan tüm ekranı paylaşsın
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+			return startActivityForResult(() -> mm.createScreenCaptureIntent(
+					android.media.projection.MediaProjectionConfig.createConfigForDefaultDisplay()));
+		}
 		return startActivityForResult(mm::createScreenCaptureIntent);
 	}
 
