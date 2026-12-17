@@ -147,8 +147,7 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 			i.putExtra(Intent.EXTRA_RETURN_RESULT, false);
 			ctx.startActivity(i);
 		} catch (Exception ex) {
-			Log.e(ex, "Kurulum ekrani acilamadi, oturumla deneniyor");
-			bekleyeniKur(ctx);
+			Log.e(ex, "Kurulum ekrani acilamadi");
 		}
 	}
 
@@ -316,9 +315,7 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 		if (SDK_INT >= Build.VERSION_CODES.S) {
 			p.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
 		}
-		if (SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-			p.setRequestUpdateOwnership(true);
-		}
+
 
 
 		int id = pi.createSession(p);

@@ -200,7 +200,7 @@ public class MainActivity extends SplitCompatActivityBase
 		}
 
 		// Araç Medya: otomatik güncelleme (indir + kur, soru sormadan)
-		me.aap.fermata.auto.OtoGuncelleme.kontrolEt(this, true);
+		me.aap.fermata.auto.OtoGuncelleme.kontrolEt(this, false);
 	}
 
 	private FutureSupplier<Void> update(String uri, PreferenceStore ps,

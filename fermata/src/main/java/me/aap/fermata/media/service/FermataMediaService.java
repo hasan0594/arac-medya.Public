@@ -145,7 +145,6 @@ public class FermataMediaService extends MediaBrowserServiceCompat {
 
 	@Override
 	public void onDestroy() {
-		me.aap.fermata.auto.OtoGuncelleme.bekleyeniKur(this);
 		for (FermataAddon a : AddonManager.get().getAddons()) {
 			if (a instanceof FermataMediaServiceAddon)
 				((FermataMediaServiceAddon) a).onServiceDestroy(callback);
