@@ -1,24 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Araç Medya: HK ikonu, harfler (H beyaz, K turkuaz) ve ince halka -->
+<!-- Araç Medya: neon HK ikonu, harfler -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:pathData="M54,21a33,33 0,1 1,0 66a33,33 0,1 1,0 -66z"
-        android:strokeColor="#473DDBC4"
-        android:strokeWidth="2.4" />
-    <path
-        android:pathData="M30,38V70M46,38V70M30,54H46"
-        android:strokeColor="#FFEEF2FA"
-        android:strokeWidth="7.5"
+        android:pathData="M31,37V71M46,37V71M31,54H46"
+        android:strokeColor="#FF00F0D0"
+        android:strokeAlpha="0.14"
+        android:strokeWidth="16"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
-        android:pathData="M62,38V70M78,38L64.5,54L78.5,70"
-        android:strokeColor="#FF3DDBC4"
-        android:strokeWidth="7.5"
+        android:pathData="M31,37V71M46,37V71M31,54H46"
+        android:strokeColor="#FF00F0D0"
+        android:strokeAlpha="0.3"
+        android:strokeWidth="10"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M31,37V71M46,37V71M31,54H46"
+        android:strokeColor="#FFB8FFF4"
+        android:strokeAlpha="1"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M62,37V71M78,37L64.5,54L78.5,71"
+        android:strokeColor="#FFFF2E9A"
+        android:strokeAlpha="0.14"
+        android:strokeWidth="16"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M62,37V71M78,37L64.5,54L78.5,71"
+        android:strokeColor="#FFFF2E9A"
+        android:strokeAlpha="0.32"
+        android:strokeWidth="10"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M62,37V71M78,37L64.5,54L78.5,71"
+        android:strokeColor="#FFFFD1E8"
+        android:strokeAlpha="1"
+        android:strokeWidth="5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 </vector>
