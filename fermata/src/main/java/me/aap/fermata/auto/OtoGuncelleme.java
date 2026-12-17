@@ -135,10 +135,15 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 		try {
 			Uri u = androidx.core.content.FileProvider.getUriForFile(ctx,
 					ctx.getPackageName() + ".FileProvider", apk);
-			Intent i = new Intent(Intent.ACTION_VIEW);
+			// Android Auto, mağaza dışı araç uygulamalarını yükleyicisine göre gizler. Kurulumu
+			// "Play Store'dan" olarak işaretle (Fermata ve KingInstaller'ın yöntemi), yoksa güncellemeden
+			// sonra Araç Medya / Ayna / Tam Ekran Android Auto'da görünmez.
+			@SuppressWarnings("deprecation")
+			Intent i = new Intent(Intent.ACTION_INSTALL_PACKAGE);
 			i.setDataAndType(u, "application/vnd.android.package-archive");
 			i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
 			i.putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true);
+			i.putExtra(Intent.EXTRA_INSTALLER_PACKAGE_NAME, "com.android.vending");
 			i.putExtra(Intent.EXTRA_RETURN_RESULT, false);
 			ctx.startActivity(i);
 		} catch (Exception ex) {
@@ -313,6 +318,12 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 		}
 		if (SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
 			p.setRequestUpdateOwnership(true);
+		}
+		if (SDK_INT >= Build.VERSION_CODES.R) {
+			try {
+				p.setInstallerPackageName("com.android.vending");
+			} catch (Exception ignore) {
+			}
 		}
 
 		int id = pi.createSession(p);
