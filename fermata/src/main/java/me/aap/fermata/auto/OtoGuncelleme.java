@@ -49,6 +49,22 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 	private static final String ISLEM = "me.aap.fermata.auto.GUNCELLEME_SONUCU";
 	private static final long KONTROL_ARALIGI = 3L * 60 * 60 * 1000; // 3 saat
 	private static volatile boolean calisiyor;
+	/** Son durum: "", "denetleniyor", "indiriliyor", "guncel", "hata". */
+	private static volatile String durum = "";
+
+	public static String durum() {
+		return calisiyor ? (durum.isEmpty() ? "denetleniyor" : durum) : durum;
+	}
+
+	/**
+	 * Kullanıcı "Güncellemeleri denetle" dediğinde: 3 saat sınırını yok sayıp hemen bakar.
+	 */
+	public static void simdiDenetle(Context c) {
+		Context ctx = c.getApplicationContext();
+		ctx.getSharedPreferences("oto_guncelleme", Context.MODE_PRIVATE).edit().remove("son_kontrol").apply();
+		durum = "denetleniyor";
+		kontrolEt(ctx, false);
+	}
 
 	/**
 	 * Yeni sürüm varsa indirir; kur=true ise ardından kurar.
@@ -61,6 +77,7 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 		new Thread(() -> {
 			try {
 				File apk = indir(ctx);
+				if (apk == null && bekleyen(ctx) == null && durum.equals("denetleniyor")) durum = "guncel";
 				if ((apk != null) && kur) {
 					// İlk seferde "bu kaynaktan uygulama yükle" izni gerekir
 					if ((SDK_INT >= Build.VERSION_CODES.O) && !ctx.getPackageManager().canRequestPackageInstalls()) {
@@ -71,6 +88,7 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 				}
 			} catch (Throwable ex) {
 				Log.e(ex, "Oto guncelleme basarisiz");
+				durum = "hata";
 			} finally {
 				calisiyor = false;
 			}
@@ -168,6 +186,7 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 		String surum = (tag.startsWith("v") || tag.startsWith("V")) ? tag.substring(1) : tag;
 		if (NaturalOrderComparator.compareNatural(BuildConfig.VERSION_NAME, surum) >= 0) {
 			Log.i("Uygulama guncel: ", BuildConfig.VERSION_NAME);
+			durum = "guncel";
 			return null;
 		}
 
@@ -185,6 +204,7 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 		if (adres == null) return null;
 
 		Log.i("Yeni surum indiriliyor: ", surum);
+		durum = "indiriliyor";
 		File gecici = new File(hedef.getPath() + ".part");
 		HttpURLConnection c = baglan(adres);
 		try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(gecici)) {
@@ -195,6 +215,7 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 		}
 		if (!gecici.renameTo(hedef)) throw new IOException("Indirilen dosya tasinamadi");
 		Log.i("Yeni surum indirildi: ", hedef);
+		durum = "";
 		return hedef;
 	}
 

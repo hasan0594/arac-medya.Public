@@ -92,6 +92,22 @@ class AracKopru {
 	}
 
 	/**
+	 * Güncelleme durumu: "guncel", "denetleniyor", "indiriliyor", "hata" ya da "".
+	 */
+	@JavascriptInterface
+	public String guncellemeDurumu() {
+		return me.aap.fermata.auto.OtoGuncelleme.durum();
+	}
+
+	/**
+	 * "Güncellemeleri denetle": hemen GitHub'a bakar.
+	 */
+	@JavascriptInterface
+	public void denetle() {
+		me.aap.fermata.auto.OtoGuncelleme.simdiDenetle(ctx);
+	}
+
+	/**
 	 * Bekleyen güncellemeyi şimdi kurar (kullanıcı "Kur"a bastığında).
 	 */
 	@JavascriptInterface

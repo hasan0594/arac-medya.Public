@@ -321,6 +321,16 @@ public class NavBarMediator extends PrefNavBarMediator
 		Set<String> names = newLinkedHashSet(BuildConfig.ADDONS.length + 4);
 		String[] pref = getPreferenceStore(nb).getStringArrayPref(getPref(nb));
 		CollectionUtils.addAll(names, pref);
+		if ((pref == null) || (pref.length == 0)) {
+			// Araç Medya varsayılan sırası: Ana, TV, YouTube, Araç, Müzik, Menü; gerisi ">" içinde
+			for (String n : new String[]{"me.aap.fermata.addon.web.AnaEkranAddon",
+					"me.aap.fermata.addon.tv.TvAddon", "me.aap.fermata.addon.web.yt.YoutubeAddon",
+					"me.aap.fermata.addon.web.AracAddon"}) {
+				if (amgr.getAddon(n) instanceof FermataFragmentAddon) names.add(n);
+			}
+			names.add("folders");
+			names.add("menu");
+		}
 		names.add("folders");
 		names.add("favorites");
 		names.add("playlists");
