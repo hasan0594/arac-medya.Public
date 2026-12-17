@@ -171,6 +171,21 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 		return d;
 	}
 
+	/**
+	 * Dosya eksiksiz ve bu uygulamanın beklenen sürümü mü? (Yarım ya da bozuk APK kurulum
+	 * ekranında "paketin ayrıştırılmasında sorun" hatası verir.)
+	 */
+	private static boolean saglam(Context ctx, File f, String surum) {
+		try {
+			android.content.pm.PackageInfo pi = ctx.getPackageManager().getPackageArchiveInfo(f.getPath(), 0);
+			if (pi == null) return false;
+			if (!ctx.getPackageName().equals(pi.packageName)) return false;
+			return surum.equals(pi.versionName);
+		} catch (Exception ex) {
+			return false;
+		}
+	}
+
 	private static File bekleyen(Context ctx) {
 		if (ctx.getSharedPreferences("oto_guncelleme", Context.MODE_PRIVATE).getLong("dm_id", -1) != -1) {
 			return null; // indirme sürüyor
@@ -181,6 +196,12 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 		String enYeniSurum = BuildConfig.VERSION_NAME;
 		for (File f : files) {
 			String v = f.getName().substring(0, f.getName().length() - 4);
+			if (!saglam(ctx, f, v)) {
+				Log.e("Indirilen guncelleme bozuk, siliniyor: ", f);
+				//noinspection ResultOfMethodCallIgnored
+				f.delete();
+				continue;
+			}
 			if (NaturalOrderComparator.compareNatural(enYeniSurum, v) < 0) {
 				enYeni = f;
 				enYeniSurum = v;
