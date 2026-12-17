@@ -266,12 +266,19 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 				}
 			}
 		}
-		if ((hazir == null) && (simdi - prefs.getLong("son_kontrol", 0) < KONTROL_ARALIGI)) return null;
+		if ((hazir == null) && (simdi - prefs.getLong("son_kontrol", 0) < KONTROL_ARALIGI)) {
+			String bilinen = prefs.getString("son_bilinen", null);
+			if ((bilinen != null) && (NaturalOrderComparator.compareNatural(BuildConfig.VERSION_NAME, bilinen) >= 0)) {
+				durum = "guncel";
+			}
+			return null;
+		}
 		prefs.edit().putLong("son_kontrol", simdi).apply();
 
 		JSONObject json = new JSONObject(oku(API));
 		String tag = json.getString("tag_name").trim();
 		String surum = (tag.startsWith("v") || tag.startsWith("V")) ? tag.substring(1) : tag;
+		prefs.edit().putString("son_bilinen", surum).apply();
 		if (NaturalOrderComparator.compareNatural(BuildConfig.VERSION_NAME, surum) >= 0) {
 			Log.i("Uygulama guncel: ", BuildConfig.VERSION_NAME);
 			durum = "guncel";

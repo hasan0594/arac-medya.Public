@@ -239,6 +239,8 @@ function guncellemeBak() {
   let yazi = DURUM[d];
   if (!yazi && d.startsWith("indiriliyor ")) yazi = (DAR ? "İndiriliyor %" : "Yeni sürüm indiriliyor %") + d.split(" ")[1];
   s.textContent = "v" + K.surum() + (yeni ? "" : (yazi ? " · " + yazi : (DAR ? " · Denetle" : " · Güncellemeleri denetle")));
+  // Denetleme birkaç saniyede biter: yazıyı hemen yenile
+  if (d === "denetleniyor" && !window.__den) { window.__den = setTimeout(() => { window.__den = null; guncellemeBak(); }, 2000); }
   // İndirme sürerken sık güncelle
   if (d.startsWith("indiriliyor") && !window.__sik) { window.__sik = setInterval(() => { guncellemeBak(); if (!K.guncellemeDurumu().startsWith("indiriliyor")) { clearInterval(window.__sik); window.__sik = null; guncellemeBak(); } }, 3000); }
   s.classList.toggle("guncel", !yeni && d === "guncel");
