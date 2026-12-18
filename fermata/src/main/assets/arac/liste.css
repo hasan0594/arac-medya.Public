@@ -12,6 +12,11 @@ body[data-kaynak="radyo"] #izgara,body.fav #izgara{grid-template-columns:repeat(
 .oge.caliyor{background:var(--kart2);outline:2px solid var(--vurgu);outline-offset:-2px}
 .oge.caliyor .alt2{color:var(--vurgu);font-weight:700}
 .oge:active{transform:scale(.97)}
+.oge .no{position:absolute;top:9px;left:12px;font-size:13px;font-weight:800;color:var(--soluk);opacity:.8}
+.oge.satir .no{position:static;min-width:26px;text-align:right;order:-1}
+.oge .oyn{display:none;position:absolute;top:7px;left:34px;font-size:11px;font-weight:800;letter-spacing:.08em;color:#0B1020;background:var(--vurgu);border-radius:999px;padding:3px 8px}
+.oge.caliyor .oyn{display:block}
+.oge.satir .oyn{top:8px;left:auto;right:40px}
 .daha{grid-column:1/-1;justify-self:center;margin-top:6px}
 .ipucu{font-size:14px;color:var(--soluk);text-align:center;flex:none}
 #bildirim{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--kart2);color:var(--yazi);border-radius:999px;padding:12px 22px;font-size:16px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}

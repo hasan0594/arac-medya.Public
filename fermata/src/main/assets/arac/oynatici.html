@@ -16,6 +16,7 @@ html,body{background:transparent!important;height:100%;overflow:hidden;user-sele
 #ad{font-size:24px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #alt{font-size:15px;color:#C9D2E3}
 .yuv{border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:rgba(11,16,32,.72);flex:none}
+.olcek{height:56px;min-width:76px;border:0;border-radius:16px;background:rgba(21,32,58,.9);color:#fff;font:inherit;font-size:16px;font-weight:800;padding:0 14px}
 .ufak{width:56px;height:56px;border-radius:16px;background:rgba(21,32,58,.9)}
 #fav.acik{color:var(--kalp)}
 .orta{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;gap:56px;pointer-events:none}
@@ -48,6 +49,7 @@ html,body{background:transparent!important;height:100%;overflow:hidden;user-sele
     <button class="yuv ufak" id="geri" type="button" aria-label="Geri"></button>
     <span id="logo"></span>
     <div class="bas"><p id="ad">—</p><p id="alt">Canlı</p></div>
+    <button class="olcek" id="olcek" type="button" aria-label="Görüntü boyutu">Oto</button>
     <button class="yuv ufak" id="fav" type="button" aria-label="Favorilere ekle"></button>
     <span class="saat" id="saatEl">--:--</span>
   </div>
@@ -141,6 +143,10 @@ $("sonraki").onclick = sonraki; $("s-sonraki").onclick = sonraki;
 $("onceki").onclick = onceki; $("s-onceki").onclick = onceki;
 $("fav").onclick = () => { if (K && son) { K.favori(son.id); ipucu(son.fav ? "Favorilerden çıkarıldı" : "Favorilere eklendi"); setTimeout(bilgi, 500); } };
 $("geri").onclick = () => { if (K) K.geri(); };
+const OLCEK_AD = { 0: "Oto", 1: "Doldur", 2: "Asıl", 3: "4:3", 4: "16:9" };
+function olcekGoster(v) { $("olcek").textContent = OLCEK_AD[v] || "Oto"; }
+$("olcek").onclick = () => { if (K && K.olcek) { const v = K.olcek(true); olcekGoster(v); ipucu("Görüntü: " + (OLCEK_AD[v] || "Oto")); } goster(); };
+if (K && K.olcek) setTimeout(() => olcekGoster(K.olcek(false)), 800);
 $("kanallar").onclick = () => { if (K) K.geri(); };
 
 /* ---------- park sineması: giderken sadece ses ---------- */

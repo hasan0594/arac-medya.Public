@@ -71,6 +71,8 @@
     const k = document.createElement("span"); k.className = "kalp"; k.innerHTML = svg("kalp", 18, true);
     k.style.display = x.fav ? "block" : "none";
     b.appendChild(k);
+    const no = document.createElement("span"); no.className = "no"; no.textContent = suzulmus.indexOf(x) + 1; b.appendChild(no);
+    const oy = document.createElement("span"); oy.className = "oyn"; oy.textContent = x.video ? "OYNUYOR" : "ÇALIYOR"; b.appendChild(oy);
     b.dataset.id = x.id;
     // Kısa dokunuş: çal. Basılı tutma: favorilere ekle / çıkar.
     let zaman = null, uzun = false;

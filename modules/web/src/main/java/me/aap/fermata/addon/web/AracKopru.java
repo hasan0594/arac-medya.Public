@@ -197,6 +197,32 @@ class AracKopru {
 		return me.aap.fermata.auto.BolunmusEkran.degistir();
 	}
 
+	/**
+	 * Videonun ekrana yerleşimi: 0 Oto, 1 Doldur, 4 16:9, 3 4:3. degistir=true ise sıradakine geçer.
+	 * Çalan kanal için hatırlanır. Dönen değer o anki yerleşim.
+	 */
+	@JavascriptInterface
+	public int olcek(boolean degistir) {
+		try {
+			return bekle(() -> MainActivityDelegate.getActivityDelegate(ctx).map(a -> {
+				var eng = a.getMediaServiceBinder().getMediaSessionCallback().getEngine();
+				if ((eng == null) || (eng.getSource() == null)) return 0;
+				var p = eng.getSource().getPrefs();
+				int simdi = p.getVideoScalePref();
+				if (!degistir) return simdi;
+				int[] sira = {0, 1, 4, 3};
+				int i = 0;
+				for (int j = 0; j < sira.length; j++) if (sira[j] == simdi) i = j;
+				int yeni = sira[(i + 1) % sira.length];
+				p.setVideoScalePref(yeni);
+				return yeni;
+			}), 3);
+		} catch (Exception err) {
+			Log.e(err);
+			return 0;
+		}
+	}
+
 	/** Telefondaki uygulamalar: [{p: paket, a: ad, i: "data:image/png;base64,…"}], ada göre sıralı. */
 	@JavascriptInterface
 	public void uygulamalar(String cb) {
@@ -344,6 +370,58 @@ class AracKopru {
 	@JavascriptInterface
 	public String guncellemeDurumu() {
 		return me.aap.fermata.auto.OtoGuncelleme.durum();
+	}
+
+	/** Tanılama raporu: hazırlar, panoya kopyalar ve metni döner. */
+	@JavascriptInterface
+	public String tanilamaKopyala() {
+		StringBuilder sb = new StringBuilder();
+		try {
+			var pm = ctx.getPackageManager();
+			String paket = ctx.getPackageName();
+			var pi = pm.getPackageInfo(paket, 0);
+			sb.append("[Araç Medya]\nSürüm: ").append(pi.versionName).append(" (").append(androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(pi)).append(")\n");
+			sb.append("Telefon: ").append(android.os.Build.MANUFACTURER).append(' ').append(android.os.Build.MODEL)
+					.append(", Android ").append(android.os.Build.VERSION.RELEASE).append('\n');
+			sb.append("İlk kurulum: ").append(new java.util.Date(pi.firstInstallTime)).append('\n');
+			sb.append("Son güncelleme: ").append(new java.util.Date(pi.lastUpdateTime)).append('\n');
+			sb.append("\n[Kurulum kaynağı]\n");
+			if (android.os.Build.VERSION.SDK_INT >= 30) {
+				var src = pm.getInstallSourceInfo(paket);
+				sb.append("installing: ").append(src.getInstallingPackageName()).append('\n');
+				sb.append("initiating: ").append(src.getInitiatingPackageName()).append('\n');
+				sb.append("originating: ").append(src.getOriginatingPackageName()).append('\n');
+			} else {
+				//noinspection deprecation
+				sb.append("installer: ").append(pm.getInstallerPackageName(paket)).append('\n');
+			}
+			sb.append("\n[Android Auto]\n");
+			String[] eylemler = {"android.media.browse.MediaBrowserService", "androidx.car.app.CarAppService"};
+			for (String e : eylemler) {
+				var l = pm.queryIntentServices(new android.content.Intent(e).setPackage(paket), 0);
+				sb.append(e).append(": ").append(l.isEmpty() ? "yok" : l.size() + " giriş").append('\n');
+			}
+			sb.append("Bölünmüş ekran açık: ").append(me.aap.fermata.auto.BolunmusEkran.acik).append('\n');
+			sb.append("\n[Güncelleme]\n").append(me.aap.fermata.auto.OtoGuncelleme.hata()).append('\n');
+			sb.append("\n[Son kayıtlar]\n");
+			Process p = Runtime.getRuntime().exec(new String[]{"logcat", "-d", "-t", "150", "*:W", "--pid=" + android.os.Process.myPid()});
+			try (var r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream()))) {
+				String s;
+				while ((s = r.readLine()) != null) sb.append(s).append('\n');
+			}
+		} catch (Throwable err) {
+			sb.append("\nRapor hatası: ").append(err);
+		}
+		String metin = sb.toString();
+		new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+			try {
+				var cm = (android.content.ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
+				cm.setPrimaryClip(android.content.ClipData.newPlainText("Araç Medya tanılama", metin));
+			} catch (Throwable err) {
+				Log.e(err);
+			}
+		});
+		return metin;
 	}
 
 	/** Son güncelleme hatasının açıklaması. */

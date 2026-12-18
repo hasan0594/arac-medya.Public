@@ -42,6 +42,7 @@
       <div class="satir"><div class="y"><p class="b">Türk Radyoları</p><p class="a">Her gün kendiliğinden yenilenir</p></div><button class="dg" type="button" onclick="location.replace('radyo.html')">Aç</button></div>
       <div class="satir"><div class="y"><p class="b">Favoriler</p><p class="a">Kanala ya da radyoya basılı tutunca eklenir</p></div><button class="dg" type="button" onclick="location.href='tv.html?k=fav'">Aç</button></div>
       <div class="satir"><div class="y"><p class="b">Park sineması</p><p class="a">Araba giderken TV görüntüsü kapanır, ses devam eder</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Park sineması" data-y="parkSinema"><span></span></button></div>
+      <div class="satir"><div class="y"><p class="b">Tanılama raporu</p><p class="a" id="tDurum">Sorun olursa kopyala, Claude'a yapıştır</p></div><button class="dg" type="button" id="tKopyala">Kopyala</button></div>
       <div class="satir"><div class="y"><p class="b">Ekran yansıtma</p><p class="a">Android Auto'da "Araç Medya Ayna"yı aç</p></div></div>
     </div>
     <div class="sutun">
@@ -99,6 +100,13 @@ document.getElementById("gDugme").onclick = () => {
   let n = 0; const t = setInterval(() => { guncellemeBak(); if (++n > 40 || !K.guncellemeDurumu().startsWith("denetleniyor") && !K.guncellemeDurumu().startsWith("indiriliyor")) clearInterval(t); }, 1500);
 };
 guncellemeBak(); setInterval(guncellemeBak, 5000);
+
+document.getElementById("tKopyala").onclick = () => {
+  const d = document.getElementById("tDurum");
+  if (!K || !K.tanilamaKopyala) { d.textContent = "Sadece uygulamada çalışır"; return; }
+  d.textContent = "Hazırlanıyor…";
+  setTimeout(() => { const t = K.tanilamaKopyala(); d.textContent = "Kopyalandı (" + t.split("\n").length + " satır). Sohbete yapıştırabilirsin."; }, 50);
+};
 </script>
 </body>
 </html>
