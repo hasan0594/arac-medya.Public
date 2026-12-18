@@ -94,7 +94,7 @@ class AracKopru {
 
 	private void topla(MediaLib.Item i, String grup, MediaLib.Favorites fav, JSONArray out, int derinlik)
 			throws Exception {
-		if (out.length() >= 3000) return;
+		if (out.length() >= 8000) return;
 		if (i instanceof MediaLib.PlayableItem p) {
 			JSONObject o = new JSONObject();
 			o.put("id", p.getId()).put("ad", p.getName()).put("video", p.isVideo());
@@ -106,7 +106,6 @@ class AracKopru {
 					if (m.aracArtist() != null) alt = m.aracArtist();
 				}
 			}
-			if ((logo != null) && logo.startsWith("http://")) logo = "https://" + logo.substring(7);
 			o.put("grup", (g == null) ? "" : g).put("alt", alt).put("logo", (logo == null) ? "" : logo);
 			o.put("fav", fav.isFavoriteItemId(p.getId()));
 			out.put(o);
@@ -181,7 +180,6 @@ class AracKopru {
 			String ad = ((md != null) && (md.getTitle() != null)) ? md.getTitle().toString() : i.getName();
 			String alt = ((md != null) && (md.getSubtitle() != null)) ? md.getSubtitle().toString() : "";
 			String logo = (i instanceof M3uTrackItem m) ? m.aracLogo() : null;
-			if ((logo != null) && logo.startsWith("http://")) logo = "https://" + logo.substring(7);
 			return o.put("var", true).put("ad", ad).put("alt", alt).put("caliyor", b.isPlaying())
 					.put("id", i.getId()).put("video", i.isVideo()).put("logo", (logo == null) ? "" : logo)
 					.put("fav", a.getLib().getFavorites().isFavoriteItem(i)).toString();
