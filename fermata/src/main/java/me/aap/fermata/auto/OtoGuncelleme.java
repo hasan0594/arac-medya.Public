@@ -201,6 +201,34 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 		}
 	}
 
+	/** Boyut ve SHA-256 parmak izi beklenenle aynı mı? Bilgi yoksa (eski sürümler) geçer. */
+	private static boolean dogrula(File f, String sha, long boyut) {
+		if ((boyut > 0) && (f.length() != boyut)) return false;
+		if ((sha == null) || sha.isEmpty()) return true;
+		try (java.io.InputStream in = new java.io.FileInputStream(f)) {
+			java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+			byte[] buf = new byte[1 << 16];
+			for (int n; (n = in.read(buf)) > 0; ) md.update(buf, 0, n);
+			StringBuilder sb = new StringBuilder();
+			for (byte b : md.digest()) sb.append(String.format("%02x", b));
+			return sb.toString().equalsIgnoreCase(sha);
+		} catch (Exception ex) {
+			Log.e(ex);
+			return false;
+		}
+	}
+
+	/** Sürümün doğrulama bilgisi (CI'ın yüklediği arac-guncelleme.json). Yoksa null. */
+	@androidx.annotation.Nullable
+	private static JSONObject dogrulamaBilgisi(String surum, String dosya) {
+		try {
+			JSONObject j = new JSONObject(oku("https://github.com/hasan0594/arac-medya.Public/releases/download/v" + surum + "/arac-guncelleme.json"));
+			return j.optJSONObject(dosya);
+		} catch (Exception ex) {
+			return null;
+		}
+	}
+
 	private static File bekleyen(Context ctx) {
 		if (ctx.getSharedPreferences("oto_guncelleme", Context.MODE_PRIVATE).getLong("dm_id", -1) != -1) {
 			return null; // indirme sürüyor
@@ -254,6 +282,17 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 				if (sv != null) {
 					File tmp = new File(klasor(ctx), sv + ".tmp");
 					File apk = new File(klasor(ctx), sv + ".apk");
+					String bekSha = prefs.getString("dm_sha", null);
+					long bekBoy = prefs.getLong("dm_boyut", -1);
+					prefs.edit().remove("dm_sha").remove("dm_boyut").apply();
+					if (tmp.isFile() && !dogrula(tmp, bekSha, bekBoy)) {
+						Log.e("Indirilen guncelleme dogrulanamadi, siliniyor: ", tmp);
+						//noinspection ResultOfMethodCallIgnored
+						tmp.delete();
+						sonHata = "İndirilen dosya eksik ya da bozuk çıktı, yeniden indirilecek";
+						durum = "hata";
+						return null;
+					}
 					if (tmp.isFile() && (tmp.length() > 0)) {
 						//noinspection ResultOfMethodCallIgnored
 						apk.delete();
@@ -352,8 +391,12 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 				.setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE)
 				.setMimeType("application/vnd.android.package-archive")
 				.setDestinationInExternalFilesDir(ctx, "guncelleme", surum + ".tmp");
+		String dosyaAdi = adres.substring(adres.lastIndexOf('/') + 1);
+		JSONObject dog = dogrulamaBilgisi(surum, dosyaAdi);
 		long id = dm.enqueue(r);
-		prefs.edit().putLong("dm_id", id).putString("dm_surum", surum).apply();
+		var ed = prefs.edit().putLong("dm_id", id).putString("dm_surum", surum);
+		if (dog != null) ed.putString("dm_sha", dog.optString("sha256", "")).putLong("dm_boyut", dog.optLong("boyut", -1));
+		ed.apply();
 		durum = "indiriliyor";
 		return null;
 	}

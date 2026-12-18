@@ -372,6 +372,12 @@ class AracKopru {
 		return me.aap.fermata.auto.OtoGuncelleme.durum();
 	}
 
+	/** Navigasyon anonsu: Türkçe okur, o sırada radyonun sesi kısılır. */
+	@JavascriptInterface
+	public void soyle(String metin) {
+		me.aap.fermata.auto.Konusucu.soyle(ctx, metin);
+	}
+
 	/** Tanılama raporu: hazırlar, panoya kopyalar ve metni döner. */
 	@JavascriptInterface
 	public String tanilamaKopyala() {

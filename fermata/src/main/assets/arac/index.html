@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Araç</title>
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<script src="lib/maplibre-gl.js"></script>
 <style>
 :root{--bg:#0B1020;--kart:#15203A;--kart2:#1B2848;--cizgi:#22304F;--yazi:#EEF2FA;--soluk:#9AA6BF;--vurgu:#3DDBC4;--uyari:#FFB547;--kirmizi:#FF6B6B}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -42,6 +42,38 @@ section.acik{display:block}
 #harita-dugmeler button{width:58px;height:58px;border-radius:50%;border:0;background:var(--kart);color:var(--vurgu);font-size:24px;box-shadow:0 2px 8px #0008}
 #hiz-rozet{position:absolute;left:12px;bottom:16px;z-index:5;background:var(--kart);border-radius:18px;padding:10px 16px;text-align:center;min-width:96px}
 .durum{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:6;background:var(--kart);padding:8px 14px;border-radius:999px;font-size:14px;color:var(--soluk);display:none}
+/* ---------- navigasyon ---------- */
+#nav-ara{position:absolute;left:12px;top:12px;z-index:7;width:min(420px,calc(100% - 100px))}
+.nav-kutu{display:flex;align-items:center;background:var(--kart);border-radius:16px;box-shadow:0 4px 14px #0009}
+#nav-giris{flex:1;min-width:0;height:56px;border:0;background:transparent;color:var(--yazi);font-size:18px;padding:0 16px;outline:none}
+#nav-giris::placeholder{color:var(--soluk)}
+#nav-temizle{display:none;width:48px;height:48px;border:0;background:transparent;color:var(--soluk);font-size:20px;align-items:center;justify-content:center}
+#nav-kisa{display:flex;gap:8px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+#nav-kisa button{flex:none;height:44px;border:0;border-radius:14px;background:var(--kart);color:var(--yazi);font-size:15px;font-weight:600;padding:0 14px;box-shadow:0 2px 8px #0008;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nav-sonuc{margin-top:8px;background:var(--kart);border-radius:16px;overflow:hidden;max-height:calc(100vh - 220px);overflow-y:auto;box-shadow:0 4px 14px #0009}
+#nav-sonuc:empty{display:none}
+.nav-oge{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--cizgi);background:transparent;color:var(--yazi);text-align:left;padding:12px 16px;min-height:60px}
+.nav-oge span:first-child{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.nav-oge b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-oge small{font-size:13px;color:var(--soluk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-uz{font-size:14px;color:var(--vurgu);font-weight:700}
+.nav-bilgi{padding:14px 16px;color:var(--soluk)}
+#nav-onizle{position:absolute;left:12px;right:84px;bottom:16px;z-index:7;background:var(--kart);border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 4px 14px #0009}
+#nav-onizle[hidden],#nav-ust[hidden],#nav-alt[hidden],#nav-ara[hidden]{display:none}
+#nav-onizle .y{flex:1;min-width:0}
+#on-ad{font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nav-ust{position:absolute;left:12px;top:12px;z-index:7;width:min(440px,calc(100% - 100px));background:#0E6B5F;border-radius:20px;padding:12px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 4px 14px #0009}
+#nav-ok{font-size:54px;line-height:1;width:64px;text-align:center;font-weight:700}
+#nav-m{font-size:30px;font-weight:800}
+#nav-t{font-size:16px;opacity:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#nav-alt{position:absolute;left:124px;right:84px;bottom:16px;z-index:7;background:var(--kart);border-radius:18px;padding:8px 10px 8px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px #0009}
+#nav-alt .y{flex:1;min-width:0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nav-alt .y b{font-size:22px;color:var(--vurgu)}
+#nav-alt button{height:48px;min-width:52px;border:0;border-radius:14px;background:var(--kart2);color:var(--yazi);font-size:17px;font-weight:700;padding:0 12px}
+#nav-bitir{background:var(--kirmizi)!important;color:#fff!important}
+.nav-hedef{font-size:34px;color:#FF6B6B;text-shadow:0 2px 6px #000}
+body.navda nav{display:none}
+@media (max-width:620px){#nav-ust,#nav-ara{width:calc(100% - 84px)}#nav-m{font-size:24px}#nav-ok{font-size:40px;width:44px}#nav-alt{left:12px}body.navda #hiz-rozet{bottom:86px}#nav-alt .y{font-size:15px}}
 </style>
 <link rel="stylesheet" href="ray.css">
 </head>
@@ -57,6 +89,22 @@ section.acik{display:block}
   <section id="harita" class="acik">
     <div id="map"></div>
     <div class="durum" id="harita-durum"></div>
+    <div id="nav-ara">
+      <div class="nav-kutu"><input id="nav-giris" type="text" enterkeyhint="search" placeholder="Nereye gidelim?" aria-label="Adres ara" autocomplete="off"><button id="nav-temizle" type="button" aria-label="Temizle">✕</button></div>
+      <div id="nav-kisa"></div>
+      <div id="nav-sonuc"></div>
+    </div>
+    <div id="nav-onizle" hidden>
+      <div class="y"><div id="on-ad">Hedef</div><div class="soluk" id="on-bilgi"></div></div>
+      <button class="dugme ikincil" id="on-vazgec" type="button">Vazgeç</button>
+      <button class="dugme" id="on-basla" type="button">Başlat</button>
+    </div>
+    <div id="nav-ust" hidden><div id="nav-ok">↑</div><div style="min-width:0"><div id="nav-m"></div><div id="nav-t"></div></div></div>
+    <div id="nav-alt" hidden>
+      <div class="y"><b id="nav-kalan"></b> · <span id="nav-sure"></span> · varış <span id="nav-varis"></span></div>
+      <button id="nav-ses" type="button" aria-label="Sesli tarif">🔊</button>
+      <button id="nav-bitir" type="button">Bitir</button>
+    </div>
     <div id="hiz-rozet"><div class="buyuk" id="rozet-hiz">0</div><div class="soluk">km/sa</div></div>
     <div id="harita-dugmeler">
       <button id="btn-konum" aria-label="Konumuma git">◎</button>
@@ -123,6 +171,7 @@ const wazeTarifi = (lat, lon) => "https://waze.com/ul?ll=" + lat + "," + lon + "
 document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
   document.querySelectorAll("nav button").forEach((x) => x.classList.toggle("secili", x === b));
   document.querySelectorAll("section").forEach((s) => s.classList.toggle("acik", s.id === b.dataset.s));
+  if (b.dataset.s === "harita" && harita) setTimeout(() => harita.resize(), 30);
   if (b.dataset.s === "harita" && harita) harita.resize();
   if (b.dataset.s === "hava") havaGetir();
 });
@@ -166,6 +215,9 @@ function haritaKur() {
   el.style.cssText = "width:22px;height:22px;border-radius:50%;background:#3DDBC4;border:3px solid #fff;box-shadow:0 0 0 6px #3DDBC455";
   benimIsaret = new maplibregl.Marker({ element: el });
   $("btn-konum").onclick = () => { if (konum) harita.easeTo({ center: [konum.lon, konum.lat], zoom: 15 }); };
+  // Gizli sekmede açılınca ya da bölünmüş ekranda genişlik değişince harita boyutunu yenile (siyah ekran olmasın)
+  try { new ResizeObserver(() => harita.resize()).observe($("map")); } catch (e) {}
+  harita.on("error", (e) => { if (e && e.error && /Failed to fetch|NetworkError/i.test(String(e.error.message))) durumYaz("Harita yüklenemiyor (internet?)"); });
 }
 dinleyiciler.push((k) => {
   $("rozet-hiz").textContent = Math.round(k.hiz * 3.6);
@@ -221,8 +273,9 @@ async function yakinAra(k) {
   isaretleriTemizle();
   if (!yerler.length) { L.innerHTML = '<div class="soluk">6 km içinde ' + kac(k.ad.toLowerCase()) + " bulunamadı.</div>"; return; }
   L.innerHTML = yerler.map((y) => '<div class="oge"><div style="flex:1;min-width:0"><div class="ad">' + kac(y.ad) +
-    '</div><div class="soluk">' + mesafeYazi(y.m) + '</div></div><a href="' + yolTarifi(y.lat, y.lon) +
-    '"><button class="git">Git</button></a><a href="' + wazeTarifi(y.lat, y.lon) + '"><button class="git">Waze</button></a></div>').join("");
+    '</div><div class="soluk">' + mesafeYazi(y.m) + '</div></div><button class="git" data-lat="' + y.lat + '" data-lon="' + y.lon + '" data-ad="' + kac(y.ad) +
+    '">Git</button><a href="' + wazeTarifi(y.lat, y.lon) + '"><button class="git">Waze</button></a></div>').join("");
+  L.querySelectorAll("button[data-lat]").forEach((b) => b.onclick = () => window.navGit && navGit(+b.dataset.lat, +b.dataset.lon, b.dataset.ad));
   yerler.forEach((y) => isaretKoy(y.lat, y.lon, k.renk, y.ad));
 }
 
@@ -352,5 +405,6 @@ window.addEventListener("hashchange", sekmeAc); sekmeAc();
 setInterval(() => { surusGoster(); if ($("park").classList.contains("acik")) parkGoster(); }, 5000);
 window.addEventListener("pagehide", () => { if (yolculuk) yolculukBitir(); });
 </script>
+<script src="nav.js"></script>
 </body>
 </html>

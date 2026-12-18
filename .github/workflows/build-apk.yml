@@ -151,6 +151,20 @@ jobs:
           mv dist/arm64/*.apk "dist/arac-medya-${APP_VERSION}-arm64.apk"
           mv dist/arm/*.apk "dist/arac-medya-${APP_VERSION}-arm.apk"
           [ -f local.properties ] && echo "SIGNED=yes" >> $GITHUB_ENV || true
+          # Telefonun indirdiği dosyayı doğrulaması için boyut ve parmak izi
+          {
+            echo "{"
+            echo "  \"surum\": \"${APP_VERSION}\","
+            n=0
+            for f in dist/*.apk; do
+              b=$(basename "$f"); [ $n -gt 0 ] && echo ","
+              printf '  "%s": {"boyut": %s, "sha256": "%s"}' "$b" "$(stat -c %s "$f")" "$(sha256sum "$f" | cut -d' ' -f1)"
+              n=$((n+1))
+            done
+            echo ""
+            echo "}"
+          } > dist/arac-guncelleme.json
+          cat dist/arac-guncelleme.json
           ls -la dist
 
       - name: Publish release
@@ -163,6 +177,6 @@ jobs:
             echo "$tag zaten yayinlanmis; yeni surum icin SURUM dosyasini artirin."
             exit 0
           fi
-          gh release create "$tag" dist/*.apk --target "$GITHUB_SHA" \
+          gh release create "$tag" dist/*.apk dist/arac-guncelleme.json --target "$GITHUB_SHA" \
             --title "Araç Medya $APP_VERSION" \
             --notes "Otomatik derleme. Telefon için: arac-medya-${APP_VERSION}-arm64.apk"
