@@ -75,9 +75,11 @@ public final class SabahSelami {
 			new Thread(() -> {
 				String hava = (konum == null) ? null : hava(konum.getLatitude(), konum.getLongitude());
 				try {
-					JSONObject k = KgmYol.bolu();
+					String il = (konum == null) ? null : KgmYol.konumIli(ctx, konum.getLatitude(), konum.getLongitude());
+					if (il == null) il = "Bolu";
+					JSONObject k = KgmYol.il(il);
 					if (k.optBoolean("tamam") && (k.optJSONArray("kapali") != null) && (k.getJSONArray("kapali").length() > 0)) {
-						hava = ((hava == null) ? "" : hava + " ") + "Bolu'da trafiğe kapalı yol var, Bolu Dağı ekranına bak.";
+						hava = ((hava == null) ? "" : hava + " ") + il + " ilinde trafiğe kapalı yol var, Yol Kalkanı ekranına bak.";
 					}
 				} catch (Exception ignore) {
 				}

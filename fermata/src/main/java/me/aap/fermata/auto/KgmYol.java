@@ -27,52 +27,77 @@ public final class KgmYol {
 	private static final Pattern SATIR = Pattern.compile("<tr[^>]*>(.*?)</tr>", Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
 	private static final Pattern HUCRE = Pattern.compile("<t[dh][^>]*>(.*?)</t[dh]>", Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
 
-	private static final Pattern BOLU = Pattern.compile("(?<![\\p{L}])BOLU(?![\\p{L}])");
-
 	private static long sonZaman;
-	private static JSONObject sonSonuc;
+	private static List<String> sonKapali, sonCalisma;
+	private static String sonKaynak;
 
 	private KgmYol() {
 	}
 
-	/** Arka planda çağrılmalı. 10 dakika önbellekli. */
-	public static synchronized JSONObject bolu() {
-		long simdi = System.currentTimeMillis();
-		if ((sonSonuc != null) && (simdi - sonZaman < 10 * 60 * 1000)) return sonSonuc;
+	/** Eski çağrılar için: Bolu. */
+	public static JSONObject bolu() {
+		return il("Bolu");
+	}
+
+	/**
+	 * Verilen ilin trafiğe kapalı ve çalışma yapılan yolları. Arka planda çağrılmalı.
+	 * Listeler 10 dakika önbellekte tutulur; il süzgeci her çağrıda uygulanır.
+	 */
+	public static synchronized JSONObject il(String il) {
 		JSONObject o = new JSONObject();
 		try {
-			List<String> kapali = satirlar(KAPALI);
-			String kaynak = "Karayolları (türkiye.gov.tr)";
-			boolean tamam = kapali != null;
-			if (kapali == null) {
-				kapali = metinSatirlari(YEDEK_KAPALI);
-				kaynak = "Karayolları verisi (araclo.com)";
-				tamam = kapali != null;
+			long simdi = System.currentTimeMillis();
+			if ((sonKapali == null) || (simdi - sonZaman >= 10 * 60 * 1000)) {
+				List<String> kapali = satirlar(KAPALI);
+				String kaynak = "Karayolları (türkiye.gov.tr)";
+				if (kapali == null) {
+					kapali = metinSatirlari(YEDEK_KAPALI);
+					kaynak = "Karayolları verisi (araclo.com)";
+				}
+				if (kapali != null) {
+					sonKapali = kapali;
+					sonCalisma = satirlar(CALISMA);
+					sonKaynak = kaynak;
+					sonZaman = simdi;
+				}
 			}
-			List<String> calisma = satirlar(CALISMA);
+			boolean tamam = sonKapali != null;
 			o.put("tamam", tamam);
-			o.put("kaynak", kaynak);
-			o.put("kapali", new JSONArray(boluSuz(kapali)));
-			o.put("calisma", new JSONArray(boluSuz(calisma)));
-			o.put("zaman", simdi);
-			if (tamam) {
-				sonZaman = simdi;
-				sonSonuc = o;
-			}
+			o.put("il", il);
+			o.put("kaynak", (sonKaynak == null) ? "" : sonKaynak);
+			o.put("kapali", new JSONArray(suz(sonKapali, il)));
+			o.put("calisma", new JSONArray(suz(sonCalisma, il)));
+			o.put("zaman", sonZaman);
 		} catch (Exception ex) {
 			Log.e(ex, "KGM");
 		}
 		return o;
 	}
 
-	private static List<String> boluSuz(List<String> l) {
+	/** Safranbolu, Tirebolu, Gelibolu gibi adlar Bolu sayılmasın: il adı tek kelime olarak aranır. */
+	private static List<String> suz(List<String> l, String il) {
 		List<String> out = new ArrayList<>();
-		if (l == null) return out;
+		if ((l == null) || (il == null) || il.trim().isEmpty()) return out;
+		Pattern p = Pattern.compile("(?<![\\p{L}])" + Pattern.quote(il.trim().toUpperCase(TR)) + "(?![\\p{L}])");
 		for (String s : l) {
-			// Safranbolu, Tirebolu, Gelibolu gibi adlar sayılmasın: sadece tek kelime olarak BOLU
-			if (BOLU.matcher(s.toUpperCase(TR)).find() && (out.size() < 12)) out.add(s);
+			if (p.matcher(s.toUpperCase(TR)).find() && (out.size() < 15)) out.add(s);
 		}
 		return out;
+	}
+
+	/** Konumdan il adı (telefonun kendi adres çözücüsüyle). Bulamazsa null. */
+	@SuppressWarnings("deprecation")
+	public static String konumIli(android.content.Context ctx, double lat, double lon) {
+		try {
+			android.location.Geocoder g = new android.location.Geocoder(ctx, TR);
+			List<android.location.Address> l = g.getFromLocation(lat, lon, 1);
+			if ((l == null) || l.isEmpty()) return null;
+			String il = l.get(0).getAdminArea();
+			if (il == null) return null;
+			return il.replaceAll("(?i)\\s*(ili|province)$", "").trim();
+		} catch (Exception ex) {
+			return null;
+		}
 	}
 
 	private static String indir(String adres) {

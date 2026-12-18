@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Bolu Dağı Kalkanı</title>
+<title>Yol Kalkanı</title>
 <link rel="stylesheet" href="ortak.css">
 <link rel="stylesheet" href="ray.css">
 <style>
@@ -28,34 +28,50 @@
 .yol.kapali li{color:#FFB3C7}
 .kaynak{font-size:13px;color:var(--soluk)}
 .yenile{height:48px;border:0;border-radius:14px;background:var(--kart2);color:var(--yazi);padding:0 18px;font-size:15px;font-weight:700;flex:none}
+.iki.tek{grid-template-columns:1fr}
+#ekle{display:none;gap:10px;align-items:center}
+#ekle.acik{display:flex}
+#ekle .ara{width:260px}
 @media (max-width:900px){.iki{grid-template-columns:1fr}}
 </style>
 </head>
 <body data-ray="harita">
 <div class="sayfa">
   <header class="ust">
-    <div class="bas"><h1>Bolu Dağı Kalkanı</h1><p class="alt" id="guncel">Yükleniyor…</p></div>
+    <div class="bas"><h1>Yol Kalkanı</h1><p class="alt" id="guncel">Yükleniyor…</p></div>
     <button class="yenile" id="yenile" type="button">Yenile</button>
     <span class="saat">--:--</span>
   </header>
+  <div class="cipler" id="cipler"></div>
+  <div id="ekle"><input class="ara" id="ilAdi" type="text" placeholder="İl adı (ör. Ankara)" aria-label="İl adı"><button class="yenile" id="ilEkle" type="button">Ekle</button><button class="yenile" id="ilVazgec" type="button">Vazgeç</button></div>
   <div class="risk" id="risk"><span class="ikon" id="riskIkon">…</span><div><b id="riskB">Hava bilgisi bekleniyor</b><p id="riskP"></p></div></div>
-  <div class="iki">
-    <div class="kart"><h2>TEM · Bolu Dağı Tüneli çevresi</h2><div class="dereceler"><span class="derece" id="t1">--°</span><span class="ek" id="e1"></span></div></div>
-    <div class="kart"><h2>D-100 · Bolu Dağı geçidi</h2><div class="dereceler"><span class="derece" id="t2">--°</span><span class="ek" id="e2"></span></div></div>
-  </div>
-  <div class="kart yol kapali"><h2>Trafiğe kapalı yollar (Bolu)</h2><div id="kapali"><p class="yok">Karayolları listesi yükleniyor…</p></div></div>
-  <div class="kart yol"><h2>Çalışma yapılan yollar (Bolu)</h2><div id="calisma"><p class="yok">Yükleniyor…</p></div></div>
+  <div class="iki" id="noktalar"></div>
+  <div class="kart yol kapali"><h2 id="h-kapali">Trafiğe kapalı yollar</h2><div id="kapali"><p class="yok">Karayolları listesi yükleniyor…</p></div></div>
+  <div class="kart yol"><h2 id="h-calisma">Çalışma yapılan yollar</h2><div id="calisma"><p class="yok">Yükleniyor…</p></div></div>
   <p class="kaynak" id="kaynak">Hava: Open-Meteo. Yol: Karayolları Genel Müdürlüğü listesi. Yola atılan tuz −9 °C’nin altında karı ve buzu eritmez (KGM).</p>
 </div>
 <script src="ortak.js"></script>
 <script>
 const $ = (i) => document.getElementById(i);
-// Yaklaşık noktalar: TEM tüneli çevresi ve D-100 geçidi
-const NOKTALAR = [{ lat: 40.767, lon: 31.433, d: "1", ad: "TEM tüneli" }, { lat: 40.745, lon: 31.470, d: "2", ad: "D-100 geçidi" }];
+// Bolu seçiliyken Bolu Dağı'nın iki noktası (yaklaşık)
+const BOLU_NOKTALARI = [{ lat: 40.767, lon: 31.433, ad: "TEM · Bolu Dağı Tüneli çevresi", kisa: "TEM tüneli" }, { lat: 40.745, lon: 31.470, ad: "D-100 · Bolu Dağı geçidi", kisa: "D-100 geçidi" }];
+let secili = depoOku("yolSecili", "konum"); // "konum" ya da il adı
+let konumIl = null, konumNokta = null;
+function iller() { const l = json(depoOku("yolIller", "[]"), []); return ["Bolu"].concat(l.filter((x) => x !== "Bolu")); }
 const KOD = { 0: "açık", 1: "az bulutlu", 2: "parçalı bulutlu", 3: "kapalı", 45: "sis", 48: "kırağılı sis", 51: "çisenti", 53: "çisenti", 55: "çisenti", 56: "donan çisenti", 57: "donan çisenti",
   61: "yağmur", 63: "yağmur", 65: "kuvvetli yağmur", 66: "donan yağmur", 67: "donan yağmur", 71: "kar", 73: "kar", 75: "yoğun kar", 77: "kar taneleri",
   80: "sağanak", 81: "sağanak", 82: "kuvvetli sağanak", 85: "kar sağanağı", 86: "kar sağanağı", 95: "fırtına", 96: "dolu", 99: "dolu" };
 
+function noktaKur(liste) {
+  const k = $("noktalar"); k.innerHTML = ""; k.classList.toggle("tek", liste.length < 2);
+  liste.forEach((n, i) => {
+    n.d = String(i + 1);
+    const d = document.createElement("div"); d.className = "kart";
+    d.innerHTML = '<h2></h2><div class="dereceler"><span class="derece" id="t' + n.d + '">--°</span><span class="ek" id="e' + n.d + '"></span></div>';
+    d.querySelector("h2").textContent = n.ad;
+    k.appendChild(d);
+  });
+}
 function noktaHava(n) {
   return fetch("https://api.open-meteo.com/v1/forecast?latitude=" + n.lat + "&longitude=" + n.lon +
     "&current=temperature_2m,weather_code,relative_humidity_2m,precipitation&hourly=temperature_2m,precipitation,snowfall&forecast_hours=12&timezone=auto")
@@ -65,7 +81,7 @@ function noktaHava(n) {
       $("t" + n.d).textContent = Math.round(c.temperature_2m) + "°";
       $("e" + n.d).textContent = [KOD[c.weather_code] || "", "12 saatte en düşük " + Math.round(min) + "°",
         kar > 0 ? "kar " + kar.toFixed(1) + " cm" : (yag > 0 ? "yağış " + yag.toFixed(1) + " mm" : "yağış yok")].filter(Boolean).join(" · ");
-      return { ad: n.ad, t: c.temperature_2m, min, yag, kar, nem: c.relative_humidity_2m, kod: c.weather_code };
+      return { ad: n.kisa || n.ad, t: c.temperature_2m, min, yag, kar, nem: c.relative_humidity_2m, kod: c.weather_code };
     });
 }
 
@@ -94,28 +110,100 @@ function liste(el, satirlar, bosYazi) {
   el.appendChild(ul);
 }
 
-window.__bolu = function (k) {
+window.__yol = function (k) {
+  const il = (k && k.il) || "";
+  $("h-kapali").textContent = "Trafiğe kapalı yollar" + (il ? " · " + il : "");
+  $("h-calisma").textContent = "Çalışma yapılan yollar" + (il ? " · " + il : "");
   if (!k || !k.tamam) {
-    const m = "Karayolları listesine şu an ulaşılamadı. Biraz sonra Yenile’ye bas.";
-    liste($("kapali"), [], m); liste($("calisma"), [], "");
+    liste($("kapali"), [], "Karayolları listesine şu an ulaşılamadı. Biraz sonra Yenile’ye bas.");
+    liste($("calisma"), [], "");
     return;
   }
-  liste($("kapali"), k.kapali || [], "Listede Bolu’da trafiğe kapalı yol görünmüyor.");
-  liste($("calisma"), k.calisma || [], "Listede Bolu’da çalışma görünmüyor.");
+  liste($("kapali"), k.kapali || [], "Listede " + il + " ilinde trafiğe kapalı yol görünmüyor.");
+  liste($("calisma"), k.calisma || [], "Listede " + il + " ilinde çalışma görünmüyor.");
   $("kaynak").textContent = "Hava: Open-Meteo. Yol: " + k.kaynak + ". Yola atılan tuz −9 °C’nin altında karı ve buzu eritmez (KGM).";
 };
+window.__konumIli = function (il) { konumIl = il; cipKur(); if (secili === "konum") yolGetir(); };
 
-function yukle() {
-  $("guncel").textContent = "Güncelleniyor…";
-  Promise.all(NOKTALAR.map(noktaHava)).then((l) => {
+/* ---------- il seçimi ---------- */
+function cipKur() {
+  const k = $("cipler"); k.innerHTML = "";
+  const ekleCip = (deger, yazi) => {
+    const b = document.createElement("button"); b.type = "button";
+    b.className = "cip" + (secili === deger ? " secili" : ""); b.textContent = yazi;
+    b.onclick = () => { secili = deger; depoYaz("yolSecili", deger); cipKur(); yukle(); };
+    if (deger !== "konum" && deger !== "Bolu") {
+      let z = null;
+      b.addEventListener("pointerdown", () => { z = setTimeout(() => { ilSil(deger); }, 800); });
+      ["pointerup", "pointerleave", "pointercancel"].forEach((e) => b.addEventListener(e, () => clearTimeout(z)));
+    }
+    k.appendChild(b);
+  };
+  ekleCip("konum", "📍 " + (konumIl ? "Konumum · " + konumIl : "Konumum"));
+  iller().forEach((il) => ekleCip(il, il));
+  const art = document.createElement("button"); art.type = "button"; art.className = "cip"; art.textContent = "+ İl ekle";
+  art.onclick = () => { $("ekle").classList.add("acik"); $("ilAdi").focus(); };
+  k.appendChild(art);
+}
+function ilBuyuk(s) { s = s.trim().toLocaleLowerCase("tr"); return s.charAt(0).toLocaleUpperCase("tr") + s.slice(1); }
+$("ilEkle").onclick = () => {
+  const il = ilBuyuk($("ilAdi").value || "");
+  if (!il) return;
+  const l = json(depoOku("yolIller", "[]"), []);
+  if (!l.includes(il) && il !== "Bolu") l.push(il);
+  depoYaz("yolIller", JSON.stringify(l));
+  $("ilAdi").value = ""; $("ekle").classList.remove("acik");
+  secili = il; depoYaz("yolSecili", il); cipKur(); yukle();
+};
+$("ilVazgec").onclick = () => $("ekle").classList.remove("acik");
+function ilSil(il) {
+  const l = json(depoOku("yolIller", "[]"), []).filter((x) => x !== il);
+  depoYaz("yolIller", JSON.stringify(l));
+  if (secili === il) { secili = "konum"; depoYaz("yolSecili", "konum"); }
+  cipKur(); yukle();
+}
+
+/* ---------- yükleme ---------- */
+function yolGetir() {
+  const il = secili === "konum" ? konumIl : secili;
+  if (!il) { liste($("kapali"), [], "Konum bekleniyor…"); liste($("calisma"), [], ""); return; }
+  if (K && K.yolDurumu) K.yolDurumu(il, "__yol"); else window.__yol(null);
+}
+function havaYukle(noktalar) {
+  noktaKur(noktalar);
+  Promise.all(noktalar.map(noktaHava)).then((l) => {
     riskHesapla(l);
     $("guncel").textContent = "Son güncelleme " + new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
   }).catch(() => { $("guncel").textContent = "Hava bilgisi alınamadı"; $("riskB").textContent = "Hava bilgisi alınamadı"; $("riskP").textContent = "İnternet bağlantısını kontrol edip Yenile’ye bas."; });
-  if (K && K.boluDurumu) K.boluDurumu("__bolu"); else window.__bolu(null);
 }
-$("yenile").onclick = yukle;
-yukle();
-setInterval(yukle, 10 * 60 * 1000);
+function yukle() {
+  $("guncel").textContent = "Güncelleniyor…";
+  if (secili === "Bolu") { havaYukle(BOLU_NOKTALARI); yolGetir(); return; }
+  if (secili === "konum") {
+    if (konumNokta) havaYukle([{ lat: konumNokta.lat, lon: konumNokta.lon, ad: "Bulunduğun yer" + (konumIl ? " · " + konumIl : ""), kisa: "Bulunduğun yer" }]);
+    yolGetir();
+    return;
+  }
+  fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=tr&countryCode=TR&name=" + encodeURIComponent(secili))
+    .then((r) => r.json()).then((v) => {
+      const g = v.results && v.results[0];
+      if (g) havaYukle([{ lat: g.latitude, lon: g.longitude, ad: secili + " merkezi", kisa: secili }]);
+      else { noktaKur([]); $("guncel").textContent = secili + " bulunamadı"; }
+    }).catch(() => { $("guncel").textContent = "Hava bilgisi alınamadı"; });
+  yolGetir();
+}
+function konumBul() {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition((p) => {
+    const ilk = !konumNokta;
+    konumNokta = { lat: p.coords.latitude, lon: p.coords.longitude };
+    if (K && K.konumIli) K.konumIli(konumNokta.lat, konumNokta.lon, "__konumIli");
+    if (ilk && secili === "konum") yukle();
+  }, () => { if (secili === "konum") liste($("kapali"), [], "Konum alınamadı. Bir il seç."); }, { maximumAge: 5 * 60 * 1000, timeout: 20000 });
+}
+$("yenile").onclick = () => { konumBul(); yukle(); };
+cipKur(); yukle(); konumBul();
+setInterval(() => { konumBul(); yukle(); }, 10 * 60 * 1000);
 </script>
 </body>
 </html>

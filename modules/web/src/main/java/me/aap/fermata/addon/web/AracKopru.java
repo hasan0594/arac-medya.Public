@@ -158,6 +158,21 @@ class AracKopru {
 		new Thread(() -> cevap(cb, me.aap.fermata.auto.KgmYol.bolu().toString()), "KGM").start();
 	}
 
+	/** Yol Kalkanı: istenen ilin kapalı ve çalışma yapılan yolları, sonuç cb'ye. */
+	@JavascriptInterface
+	public void yolDurumu(String il, String cb) {
+		new Thread(() -> cevap(cb, me.aap.fermata.auto.KgmYol.il(il).toString()), "KGM").start();
+	}
+
+	/** Konumdan il adı, sonuç cb'ye: "Ankara" ya da null. */
+	@JavascriptInterface
+	public void konumIli(double lat, double lon, String cb) {
+		new Thread(() -> {
+			String il = me.aap.fermata.auto.KgmYol.konumIli(ctx, lat, lon);
+			cevap(cb, (il == null) ? "null" : JSONObject.quote(il));
+		}, "Il").start();
+	}
+
 	/** Oynatıcıdaki geri düğmesi: videodan çıkıp kanal listesine döner. */
 	@JavascriptInterface
 	public void geri() {
