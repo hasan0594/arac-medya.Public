@@ -75,9 +75,17 @@ public final class HazirListeler {
 				if (ad.isEmpty() || url.isEmpty() || url.contains("\n")) continue;
 				if (!gorulen.add(ad.toLowerCase(Locale.ROOT))) continue;
 
+				// Logo adresi olduğu gibi kalır (uygulama http'ye izin veriyor; https'e çevirmek çoğunu bozuyordu).
+				// Logo yoksa istasyonun sitesinin simgesi kullanılır.
 				String logo = o.optString("favicon", "").trim();
-				// Çoğu logo "http://" ile kayıtlı; Android şifresiz bağlantıyı engellediği için https'e çevir
-				if (logo.startsWith("http://")) logo = "https://" + logo.substring(7);
+				String site = o.optString("homepage", "").trim();
+				if (!logo.startsWith("http") && site.startsWith("http") && (site.indexOf('"') < 0)) {
+					try {
+						logo = "https://www.google.com/s2/favicons?sz=128&domain_url="
+								+ java.net.URLEncoder.encode(site, "UTF-8");
+					} catch (Exception ignore) {
+					}
+				}
 				String sehir = temizle(o.optString("state"));
 				String tur = turler(o.optString("tags"));
 

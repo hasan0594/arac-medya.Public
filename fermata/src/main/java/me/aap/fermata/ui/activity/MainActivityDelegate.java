@@ -1005,7 +1005,7 @@ public class MainActivityDelegate extends ActivityDelegate
 	 * Eski (1.1–1.3) listeyi kaldırır. Liste dosyası günde bir yenilenir.
 	 */
 	private void hazirRadyolariEkle() {
-		var pref = PreferenceStore.Pref.b("arac_medya_turk_radyolari_v2", false);
+		var pref = PreferenceStore.Pref.b("arac_medya_turk_radyolari_v3", false);
 		MainActivityPrefs ps = getPrefs();
 		// Araç Medya: ana ekran bir kez varsayılan açılış ekranı yapılır (Ayarlar'dan değiştirilebilir)
 		var anaPref = PreferenceStore.Pref.b("arac_medya_ana_ekran_v1", false);

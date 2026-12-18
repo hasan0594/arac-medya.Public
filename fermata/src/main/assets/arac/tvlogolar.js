@@ -1,0 +1,35 @@
+"use strict";
+/* Araç Medya: kanal adından logo bulma. Logolar açık tv-logo/tv-logos arşivinden (Türkiye klasörü).
+   Bu liste uygulamayla gelir; resimler internetten yüklenir. */
+const TV_LOGO_ADRES = "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/";
+const TV_LOGO_DOSYALAR = ["24-tr", "360-tr", "4-eylul-tr", "a-haber-tr", "a-news-tr", "a-para-tr", "a-spor-tr", "a2-tr", "ada-tv-tr", "agro-tv-tr", "akit-tv-tr", "aksu-tv-tr", "altas-tv-tr", "anadolu-dernek-tr", "atv-avrupa-tr", "atv-tr", "bahar-turk-tr", "bbn-turk-tr", "bein-box-office-1-hz-tr", "bein-box-office-1-tr", "bein-box-office-2-hz-tr", "bein-box-office-2-tr", "bein-box-office-3-hz-tr", "bein-box-office-3-tr", "bein-gurme-hd-hz-tr", "bein-gurme-hd-tr", "bein-h-and-e-hd-hz-tr", "bein-h-and-e-hd-tr", "bein-hd-tr", "bein-iz-hd-hz-tr", "bein-iz-hd-tr", "bein-movies-action-2-hd-hz-tr", "bein-movies-action-2-hd-tr", "bein-movies-action-hd-hz-tr", "bein-movies-action-hd-tr", "bein-movies-family-hd-hz-tr", "bein-movies-family-hd-tr", "bein-movies-premiere-2-hd-hz-tr", "bein-movies-premiere-2-hd-tr", "bein-movies-premiere-hd-hz-tr", "bein-movies-premiere-hd-tr", "bein-movies-stars-hd-hz-tr", "bein-movies-stars-hd-tr", "bein-movies-turk-hd-hz-tr", "bein-movies-turk-hd-tr", "bein-series-comedy-hd-hz-tr", "bein-series-comedy-hd-tr", "bein-series-drama-hd-hz-tr", "bein-series-drama-hd-tr", "bein-series-sci-fi-hd-hz-tr", "bein-series-sci-fi-hd-tr", "bein-series-vice-hd-hz-tr", "bein-series-vice-hd-tr", "bein-sports-haber-hz-tr", "bein-sports-haber-tr", "bengu-turk-tr", "berat-tv-tr", "beyaz-tv-tr", "beykent-tv-tr", "bizimev-tv-tr", "bloomberg-ht-tr", "brt-1-hd-tr", "brt-1-tr", "brt-2-hd-tr", "brt-2-tr", "brt-3-tr", "brtv-tr", "bursaspor-tv-tr", "cay-tv-tr", "cem-tv-tr", "ciftci-tv-tr", "cnbc-e-tr", "cnn-turk-tr", "cocuk-smart-hd-tr", "cocuk-smart-tr", "disney-channel-tr", "diyanet-tv-tr", "diyar-tv-tr", "dizi-smart-max-hd-tr", "dizi-smart-max-tr", "dizi-smart-premium-hd-tr", "dizi-smart-premium-tr", "dost-tv-tr", "dream-turk-tr", "drt-denizli-tr", "eba-tv-ilkokul-tr", "eba-tv-lise-tr", "eba-tv-ortaokul-tr", "edessa-tv-tr", "ege-tv-tr", "ekin-tv-turk-tr", "ekoturk-tr", "es-tv-tr", "euro-d-tr", "euro-star-tr", "fashion-one-tv-tr", "fenerbahce-tv-tr", "filmbox-hd-tr", "filmbox-tr", "flash-tv-tr", "fm-tv-tr", "fox-crime-tr", "fox-tr", "fx-tr", "galatasaray-tv-tr", "gaziantep-olay-tv-tr", "guneydogu-tv-tr", "haber-global-tr", "haberturk-tr", "halk-tv-tr", "hrt-akdeniz-tr", "ht-hayat-tr", "kadirga-tr", "kanal-15-tr", "kanal-16-tr", "kanal-23-tr", "kanal-26-tr", "kanal-33-tr", "kanal-42-tr", "kanal-58-tr", "kanal-7-avrupa-tr", "kanal-7-tr", "kanal-avrupa-tr", "kanal-b-tr", "kanal-d-tr", "kanal-ege-tr", "kanal-firat-tr", "kanal-sim-tr", "kanal-t-tr", "kanal-urfa-tr", "kanal-v-tr", "kanal-z-tr", "kanal23-tr", "kanal3-tr", "kardelen-tv-tr", "kent-turk-tr", "kocaeli-tv-tr", "kon-tv-hd-tr", "kon-tv-tr", "koy-tv-tr", "koza-tv-tr", "kral-pop-tr", "kral-tv-hd-tr", "kral-tv-tr", "krt-tr", "lalegul-tv-tr", "line-tv-tr", "manisa-tv-tr", "mavi-karadeniz-tr", "mercan-tv-tr", "milyon-tv-tr", "minika-cocuk-tr", "minika-go-tr", "movie-smart-action-hd-tr", "movie-smart-action-tr", "movie-smart-classic-hd-tr", "movie-smart-classic-tr", "movie-smart-family-hd-tr", "movie-smart-family-tr", "movie-smart-fest-hd-tr", "movie-smart-fest-tr", "movie-smart-gold-hd-tr", "movie-smart-gold-tr", "movie-smart-platin-hd-tr", "movie-smart-platin-tr", "movie-smart-platin2-hd-tr", "movie-smart-platin2-tr", "movie-smart-premium-hd-tr", "movie-smart-premium-tr", "movie-smart-premium2-hd-tr", "movie-smart-premium2-tr", "movie-smart-turk-hd-tr", "movie-smart-turk-tr", "now-tr", "nr1-ask-hd-tr", "nr1-ask-tr", "nr1-damar-hd-tr", "nr1-damar-tr", "nr1-dance-hd-tr", "nr1-dance-tr", "nr1-hd-tr", "nr1-tr", "nr1-turk-hd-tr", "nr1-turk-tr", "ntv-tr", "on4-tv-tr", "pamukkale-tv-tr", "planet-cocuk-tr", "planet-pembe-tr", "planet-sinema-tr", "planet-turk-tr", "planet-tv-tr", "power-tv-hd-tr", "power-tv-tr", "powerturk-tr", "rehber-tv-tr", "rumeli-tv-tr", "s-sport-2-tr", "s-sport-plus-tr", "s-sport-tr", "sat7-turk-tr", "semerkand-tv-tr", "show-max-tr", "show-tr", "show-turk-tr", "sinema-1001-hz-tr", "sinema-1001-tr", "sinema-1002-hz-tr", "sinema-1002-tr", "sinema-aile-hz-tr", "sinema-aile-tr", "sinema-aile2-hz-tr", "sinema-aile2-tr", "sinema-aksiyon-hz-tr", "sinema-aksiyon-tr", "sinema-aksiyon2-hz-tr", "sinema-aksiyon2-tr", "sinema-komedi-hz-tr", "sinema-komedi-tr", "sinema-komedi2-hz-tr", "sinema-komedi2-tr", "sinema-tv-hz-tr", "sinema-tv-tr", "sinema-tv2-hz-tr", "sinema-tv2-tr", "sinema-yerli-hz-tr", "sinema-yerli-tr", "sinema-yerli2-hz-tr", "sinema-yerli2-tr", "spor-smart-hd-tr", "sports-tv-tr", "star-tv-tr", "stingray-ambiance-4k-tr", "stingray-ambiance-tr", "tarim-turk-tr", "tarim-tv-tr", "tatlises-tv-tr", "tay-tv-tr", "tbmm-tv-tr", "tek-rumeli-tr", "tele1-tr", "tempo-tv-tr", "teve2-tr", "tgrt-belgesel-tr", "tgrt-eu-tr", "tgrt-haber-tr", "tivi6-tr", "tjk-tv-tr", "tmb-tr", "toprak-tv-tr", "tr-35-tr", "trt-1-hd-tr", "trt-1-tr", "trt-2-tr", "trt-3-spor-tr", "trt-3-tr", "trt-4k-tr", "trt-arabi-tr", "trt-avaz-tr", "trt-belgesel-tr", "trt-cocuk-tr", "trt-genç-tr", "trt-haber-hd-tr", "trt-haber-tr", "trt-kurdi-tr", "trt-muzik-tr", "trt-spor-2-tr", "trt-spor-hd-tr", "trt-spor-tr", "trt-spor-yildiz-tr", "trt-turk-tr", "trt-world-hd-tr", "trt-world-tr", "turk-haber-tr", "tv-35-tr", "tv-den-tr", "tv-kayseri-tr", "tv1-tr", "tv100-tr", "tv2-tr", "tv264-tr", "tv4-tr", "tv5-tr", "tv52-tr", "tv8-int-tr", "tv8-tr", "tv85-tr", "tvnet-tr", "ucankus-tr", "ulke-tv-tr", "ulusal-tv-tr", "uzay-haber-tr", "uzay-tv-tr", "vatan-tv-tr", "vav-tv-tr", "vizyon-58-tr", "vizyon-turk-tr", "yaban-tr", "yildiz-en-tv-tr", "yol-tv-tr", "zarok-tv-tr"];
+const TV_LOGO_DIZIN = (function () {
+  const d = {};
+  const ekle = (k, f) => { if (k && !(k in d)) d[k] = f; };
+  // Önce yatay olmayanlar (-hz'siz) eklensin
+  const sirali = TV_LOGO_DOSYALAR.slice().sort((a, b) => (a.includes("-hz-") ? 1 : 0) - (b.includes("-hz-") ? 1 : 0));
+  const anahtar = (f) => tvSikistir(f.replace(/-tr$/, "").replace(/-hz$/, "").replace(/-/g, " "));
+  // Önce tam adlar, sonra kısaltmalar: "TRT 1" önce trt-1'i bulsun, trt-1-hd'yi değil
+  sirali.forEach((f) => ekle(anahtar(f), f));
+  sirali.forEach((f) => {
+    const s = anahtar(f);
+    ekle(s.replace(/hd$/, ""), f);
+    ekle(s.replace(/tv$/, ""), f);
+    ekle(s + "tv", f);
+  });
+  return d;
+})();
+function tvSikistir(s) {
+  return (s || "").toLocaleLowerCase("tr")
+    .replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u")
+    .replace(/\b(fhd|uhd|hevc|h265|h264|raw|yedek|backup|1080p?|720p?|576p?|50fps|60fps|sd)\b/g, " ")
+    .replace(/[^a-z0-9]/g, "");
+}
+function tvLogo(ad) {
+  if (!ad) return null;
+  const a = (typeof temizAd === "function") ? temizAd(ad) : ad;
+  const s = tvSikistir(a);
+  const adaylar = [s, s.replace(/hd$/, ""), s.replace(/tv$/, ""), s.replace(/hd$/, "").replace(/tv$/, "")];
+  for (const k of adaylar) if (k && TV_LOGO_DIZIN[k]) return TV_LOGO_ADRES + encodeURIComponent(TV_LOGO_DIZIN[k] + ".png");
+  return null;
+}

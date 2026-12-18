@@ -106,13 +106,17 @@ function logoKutu(ad, logo, boyut, yaricap, yaziBoyut) {
   d.className = "logo";
   d.style.cssText = "width:" + boyut + "px;height:" + boyut + "px;border-radius:" + yaricap + "px;background:" + renk(ad) + ";font-size:" + (yaziBoyut || Math.round(boyut / 3.2)) + "px";
   d.textContent = kisalt(ad);
-  if (logo) {
+  // Listede logo yoksa ya da yüklenmezse kanal adından logo arşivine bak (tvlogolar.js)
+  const yedek = (typeof tvLogo === "function") ? tvLogo(ad) : null;
+  const dene = (adres, sonraki) => {
+    if (!adres) return;
     const i = new Image();
     i.alt = "";
-    i.loading = "lazy";
-    i.onload = () => d.appendChild(i);
-    i.src = logo;
-  }
+    i.onload = () => { if (i.naturalWidth > 8) d.appendChild(i); else if (sonraki) dene(sonraki, null); };
+    i.onerror = () => { if (sonraki) dene(sonraki, null); };
+    i.src = adres;
+  };
+  if (logo) dene(logo, yedek !== logo ? yedek : null); else dene(yedek, null);
   return d;
 }
 
