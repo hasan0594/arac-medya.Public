@@ -132,3 +132,34 @@ document.addEventListener("DOMContentLoaded", () => {
   saatKur();
   temaGuncelle(); setInterval(temaGuncelle, 60000);
 });
+
+/* ---------- internetsiz sesli komut: dinlerken ekranın altında görünen kutu ---------- */
+window.sesDurum = function (o) {
+  let k = document.getElementById("sesKutu");
+  if (!k) {
+    const st = document.createElement("style");
+    st.textContent = "#sesKutu{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);z-index:9000;min-width:min(420px,86vw);max-width:92vw;" +
+      "background:rgba(14,20,40,.96);border:1px solid rgba(124,140,255,.45);border-radius:22px;padding:14px 20px;display:flex;align-items:center;gap:14px;" +
+      "color:#EEF2FA;font-size:19px;font-weight:600;box-shadow:0 10px 40px rgba(0,0,0,.6);opacity:0;transition:opacity .2s,transform .2s}" +
+      "#sesKutu.acik{opacity:1;transform:translateX(-50%)}" +
+      "#sesKutu .dalga{display:flex;gap:4px;align-items:center;height:28px}#sesKutu .dalga i{width:5px;border-radius:3px;background:var(--vurgu,#3DDBC4);animation:sesDalga 1s ease-in-out infinite}" +
+      "#sesKutu .dalga i:nth-child(2){animation-delay:.15s}#sesKutu .dalga i:nth-child(3){animation-delay:.3s}#sesKutu .dalga i:nth-child(4){animation-delay:.45s}" +
+      "#sesKutu.durgun .dalga i{animation:none;height:6px}" +
+      "@keyframes sesDalga{0%,100%{height:6px}50%{height:26px}}#sesKutu span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}";
+    document.head.appendChild(st);
+    k = document.createElement("div"); k.id = "sesKutu"; k.setAttribute("role", "status");
+    k.innerHTML = '<div class="dalga"><i></i><i></i><i></i><i></i></div><span></span>';
+    k.onclick = () => { if (K && K.sesDurdur) K.sesDurdur(); k.classList.remove("acik"); };
+    document.body.appendChild(k);
+  }
+  const yazi = k.querySelector("span");
+  clearTimeout(window.__sesZ);
+  k.classList.add("acik");
+  k.classList.toggle("durgun", o.d !== "dinliyor" && o.d !== "kismi");
+  if (o.d === "dinliyor") yazi.textContent = "Dinliyorum…";
+  else if (o.d === "kismi") yazi.textContent = o.m;
+  else {
+    yazi.textContent = o.d === "tamam" ? "✓ " + o.m : o.d === "anlamadi" ? "Anlayamadım: " + o.m : o.d === "bos" ? "Bir şey duyamadım" : o.m;
+    window.__sesZ = setTimeout(() => k.classList.remove("acik"), o.d === "tamam" ? 1800 : 3500);
+  }
+};

@@ -830,6 +830,13 @@ public class MainActivityDelegate extends ActivityDelegate
 		return findViewById(R.id.tool_menu);
 	}
 
+	/** Araç Medya: başka yoldan (internetsiz tanıma) gelen metni sesli komut olarak işler. */
+	public boolean sesliKomutIsle(String metin) {
+		VoiceCommandHandler h = voiceCommandHandler;
+		if (h == null) h = voiceCommandHandler = new VoiceCommandHandler(this);
+		return h.handle(metin);
+	}
+
 	public void startVoiceAssistant() {
 		ActivityFragment f = getActiveFragment();
 		if (!(f instanceof MainActivityFragment) || !((MainActivityFragment) f).startVoiceAssistant())

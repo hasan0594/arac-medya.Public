@@ -104,7 +104,10 @@ public final class AracSesli {
 	static String yerAdi(String s, boolean yonelme) {
 		String y = s.trim().replaceAll("(?U)^(beni|bizi|hemen|lütfen) ", "");
 		if (y.contains("'")) return y.substring(0, y.lastIndexOf('\'')).trim();
-		if (!yonelme || (y.length() < 5)) return y;
+		if (!yonelme) return y;
+		// İnternetsiz tanıma eki ayrı yazabilir: "abant a" -> "abanta"
+		y = y.replaceAll("(?U)(\\p{L}) (y?[ae]|n[ae])$", "$1$2");
+		if (y.length() < 5) return y;
 		if (y.matches("(?U).*[aeıioöuü]y[ae]$")) return y.substring(0, y.length() - 2);
 		if (y.matches("(?U).*[ıiuü]n[ae]$")) return y.substring(0, y.length() - 2);
 		if (y.matches("(?U).*[^aeıioöuü][ae]$")) return y.substring(0, y.length() - 1);

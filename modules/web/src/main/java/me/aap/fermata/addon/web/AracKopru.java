@@ -418,6 +418,32 @@ class AracKopru {
 		ctx.getSharedPreferences("arac_ayar", Context.MODE_PRIVATE).edit().putBoolean("video_arka", acik).apply();
 	}
 
+	/** İnternetsiz ses tanıma: durum "yok", "hazir", "indiriliyor 45", "aciliyor", "hata: …" */
+	@JavascriptInterface
+	public String sesModeli() {
+		return me.aap.fermata.auto.CevrimdisiSes.durum(ctx) + (me.aap.fermata.auto.CevrimdisiSes.kullan(ctx) ? "|acik" : "|kapali");
+	}
+
+	@JavascriptInterface
+	public void sesModeliIndir() {
+		me.aap.fermata.auto.CevrimdisiSes.indir(ctx);
+	}
+
+	@JavascriptInterface
+	public void sesModeliKaldir() {
+		me.aap.fermata.auto.CevrimdisiSes.kaldir(ctx);
+	}
+
+	@JavascriptInterface
+	public void sesCevrimdisi(boolean acik) {
+		me.aap.fermata.auto.CevrimdisiSes.ayarla(ctx, acik);
+	}
+
+	@JavascriptInterface
+	public void sesDurdur() {
+		me.aap.fermata.auto.CevrimdisiSes.durdur();
+	}
+
 	/** Navigasyon anonsu: Türkçe okur, o sırada radyonun sesi kısılır. */
 	@JavascriptInterface
 	public void soyle(String metin) {
@@ -538,7 +564,27 @@ class AracKopru {
 					case "ayarlar", "gelismis" -> a.showFragment(R.id.settings_fragment);
 					case "iptv" -> a.showFragment(R.id.tv_fragment);
 					case "ana" -> a.showFragment(R.id.ana_ekran_fragment);
-					case "ses" -> a.startVoiceAssistant();
+					case "ses" -> {
+						if (me.aap.fermata.auto.CevrimdisiSes.kullan(ctx)) {
+							cevap("sesDurum", "{\"d\":\"dinliyor\"}");
+							me.aap.fermata.auto.CevrimdisiSes.dinle(ctx, new me.aap.fermata.auto.CevrimdisiSes.Dinleyici() {
+								@Override
+								public void kismi(String m) {
+									cevap("sesDurum", "{\"d\":\"kismi\",\"m\":" + JSONObject.quote(m) + "}");
+								}
+
+								@Override
+								public void bitti(String m, String hata) {
+									boolean anladi = (hata == null) && !m.isEmpty() && a.sesliKomutIsle(m);
+									String d = (hata != null) ? "hata" : m.isEmpty() ? "bos" : anladi ? "tamam" : "anlamadi";
+									cevap("sesDurum", "{\"d\":\"" + d + "\",\"m\":" + JSONObject.quote((hata != null) ? hata : m) + "}");
+									if ("anlamadi".equals(d)) me.aap.fermata.auto.Konusucu.soyle(ctx, "Anlayamadım: " + m);
+								}
+							});
+						} else {
+							a.startVoiceAssistant();
+						}
+					}
 					case "uygulama" -> me.aap.fermata.auto.TelefonUygulamasi.ac(ctx, ek);
 					case "web" -> {
 						// Yayın siteleri masaüstü sürümüyle açılır

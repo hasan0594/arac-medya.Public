@@ -55,7 +55,8 @@
         <div class="seg" id="gorunum"><button type="button" data-g="neon">Neon</button><button type="button" data-g="kokpit">Kokpit</button></div></div>
       <div class="satir"><div class="y"><p class="b">Gece teması</p><p class="a">Oto: gün batımında koyulaşır</p></div>
         <div class="seg" id="tema"><button type="button" data-t="oto">Oto</button><button type="button" data-t="acik">Açık</button><button type="button" data-t="koyu">Koyu</button></div></div>
-      <div class="satir"><div class="y"><p class="b">Sesli komut</p><p class="a">"TRT 1 aç", "radyo aç", "YouTube aç"</p></div><button class="dg" type="button" data-h="ses">Dene</button></div>
+      <div class="satir"><div class="y"><p class="b">Sesli komut</p><p class="a">"Power FM aç", "eve götür", "Abant'a götür", "en yakın benzinlik"</p></div><button class="dg" type="button" data-h="ses">Dene</button></div>
+      <div class="satir"><div class="y"><p class="b">İnternetsiz ses tanıma</p><p class="a" id="sDurum">Türkçe ses paketi (35 MB) bir kez iner, sonra çekmeyen yerde de çalışır</p></div><button class="dg" type="button" id="sDugme">İndir</button><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="İnternetsiz ses tanıma" id="sAnahtar" style="display:none"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Gelişmiş ayarlar</p><p class="a">Oynatıcı, ses, altyazı ve diğerleri</p></div><button class="dg" type="button" data-h="gelismis">Aç</button></div>
     </div>
   </div>
@@ -82,7 +83,7 @@ function selamGoster() {
   document.querySelectorAll(".anahtar[data-y]").forEach((b) => b.setAttribute("aria-checked", depoOku(b.dataset.y, "acik") === "kapali" ? "false" : "true"));
   document.querySelectorAll(".anahtar[data-v]").forEach((b) => b.setAttribute("aria-checked", (K && K.videoArka && !K.videoArka()) ? "false" : "true"));
 }
-document.querySelectorAll(".anahtar").forEach((b) => b.addEventListener("click", () => {
+document.querySelectorAll(".anahtar:not(#sAnahtar)").forEach((b) => b.addEventListener("click", () => {
   const v = b.getAttribute("aria-checked") !== "true";
   b.setAttribute("aria-checked", v ? "true" : "false");
   if (b.dataset.v) { if (K && K.videoArkaAyarla) K.videoArkaAyarla(v); }
@@ -117,6 +118,22 @@ document.getElementById("tKopyala").onclick = () => {
   d.textContent = "Hazırlanıyor…";
   setTimeout(() => { const t = K.tanilamaKopyala(); d.textContent = "Kopyalandı (" + t.split("\n").length + " satır). Sohbete yapıştırabilirsin."; }, 50);
 };
+
+/* İnternetsiz ses tanıma */
+function sesBak() {
+  const d = document.getElementById("sDurum"), b = document.getElementById("sDugme"), a = document.getElementById("sAnahtar");
+  if (!K || !K.sesModeli) { d.textContent = "Sadece uygulamada çalışır"; b.style.display = "none"; return; }
+  const [dur, ac] = K.sesModeli().split("|");
+  a.style.display = dur === "hazir" ? "" : "none"; a.setAttribute("aria-checked", ac === "acik" ? "true" : "false");
+  b.style.display = dur === "hazir" || dur.startsWith("indiriliyor") || dur === "aciliyor" ? "none" : "";
+  b.textContent = dur.startsWith("hata") ? "Tekrar dene" : "İndir";
+  d.textContent = dur === "hazir" ? (ac === "acik" ? "Hazır · mikrofon düğmesi internetsiz dinler" : "Hazır · kapalı (Google'ın ses tanıması kullanılıyor)")
+    : dur.startsWith("indiriliyor") ? "İndiriliyor %" + dur.split(" ")[1] : dur === "aciliyor" ? "Paket açılıyor…" : dur.startsWith("hata") ? "Hata: " + dur.slice(6) : "Türkçe ses paketi (35 MB) bir kez iner, sonra çekmeyen yerde de çalışır";
+  if (dur.startsWith("indiriliyor") || dur === "aciliyor") setTimeout(sesBak, 1500);
+}
+document.getElementById("sDugme").onclick = () => { if (K && K.sesModeliIndir) { K.sesModeliIndir(); setTimeout(sesBak, 400); } };
+document.getElementById("sAnahtar").onclick = (e) => { e.stopImmediatePropagation(); const v = e.currentTarget.getAttribute("aria-checked") !== "true"; if (K) K.sesCevrimdisi(v); sesBak(); };
+sesBak();
 </script>
 </body>
 </html>
