@@ -27,6 +27,8 @@ public final class KgmYol {
 	private static final Pattern SATIR = Pattern.compile("<tr[^>]*>(.*?)</tr>", Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
 	private static final Pattern HUCRE = Pattern.compile("<t[dh][^>]*>(.*?)</t[dh]>", Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
 
+	private static final Pattern BOLU = Pattern.compile("(?<![\\p{L}])BOLU(?![\\p{L}])");
+
 	private static long sonZaman;
 	private static JSONObject sonSonuc;
 
@@ -67,8 +69,8 @@ public final class KgmYol {
 		List<String> out = new ArrayList<>();
 		if (l == null) return out;
 		for (String s : l) {
-			String u = s.toUpperCase(TR);
-			if (u.contains("BOLU") && (out.size() < 12)) out.add(s);
+			// Safranbolu, Tirebolu, Gelibolu gibi adlar sayılmasın: sadece tek kelime olarak BOLU
+			if (BOLU.matcher(s.toUpperCase(TR)).find() && (out.size() < 12)) out.add(s);
 		}
 		return out;
 	}
