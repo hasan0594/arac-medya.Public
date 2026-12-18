@@ -47,7 +47,7 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 	private static final String API = "https://api.github.com/repos/hasan0594/arac-medya.Public/releases/latest";
 	private static final String KANAL = "arac_medya_guncelleme";
 	private static final String ISLEM = "me.aap.fermata.auto.GUNCELLEME_SONUCU";
-	private static final long KONTROL_ARALIGI = 3L * 60 * 60 * 1000; // 3 saat
+	private static final long KONTROL_ARALIGI = 30L * 60 * 1000; // 30 dakika
 	private static volatile boolean calisiyor;
 	/** Son durum: "", "denetleniyor", "indiriliyor", "guncel", "hata". */
 	private static volatile String durum = "";
