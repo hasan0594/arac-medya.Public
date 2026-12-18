@@ -129,6 +129,30 @@ class AracKopru {
 				})));
 	}
 
+	/** Sabah selamı ayarları: {"acik":true,"kaldigi":true} */
+	@JavascriptInterface
+	public String selamAyar() {
+		try {
+			return new JSONObject().put("acik", me.aap.fermata.auto.SabahSelami.acik(ctx))
+					.put("kaldigi", me.aap.fermata.auto.SabahSelami.kaldigiYer(ctx)).toString();
+		} catch (Exception ex) {
+			return "{}";
+		}
+	}
+
+	@JavascriptInterface
+	public void selamAyarla(String k, boolean v) {
+		if ("acik".equals(k) || "kaldigi".equals(k))
+			me.aap.fermata.auto.SabahSelami.prefs(ctx).edit().putBoolean(k, v).apply();
+	}
+
+	/** Ayarlar'daki "Dene" düğmesi: selamı hemen söyler. */
+	@JavascriptInterface
+	public void selamDene() {
+		App.get().run(() -> MainActivityDelegate.getActivityDelegate(ctx).onSuccess(a ->
+				me.aap.fermata.auto.SabahSelami.tetikle(ctx, a.getMediaSessionCallback(), a.getLib(), true)));
+	}
+
 	/** Favoriye ekler / çıkarır. */
 	@JavascriptInterface
 	public void favori(String id) {

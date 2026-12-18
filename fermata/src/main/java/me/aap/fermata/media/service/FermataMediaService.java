@@ -189,6 +189,14 @@ public class FermataMediaService extends MediaBrowserServiceCompat {
 	@Override
 	public BrowserRoot onGetRoot(@NonNull String clientPackageName, int clientUid,
 															 Bundle rootHints) {
+		// Araç Medya: Android Auto bağlanınca sabah selamı ve kaldığı yerden başlat
+		if (clientPackageName.contains("gearhead")) {
+			try {
+				me.aap.fermata.auto.SabahSelami.tetikle(this, callback, getLib(), false);
+			} catch (Throwable ex) {
+				me.aap.utils.log.Log.e(ex, "Sabah selami");
+			}
+		}
 		Bundle extras = new Bundle();
 		extras.putBoolean(EXTRA_MEDIA_SEARCH_SUPPORTED, true);
 		extras.putBoolean(CONTENT_STYLE_SUPPORTED, true);

@@ -113,6 +113,8 @@ public class MainCarActivity extends CarActivity implements FermataActivity {
 		ActivityDelegate.setContextToDelegate(ctx -> d);
 		delegate = completed(d);
 		d.onActivityCreate(state);
+		// Araç Medya: arabada açılınca sabah selamı (2 saatte bir)
+		SabahSelami.tetikle(this, d.getMediaSessionCallback(), d.getLib(), false);
 		return d;
 	}
 

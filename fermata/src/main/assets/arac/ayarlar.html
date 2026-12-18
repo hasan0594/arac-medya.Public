@@ -20,6 +20,10 @@
 .seg button{height:46px;border:0;border-radius:11px;padding:0 16px;font-size:15px;font-weight:600;background:transparent;color:var(--soluk)}
 .seg button.secili{background:var(--vurgu);color:var(--vurguYazi)}
 .not{font-size:14px;color:var(--soluk)}
+.anahtar{width:68px;height:38px;border:0;border-radius:999px;background:var(--cizgi);padding:4px;display:flex;flex:none;justify-content:flex-start}
+.anahtar span{width:30px;height:30px;border-radius:50%;background:var(--soluk)}
+.anahtar[aria-checked="true"]{background:var(--vurgu);justify-content:flex-end}
+.anahtar[aria-checked="true"] span{background:var(--vurguYazi)}
 @media (max-width:900px){.ikili{grid-template-columns:1fr}}
 @media (max-width:700px){.satir{flex-wrap:wrap}.satir .b{font-size:17px}}
 </style>
@@ -36,12 +40,14 @@
       <div class="satir"><div class="y"><p class="b">IPTV listem</p><p class="a">Kanal listesi ekle, sil ya da değiştir</p></div><button class="dg" type="button" data-h="iptv">Değiştir</button></div>
       <div class="satir"><div class="y"><p class="b">Türk Radyoları</p><p class="a">Her gün kendiliğinden yenilenir</p></div><button class="dg" type="button" onclick="location.replace('radyo.html')">Aç</button></div>
       <div class="satir"><div class="y"><p class="b">Favoriler</p><p class="a">Kanala ya da radyoya basılı tutunca eklenir</p></div><button class="dg" type="button" onclick="location.href='tv.html?k=fav'">Aç</button></div>
+      <div class="satir"><div class="y"><p class="b">Ekran yansıtma</p><p class="a">Android Auto'da "Araç Medya Ayna"yı aç</p></div></div>
     </div>
     <div class="sutun">
+      <div class="satir"><div class="y"><p class="b">Sabah selamı</p><p class="a">Arabaya bağlanınca selam, hava ve buzlanma uyarısı</p></div><button class="dg" type="button" id="selamDene">Dene</button><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Sabah selamı" data-s="acik"><span></span></button></div>
+      <div class="satir"><div class="y"><p class="b">Kaldığı yerden başlat</p><p class="a">Bağlanınca son dinlediğin yayın çalar</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Kaldığı yerden başlat" data-s="kaldigi"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Gece teması</p><p class="a">Oto: gün batımında koyulaşır</p></div>
         <div class="seg" id="tema"><button type="button" data-t="oto">Oto</button><button type="button" data-t="acik">Açık</button><button type="button" data-t="koyu">Koyu</button></div></div>
       <div class="satir"><div class="y"><p class="b">Sesli komut</p><p class="a">"TRT 1 aç", "radyo aç", "YouTube aç"</p></div><button class="dg" type="button" data-h="ses">Dene</button></div>
-      <div class="satir"><div class="y"><p class="b">Ekran yansıtma</p><p class="a">Android Auto'da "Araç Medya Ayna"yı aç</p></div></div>
       <div class="satir"><div class="y"><p class="b">Gelişmiş ayarlar</p><p class="a">Oynatıcı, ses, altyazı ve diğerleri</p></div><button class="dg" type="button" data-h="gelismis">Aç</button></div>
     </div>
   </div>
@@ -57,6 +63,19 @@ function temaSec() {
 }
 document.querySelectorAll("#tema button").forEach((b) => b.addEventListener("click", () => { depoYaz("tema", b.dataset.t); temaSec(); temaGuncelle(); }));
 temaSec();
+
+/* Sabah selamı ve kaldığı yerden başlat */
+function selamGoster() {
+  const a = (K && K.selamAyar) ? json(K.selamAyar(), {}) : {};
+  document.querySelectorAll(".anahtar").forEach((b) => b.setAttribute("aria-checked", a[b.dataset.s] === false ? "false" : "true"));
+}
+document.querySelectorAll(".anahtar").forEach((b) => b.addEventListener("click", () => {
+  const v = b.getAttribute("aria-checked") !== "true";
+  b.setAttribute("aria-checked", v ? "true" : "false");
+  if (K && K.selamAyarla) K.selamAyarla(b.dataset.s, v);
+}));
+document.getElementById("selamDene").onclick = () => { if (K && K.selamDene) K.selamDene(); };
+selamGoster();
 
 const YAZI = { guncel: "Güncel ✓", denetleniyor: "Denetleniyor…", indiriliyor: "Yeni sürüm indiriliyor…", hata: "Denetlenemedi" };
 let bekleyen = "";
