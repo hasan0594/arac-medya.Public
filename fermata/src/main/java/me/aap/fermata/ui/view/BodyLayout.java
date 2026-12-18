@@ -88,6 +88,7 @@ public class BodyLayout extends SplitLayout
 	}
 
 	public void setMode(Mode mode) {
+		if (MiniVideo.acik()) MiniVideo.gizle(this);
 		this.mode = mode;
 		Guideline gl = getGuideline();
 		ConstraintLayout.LayoutParams lp = (ConstraintLayout.LayoutParams) gl.getLayoutParams();

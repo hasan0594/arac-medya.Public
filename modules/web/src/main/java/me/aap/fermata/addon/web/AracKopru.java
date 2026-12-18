@@ -372,6 +372,52 @@ class AracKopru {
 		return me.aap.fermata.auto.OtoGuncelleme.durum();
 	}
 
+	/**
+	 * Ana ekrandaki SON kartında canlı video önizlemesi. Alan sayfadaki CSS pikseliyle verilir;
+	 * genişlik 0 ise önizleme kapanır.
+	 */
+	@JavascriptInterface
+	public void mini(float x, float y, float g, float y2) {
+		web.post(() -> MainActivityDelegate.getActivityDelegate(ctx).onSuccess(a -> {
+			me.aap.fermata.ui.view.BodyLayout b = a.getBody();
+			if (b == null) return;
+			if (g <= 0) {
+				me.aap.fermata.ui.view.MiniVideo.gizle(b);
+				return;
+			}
+			float d = web.getResources().getDisplayMetrics().density * web.getScaleX();
+			int[] w = new int[2], gv = new int[2];
+			web.getLocationInWindow(w);
+			b.getLocationInWindow(gv);
+			int sol = Math.round(w[0] - gv[0] + x * d), ust = Math.round(w[1] - gv[1] + y * d);
+			me.aap.fermata.ui.view.MiniVideo.dokununca = () -> web.post(this::tamEkran);
+			me.aap.fermata.ui.view.MiniVideo.goster(b, new android.graphics.Rect(sol, ust,
+					sol + Math.round(g * d), ust + Math.round(y2 * d)));
+		}));
+	}
+
+	/** Çalan videoyu tam ekran aç. */
+	@JavascriptInterface
+	public void tamEkran() {
+		web.post(() -> MainActivityDelegate.getActivityDelegate(ctx).onSuccess(a -> {
+			var b = a.getBody();
+			var eng = a.getMediaServiceBinder().getMediaSessionCallback().getEngine();
+			if ((b == null) || (eng == null) || (eng.getSource() == null) || !eng.getSource().isVideo()) return;
+			b.setMode(me.aap.fermata.ui.view.BodyLayout.Mode.VIDEO);
+		}));
+	}
+
+	/** Videodan geri çıkınca video arka planda sürsün mü (ana ekranda önizleme)? */
+	@JavascriptInterface
+	public boolean videoArka() {
+		return AracFragment.videoArkaPlan(ctx);
+	}
+
+	@JavascriptInterface
+	public void videoArkaAyarla(boolean acik) {
+		ctx.getSharedPreferences("arac_ayar", Context.MODE_PRIVATE).edit().putBoolean("video_arka", acik).apply();
+	}
+
 	/** Navigasyon anonsu: Türkçe okur, o sırada radyonun sesi kısılır. */
 	@JavascriptInterface
 	public void soyle(String metin) {

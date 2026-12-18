@@ -92,14 +92,20 @@ public class AracFragment extends WebBrowserFragment {
 		MainActivityDelegate a = getActivityDelegate();
 		BodyLayout b = a.getBody();
 		if (!b.isFrameMode()) {
-			// Videodan çıkınca yayın durur, kanal listesine dönülür
-			a.getMediaSessionCallback().onStop();
+			// Videodan çıkınca kanal listesine dönülür. Ayar açıksa video arka planda sürer
+			// (ana ekrandaki SON kartında canlı önizleme), kapalıysa yayın durur.
+			if (!videoArkaPlan(getContext())) a.getMediaSessionCallback().onStop();
 			b.setMode(BodyLayout.Mode.FRAME);
 			FermataWebView v = getWebView();
 			if (v != null) v.evaluateJavascript("window.videoKapandi&&videoKapandi()", null);
 			return true;
 		}
 		return super.onBackPressed();
+	}
+
+	public static boolean videoArkaPlan(android.content.Context c) {
+		return (c != null) && c.getSharedPreferences("arac_ayar", android.content.Context.MODE_PRIVATE)
+				.getBoolean("video_arka", true);
 	}
 
 	@Override

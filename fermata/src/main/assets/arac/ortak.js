@@ -84,6 +84,7 @@ function temaGuncelle() {
     else { const h = s.getHours(); gece = h >= 19 || h < 7; }
   }
   document.body.classList.toggle("gece", gece);
+  document.body.classList.toggle("kokpit", depoOku("gorunum", "neon") === "kokpit");
 }
 
 /* ---------- logolar ---------- */
