@@ -152,6 +152,12 @@ class AracKopru {
 				me.aap.fermata.auto.SabahSelami.tetikle(ctx, a.getMediaSessionCallback(), a.getLib(), true)));
 	}
 
+	/** Bolu Dağı Kalkanı: Karayolları listesinden Bolu satırları (arka planda), sonuç cb'ye. */
+	@JavascriptInterface
+	public void boluDurumu(String cb) {
+		new Thread(() -> cevap(cb, me.aap.fermata.auto.KgmYol.bolu().toString()), "KGM").start();
+	}
+
 	/** Oynatıcıdaki geri düğmesi: videodan çıkıp kanal listesine döner. */
 	@JavascriptInterface
 	public void geri() {

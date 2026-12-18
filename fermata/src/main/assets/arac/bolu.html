@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Bolu Dağı Kalkanı</title>
+<link rel="stylesheet" href="ortak.css">
+<link rel="stylesheet" href="ray.css">
+<style>
+.sayfa{height:100vh;min-height:0;overflow-y:auto}
+.iki{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.kart{background:var(--kart);border-radius:20px;padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+.kart h2{font-size:18px;color:var(--soluk);font-weight:600}
+.dereceler{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.derece{font-size:52px;font-weight:800;letter-spacing:-0.03em;line-height:1}
+.ek{font-size:16px;color:var(--soluk)}
+.risk{background:var(--kart);border-radius:20px;padding:16px 20px;display:flex;align-items:center;gap:16px}
+.risk b{font-size:24px;display:block}
+.risk p{font-size:16px}
+.risk.yuksek{background:#4A1530}.risk.yuksek b{color:#FF9DB8}.risk.yuksek p{color:#FFD1E0}
+.risk.orta{background:#4D3D12}.risk.orta b{color:#FBE3A6}.risk.orta p{color:#F5E6C0}
+.risk.dusuk{background:#123B36}.risk.dusuk b{color:#7FF0CF}.risk.dusuk p{color:#CDF5EA}
+.risk .ikon{width:56px;height:56px;border-radius:50%;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;flex:none;font-size:28px;font-weight:800}
+.yol h2{font-size:18px;color:var(--soluk);font-weight:600}
+.yol ul{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.yol li{font-size:16px;line-height:1.35}
+.yol .yok{font-size:17px}
+.yol.kapali li{color:#FFB3C7}
+.kaynak{font-size:13px;color:var(--soluk)}
+.yenile{height:48px;border:0;border-radius:14px;background:var(--kart2);color:var(--yazi);padding:0 18px;font-size:15px;font-weight:700;flex:none}
+@media (max-width:900px){.iki{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-ray="harita">
+<div class="sayfa">
+  <header class="ust">
+    <div class="bas"><h1>Bolu Dağı Kalkanı</h1><p class="alt" id="guncel">Yükleniyor…</p></div>
+    <button class="yenile" id="yenile" type="button">Yenile</button>
+    <span class="saat">--:--</span>
+  </header>
+  <div class="risk" id="risk"><span class="ikon" id="riskIkon">…</span><div><b id="riskB">Hava bilgisi bekleniyor</b><p id="riskP"></p></div></div>
+  <div class="iki">
+    <div class="kart"><h2>TEM · Bolu Dağı Tüneli çevresi</h2><div class="dereceler"><span class="derece" id="t1">--°</span><span class="ek" id="e1"></span></div></div>
+    <div class="kart"><h2>D-100 · Bolu Dağı geçidi</h2><div class="dereceler"><span class="derece" id="t2">--°</span><span class="ek" id="e2"></span></div></div>
+  </div>
+  <div class="kart yol kapali"><h2>Trafiğe kapalı yollar (Bolu)</h2><div id="kapali"><p class="yok">Karayolları listesi yükleniyor…</p></div></div>
+  <div class="kart yol"><h2>Çalışma yapılan yollar (Bolu)</h2><div id="calisma"><p class="yok">Yükleniyor…</p></div></div>
+  <p class="kaynak" id="kaynak">Hava: Open-Meteo. Yol: Karayolları Genel Müdürlüğü listesi. Yola atılan tuz −9 °C’nin altında karı ve buzu eritmez (KGM).</p>
+</div>
+<script src="ortak.js"></script>
+<script>
+const $ = (i) => document.getElementById(i);
+// Yaklaşık noktalar: TEM tüneli çevresi ve D-100 geçidi
+const NOKTALAR = [{ lat: 40.767, lon: 31.433, d: "1", ad: "TEM tüneli" }, { lat: 40.745, lon: 31.470, d: "2", ad: "D-100 geçidi" }];
+const KOD = { 0: "açık", 1: "az bulutlu", 2: "parçalı bulutlu", 3: "kapalı", 45: "sis", 48: "kırağılı sis", 51: "çisenti", 53: "çisenti", 55: "çisenti", 56: "donan çisenti", 57: "donan çisenti",
+  61: "yağmur", 63: "yağmur", 65: "kuvvetli yağmur", 66: "donan yağmur", 67: "donan yağmur", 71: "kar", 73: "kar", 75: "yoğun kar", 77: "kar taneleri",
+  80: "sağanak", 81: "sağanak", 82: "kuvvetli sağanak", 85: "kar sağanağı", 86: "kar sağanağı", 95: "fırtına", 96: "dolu", 99: "dolu" };
+
+function noktaHava(n) {
+  return fetch("https://api.open-meteo.com/v1/forecast?latitude=" + n.lat + "&longitude=" + n.lon +
+    "&current=temperature_2m,weather_code,relative_humidity_2m,precipitation&hourly=temperature_2m,precipitation,snowfall&forecast_hours=12&timezone=auto")
+    .then((r) => r.json()).then((v) => {
+      const c = v.current, h = v.hourly;
+      const min = Math.min(...h.temperature_2m), yag = h.precipitation.reduce((a, b) => a + b, 0), kar = h.snowfall.reduce((a, b) => a + b, 0);
+      $("t" + n.d).textContent = Math.round(c.temperature_2m) + "°";
+      $("e" + n.d).textContent = [KOD[c.weather_code] || "", "12 saatte en düşük " + Math.round(min) + "°",
+        kar > 0 ? "kar " + kar.toFixed(1) + " cm" : (yag > 0 ? "yağış " + yag.toFixed(1) + " mm" : "yağış yok")].filter(Boolean).join(" · ");
+      return { ad: n.ad, t: c.temperature_2m, min, yag, kar, nem: c.relative_humidity_2m, kod: c.weather_code };
+    });
+}
+
+function riskHesapla(l) {
+  let seviye = "dusuk", baslik = "Buzlanma riski düşük", acik = "Yine de tünel çıkışlarında ve köprülerde dikkatli ol.", ikon = "✓";
+  const islak = (x) => x.yag > 0.2 || x.kar > 0 || x.nem >= 92 || [45, 48, 56, 57, 66, 67].includes(x.kod);
+  const yuksek = l.filter((x) => x.min <= 0 && islak(x));
+  const orta = l.filter((x) => x.min <= 2);
+  if (yuksek.length) {
+    seviye = "yuksek"; ikon = "!"; baslik = "Buzlanma riski yüksek";
+    acik = yuksek.map((x) => x.ad).join(" ve ") + ": sıfırın altı ve ıslak zemin. Yavaş git, zinciri yanına al.";
+  } else if (orta.length) {
+    seviye = "orta"; ikon = "!"; baslik = "Buzlanma olabilir";
+    acik = orta.map((x) => x.ad).join(" ve ") + ": sıcaklık 2°’nin altına iniyor. Gölgeli yerlerde dikkat.";
+  }
+  if (l.some((x) => x.min <= -9)) acik += " −9°’nin altında yoldaki tuz işe yaramaz.";
+  const r = $("risk"); r.className = "risk " + seviye;
+  $("riskIkon").textContent = ikon; $("riskB").textContent = baslik; $("riskP").textContent = acik;
+}
+
+function liste(el, satirlar, bosYazi) {
+  el.innerHTML = "";
+  if (!satirlar.length) { const p = document.createElement("p"); p.className = "yok"; p.textContent = bosYazi; el.appendChild(p); return; }
+  const ul = document.createElement("ul");
+  satirlar.forEach((s) => { const li = document.createElement("li"); li.textContent = s; ul.appendChild(li); });
+  el.appendChild(ul);
+}
+
+window.__bolu = function (k) {
+  if (!k || !k.tamam) {
+    const m = "Karayolları listesine şu an ulaşılamadı. Biraz sonra Yenile’ye bas.";
+    liste($("kapali"), [], m); liste($("calisma"), [], "");
+    return;
+  }
+  liste($("kapali"), k.kapali || [], "Listede Bolu’da trafiğe kapalı yol görünmüyor.");
+  liste($("calisma"), k.calisma || [], "Listede Bolu’da çalışma görünmüyor.");
+  $("kaynak").textContent = "Hava: Open-Meteo. Yol: " + k.kaynak + ". Yola atılan tuz −9 °C’nin altında karı ve buzu eritmez (KGM).";
+};
+
+function yukle() {
+  $("guncel").textContent = "Güncelleniyor…";
+  Promise.all(NOKTALAR.map(noktaHava)).then((l) => {
+    riskHesapla(l);
+    $("guncel").textContent = "Son güncelleme " + new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+  }).catch(() => { $("guncel").textContent = "Hava bilgisi alınamadı"; $("riskB").textContent = "Hava bilgisi alınamadı"; $("riskP").textContent = "İnternet bağlantısını kontrol edip Yenile’ye bas."; });
+  if (K && K.boluDurumu) K.boluDurumu("__bolu"); else window.__bolu(null);
+}
+$("yenile").onclick = yukle;
+yukle();
+setInterval(yukle, 10 * 60 * 1000);
+</script>
+</body>
+</html>
