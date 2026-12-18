@@ -88,6 +88,24 @@ public class MirrorDisplay {
 	private final AudioFocusRequestCompat audioFocusReq;
 	private WakeLock wakeLock;
 	private static int accel = -1;
+	/** Araç Medya: bölünmüş ekranda telefonun yönü elle seçilir (0 = otomatik, 1 = yatay, 2 = dik). */
+	public static volatile int zorlaMod;
+
+	/** Araç Medya: telefonu yatay/dik çevir; aynalama açıkken hemen uygulanır. */
+	public static void yonUygula(int mod) {
+		zorlaMod = mod;
+		var app = FermataApplication.get();
+		if (!app.isMirroringMode()) return;
+		app.setMirroringMode(mod);
+		lMetricsSifirla();
+		disableAccelRotation(app);
+	}
+
+	private static void lMetricsSifirla() {
+		MirrorDisplay md;
+		if ((ref == null) || ((md = ref.get()) == null)) return;
+		md.lMetrics = md.pMetrics = null;
+	}
 	private int brightness = -1;
 	private int refCounter;
 	private FutureSupplier<Session> session = Completed.cancelled();
@@ -282,10 +300,12 @@ public class MirrorDisplay {
 	private void started() {
 		if (sc == null) return;
 		var app = FermataApplication.get();
-		var mode = sc.getWidth() > sc.getHeight() ? 1 : 2;
+		var mode = (zorlaMod != 0) ? zorlaMod : (sc.getWidth() > sc.getHeight() ? 1 : 2);
 
 		if (app.isMirroringMode()) {
+			boolean degisti = app.getMirroringMode() != mode;
 			app.setMirroringMode(mode);
+			if (degisti) disableAccelRotation(app);
 			return;
 		}
 
@@ -323,6 +343,7 @@ public class MirrorDisplay {
 		var amgr = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
 		if (amgr != null) AudioManagerCompat.requestAudioFocus(amgr, audioFocusReq);
 		setMirroringMode(app, mode);
+		if (zorlaMod != 0) disableAccelRotation();
 	}
 
 	private void cleanUp() {

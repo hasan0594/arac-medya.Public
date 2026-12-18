@@ -61,6 +61,22 @@ body.gece{background:radial-gradient(120% 90% at 80% 0%,#120E22 0%,#06080F 50%,#
 .kart .harf{font-size:15px;font-weight:900}
 body.gece .kart,body.gece .son{background:linear-gradient(155deg,rgba(255,255,255,.05),rgba(255,255,255,.015))}
 
+.kart.sakli{opacity:.38}
+.kart.duzen{cursor:default}
+.kart .araclar{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+.kart .araclar .ar{width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:800}
+.kart.duzen .ok{display:none}
+.kart.ozel{border-style:dashed;border-color:rgba(255,255,255,.18)}
+.kart.ozel.aktif{border-color:#F2C14E;background:rgba(242,193,78,.12)}
+#kForm{position:fixed;inset:0;background:rgba(3,5,12,.7);display:none;align-items:center;justify-content:center;z-index:20}
+#kForm.acik{display:flex}
+#kForm .kutu{width:min(440px,92vw);background:#121A33;border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:12px}
+#kForm b{font-size:20px}
+#kForm label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--soluk)}
+#kForm input{height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:#0B1020;color:#fff;font-size:17px;padding:0 14px}
+#kForm .satir{display:flex;gap:10px;justify-content:flex-end}
+#kForm button{height:48px;border:0;border-radius:12px;padding:0 20px;font-size:16px;font-weight:700;background:#1B2848;color:#fff}
+#kForm button.vurgu{background:#3DDBC4;color:#0B1020}
 #bildirim{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1B2848;color:#fff;border-radius:999px;padding:11px 20px;font-size:15px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;white-space:nowrap}
 #bildirim.acik{opacity:1}
 @media (max-height:560px){
@@ -91,6 +107,7 @@ body.gece .kart,body.gece .son{background:linear-gradient(155deg,rgba(255,255,25
   .durumsatir{display:none}
   .kartlar{grid-auto-columns:calc((100% - 10px) / 2);gap:10px}
   .kart b{font-size:15px}.kart small{display:none}.kart .ik{width:34px;height:34px}.kart .ok{display:none}
+  .kart .araclar .ar{width:30px;height:30px}
 }
 @media (max-width:700px) and (min-height:601px){
   html,body{overflow:auto}.ekran{flex-direction:column;height:auto}
@@ -126,6 +143,14 @@ body.gece .kart,body.gece .son{background:linear-gradient(155deg,rgba(255,255,25
   </section>
 </div>
 
+<div id="kForm" role="dialog" aria-label="Kısayol ekle">
+  <div class="kutu">
+    <b>Kısayol ekle</b>
+    <label>Adı<input id="kAd" type="text" placeholder="Ör. Netflix"></label>
+    <label>Adresi<input id="kUrl" type="url" placeholder="Ör. netflix.com"></label>
+    <div class="satir"><button id="kIptal" type="button">Vazgeç</button><button id="kKaydet" type="button" class="vurgu">Ekle</button></div>
+  </div>
+</div>
 <script src="ortak.js"></script>
 <script src="tvlogolar.js"></script>
 <script>
@@ -138,6 +163,13 @@ const IK = {
   park: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/>',
   web: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
   ok: '<path d="m9 18 6-6-6-6"/>',
+  sol: '<path d="m15 18-6-6 6-6"/>',
+  goz: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+  gozkapali: '<path d="M3 3l18 18"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17.8 17.8 0 0 1-3.2 4.2M6.6 6.6C3.7 8.5 2 12 2 12s3.5 7 10 7a10 10 0 0 0 5.4-1.6"/>',
+  uyg: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><circle cx="17.5" cy="17.5" r="3.5"/>',
+  arti: '<path d="M12 5v14M5 12h14"/>',
+  kalem: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  eq: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
   bol: '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 4v16"/><rect x="15" y="8" width="4" height="8" rx="1"/>'
 };
 function bolunmusAc() {
@@ -153,32 +185,94 @@ function ikon(ad, b, renk) { return '<svg width="' + (b || 24) + '" height="' + 
 
 /* ---------- kartlar ---------- */
 const KARTLAR = [
-  { ad: "Bölünmüş ekran", alt: "Araç Medya ve telefon yan yana", ik: "bol", renk: "#3DDBC4", f: bolunmusAc },
-  { ad: "TV", alt: "Canlı TV ve IPTV", ik: "tv", renk: "#9F8CFF", git: "tv.html" },
-  { ad: "Radyo", alt: "Türk Radyoları", ik: "radyo", renk: "#F2B65A", git: "radyo.html" },
-  { ad: "YouTube", alt: "Abonelikler ve arama", ik: "youtube", renk: "#FF6B6B", h: "youtube" },
-  { ad: "Harita", alt: "Yakındakiler ve park", ik: "harita", renk: "#5BE3A0", git: "index.html" },
-  { ad: "Yol Kalkanı", alt: "Yol ve buzlanma", ik: "yol", renk: "#7FD4FF", git: "bolu.html" },
-  { ad: "Favoriler", alt: "Kaydettiğin kanallar", ik: "kalp", renk: "#FF6FB5", git: "tv.html?k=fav" },
-  { ad: "Müzik", alt: "Telefondaki müzikler", ik: "muzik", renk: "#8AB4F8", h: "muzik" },
-  { ad: "Sürüş", alt: "Sürüş puanın", ik: "surus", renk: "#8AB4F8", git: "index.html#surus" },
-  { ad: "Park yerim", alt: "Arabayı nereye koydum", ik: "park", renk: "#81C995", git: "index.html#park" },
-  { ad: "Disney+", alt: "Tarayıcıda açılır", harf: "D+", renk: "#7DA8FF", h: "web", e: "https://www.disneyplus.com" },
-  { ad: "Prime Video", alt: "Tarayıcıda açılır", harf: "prime", renk: "#5FC8FF", h: "web", e: "https://www.primevideo.com" },
-  { ad: "tabii", alt: "Tarayıcıda açılır", harf: "tabii", renk: "#FF8A65", h: "web", e: "https://www.tabii.com" },
-  { ad: "Tarayıcı", alt: "İnternette gez", ik: "web", renk: "#C58AF9", h: "web", e: "https://www.google.com" },
-  { ad: "Ayarlar", alt: "Güncelleme ve tercihler", ik: "ayarlar", renk: "#B8C2D6", git: "ayarlar.html" }
+  { id: "bol", ad: "Bölünmüş ekran", alt: "Araç Medya ve telefon yan yana", ik: "bol", renk: "#3DDBC4", f: bolunmusAc },
+  { id: "uyg", ad: "Uygulamalar", alt: "Telefon uygulamaları yan yana", ik: "uyg", renk: "#7FD4FF", git: "uygulamalar.html" },
+  { id: "tv", ad: "TV", alt: "Canlı TV ve IPTV", ik: "tv", renk: "#9F8CFF", git: "tv.html" },
+  { id: "radyo", ad: "Radyo", alt: "Türk Radyoları", ik: "radyo", renk: "#F2B65A", git: "radyo.html" },
+  { id: "youtube", ad: "YouTube", alt: "Abonelikler ve arama", ik: "youtube", renk: "#FF6B6B", h: "youtube" },
+  { id: "harita", ad: "Harita", alt: "Yakındakiler ve park", ik: "harita", renk: "#5BE3A0", git: "index.html" },
+  { id: "yol", ad: "Yol Kalkanı", alt: "Yol ve buzlanma", ik: "yol", renk: "#7FD4FF", git: "bolu.html" },
+  { id: "fav", ad: "Favoriler", alt: "Kaydettiğin kanallar", ik: "kalp", renk: "#FF6FB5", git: "tv.html?k=fav" },
+  { id: "muzik", ad: "Müzik", alt: "Telefondaki müzikler", ik: "muzik", renk: "#8AB4F8", h: "muzik" },
+  { id: "ekolayzir", ad: "Ekolayzır", alt: "Ses ve bas ayarları", ik: "eq", renk: "#F2C14E", h: "ekolayzir" },
+  { id: "surus", ad: "Sürüş", alt: "Sürüş puanın", ik: "surus", renk: "#8AB4F8", git: "index.html#surus" },
+  { id: "park", ad: "Park yerim", alt: "Arabayı nereye koydum", ik: "park", renk: "#81C995", git: "index.html#park" },
+  { id: "disney", ad: "Disney+", alt: "Tarayıcıda açılır", harf: "D+", renk: "#7DA8FF", h: "web", e: "https://www.disneyplus.com" },
+  { id: "prime", ad: "Prime Video", alt: "Tarayıcıda açılır", harf: "prime", renk: "#5FC8FF", h: "web", e: "https://www.primevideo.com" },
+  { id: "tabii", ad: "tabii", alt: "Tarayıcıda açılır", harf: "tabii", renk: "#FF8A65", h: "web", e: "https://www.tabii.com" },
+  { id: "web", ad: "Tarayıcı", alt: "İnternette gez", ik: "web", renk: "#C58AF9", h: "web", e: "https://www.google.com" },
+  { id: "ayarlar", ad: "Ayarlar", alt: "Güncelleme ve tercihler", ik: "ayarlar", renk: "#B8C2D6", git: "ayarlar.html" }
 ];
+
+/* ---------- kısayollar ve düzen (sıra / gizli) telefonda saklanır ---------- */
+function kisayollar() { return json(depoOku("kisayollar", "[]"), []); }
+function duzen() { return json(depoOku("kartDuzen", "{}"), {}); }
+function tumKartlar() {
+  const l = KARTLAR.concat(kisayollar().map((k, i) => ({ id: "k" + k.no, ad: k.ad, alt: alanAdi(k.url), harf: kisalt(k.ad), renk: renk(k.ad), h: "web", e: k.url, kisayol: k.no })));
+  const d = duzen(), sira = d.sira || [];
+  l.sort((a, b) => { const x = sira.indexOf(a.id), y = sira.indexOf(b.id); return (x < 0 ? 999 : x) - (y < 0 ? 999 : y); });
+  return l;
+}
+function alanAdi(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u; } }
+let duzenModu = false;
 const kk = $("kartlar");
-KARTLAR.forEach((k) => {
-  const b = document.createElement("button"); b.type = "button"; b.className = "kart";
-  const ic = k.harf ? '<span class="harf" style="color:' + k.renk + '">' + k.harf + "</span>" : ikon(k.ik, 24, k.renk);
-  b.innerHTML = '<span class="ik">' + ic + '</span><span class="ok">' + ikon("ok", 18) + "</span>" +
-    (k.ik ? '<span class="su">' + ikon(k.ik, 120, "#fff") + "</span>" : "") + "<span><b></b><small></small></span>";
-  b.querySelector("b").textContent = k.ad; b.querySelector("small").textContent = k.alt;
-  b.onclick = () => { if (k.f) k.f(); else if (k.git) location.href = k.git; else if (K) K.ac(k.h, k.e || ""); };
-  kk.appendChild(b);
-});
+function kartlariCiz() {
+  kk.innerHTML = "";
+  const gizli = duzen().gizli || [];
+  tumKartlar().forEach((k, i, hepsi) => {
+    const sakli = gizli.includes(k.id);
+    if (sakli && !duzenModu) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "kart" + (sakli ? " sakli" : "") + (duzenModu ? " duzen" : "");
+    const ic = k.harf ? '<span class="harf" style="color:' + k.renk + '">' + k.harf + "</span>" : ikon(k.ik, 24, k.renk);
+    b.innerHTML = '<span class="ik">' + ic + '</span><span class="ok">' + ikon("ok", 18) + "</span>" +
+      (k.ik ? '<span class="su">' + ikon(k.ik, 120, "#fff") + "</span>" : "") + "<span><b></b><small></small></span>";
+    b.querySelector("b").textContent = k.ad; b.querySelector("small").textContent = k.alt;
+    if (duzenModu) {
+      const ar = document.createElement("span"); ar.className = "araclar";
+      const dug = (yazi, etiket, f) => { const d = document.createElement("span"); d.className = "ar"; d.setAttribute("role", "button"); d.setAttribute("aria-label", etiket); d.innerHTML = yazi; d.onclick = (e) => { e.stopPropagation(); f(); }; ar.appendChild(d); };
+      dug(ikon("sol", 18), "Sola taşı", () => tasi(hepsi, i, -1));
+      dug(ikon("ok", 18), "Sağa taşı", () => tasi(hepsi, i, 1));
+      dug(ikon(sakli ? "gozkapali" : "goz", 18), sakli ? "Göster" : "Gizle", () => gizleGoster(k.id));
+      if (k.kisayol) dug("✕", "Kısayolu sil", () => kisayolSil(k.kisayol));
+      b.appendChild(ar);
+    } else {
+      b.onclick = () => { if (k.f) k.f(); else if (k.git) location.href = k.git; else if (K) K.ac(k.h, k.e || ""); };
+    }
+    kk.appendChild(b);
+  });
+  // Son iki kart: Kısayol ekle ve Düzenle
+  const ekle = document.createElement("button"); ekle.type = "button"; ekle.className = "kart ozel";
+  ekle.innerHTML = '<span class="ik">' + ikon("arti", 24, "#3DDBC4") + "</span><span><b>Kısayol ekle</b><small>Kendi web siteni ekle</small></span>";
+  ekle.onclick = kisayolFormu; kk.appendChild(ekle);
+  const dz = document.createElement("button"); dz.type = "button"; dz.className = "kart ozel" + (duzenModu ? " aktif" : "");
+  dz.innerHTML = '<span class="ik">' + ikon("kalem", 24, "#F2C14E") + "</span><span><b>" + (duzenModu ? "Bitti" : "Düzenle") + "</b><small>" + (duzenModu ? "Düzenlemeyi bitir" : "Kartları sırala, gizle") + "</small></span>";
+  dz.onclick = () => { duzenModu = !duzenModu; kartlariCiz(); if (duzenModu) bildir("Oklarla taşı, gözle gizle"); };
+  kk.appendChild(dz);
+}
+function tasi(hepsi, i, yon) {
+  const j = i + yon; if (j < 0 || j >= hepsi.length) return;
+  const ids = hepsi.map((k) => k.id); [ids[i], ids[j]] = [ids[j], ids[i]];
+  const d = duzen(); d.sira = ids; depoYaz("kartDuzen", JSON.stringify(d)); kartlariCiz();
+}
+function gizleGoster(id) {
+  const d = duzen(); const g = new Set(d.gizli || []); g.has(id) ? g.delete(id) : g.add(id);
+  d.gizli = [...g]; depoYaz("kartDuzen", JSON.stringify(d)); kartlariCiz();
+}
+function kisayolSil(no) { depoYaz("kisayollar", JSON.stringify(kisayollar().filter((k) => k.no !== no))); kartlariCiz(); }
+function kisayolFormu() {
+  const f = $("kForm"); f.classList.add("acik"); $("kAd").value = ""; $("kUrl").value = ""; $("kAd").focus();
+}
+$("kIptal").onclick = () => $("kForm").classList.remove("acik");
+$("kKaydet").onclick = () => {
+  let ad = $("kAd").value.trim(), url = $("kUrl").value.trim();
+  if (!url) { $("kUrl").focus(); return; }
+  if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+  if (!ad) ad = alanAdi(url);
+  const l = kisayollar(); const no = (l.reduce((m, k) => Math.max(m, k.no || 0), 0) || 0) + 1;
+  l.push({ no, ad, url }); depoYaz("kisayollar", JSON.stringify(l));
+  $("kForm").classList.remove("acik"); kartlariCiz(); bildir(ad + " eklendi");
+};
+kartlariCiz();
 document.querySelectorAll("[data-git]").forEach((b) => b.addEventListener("click", () => { location.href = b.dataset.git; }));
 document.querySelectorAll("[data-h]").forEach((b) => b.addEventListener("click", () => { if (K) K.ac(b.dataset.h, b.dataset.e || ""); }));
 document.querySelector(".mik").innerHTML = svg("mik", 26);

@@ -197,6 +197,62 @@ class AracKopru {
 		return me.aap.fermata.auto.BolunmusEkran.degistir();
 	}
 
+	/** Telefondaki uygulamalar: [{p: paket, a: ad, i: "data:image/png;base64,…"}], ada göre sıralı. */
+	@JavascriptInterface
+	public void uygulamalar(String cb) {
+		new Thread(() -> {
+			JSONArray l = new JSONArray();
+			try {
+				var pm = ctx.getPackageManager();
+				var niyet = new android.content.Intent(android.content.Intent.ACTION_MAIN)
+						.addCategory(android.content.Intent.CATEGORY_LAUNCHER);
+				var bulunan = pm.queryIntentActivities(niyet, 0);
+				var tr = java.text.Collator.getInstance(new java.util.Locale("tr"));
+				java.util.TreeMap<String, android.content.pm.ResolveInfo> sirali = new java.util.TreeMap<>(tr);
+				String ben = ctx.getPackageName();
+				for (var r : bulunan) {
+					String p = r.activityInfo.packageName;
+					if (p.equals(ben)) continue;
+					sirali.put(String.valueOf(r.loadLabel(pm)) + "\u0000" + p, r);
+				}
+				int boy = 96;
+				for (var e : sirali.entrySet()) {
+					var r = e.getValue();
+					JSONObject o = new JSONObject();
+					o.put("p", r.activityInfo.packageName);
+					o.put("a", e.getKey().substring(0, e.getKey().indexOf('\u0000')));
+					try {
+						var d = r.loadIcon(pm);
+						var bmp = android.graphics.Bitmap.createBitmap(boy, boy, android.graphics.Bitmap.Config.ARGB_8888);
+						var c = new android.graphics.Canvas(bmp);
+						d.setBounds(0, 0, boy, boy);
+						d.draw(c);
+						var out = new java.io.ByteArrayOutputStream();
+						bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out);
+						o.put("i", "data:image/png;base64," + android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP));
+					} catch (Throwable ignore) {
+					}
+					l.put(o);
+				}
+			} catch (Throwable err) {
+				Log.e(err, "Uygulama listesi alinamadi");
+			}
+			cevap(cb, l.toString());
+		}, "AracUygulamalar").start();
+	}
+
+	/** Uygulamayı telefonda açar. yanda=true ise önce bölünmüş ekranı açar, uygulama sağda görünür. */
+	@JavascriptInterface
+	public void uygulamaAc(String paket, boolean yanda) {
+		var h = new android.os.Handler(android.os.Looper.getMainLooper());
+		if (yanda && !me.aap.fermata.auto.BolunmusEkran.acik) {
+			h.post(me.aap.fermata.auto.BolunmusEkran::degistir);
+			h.postDelayed(() -> me.aap.fermata.auto.TelefonUygulamasi.ac(ctx, paket), 900);
+		} else {
+			h.post(() -> me.aap.fermata.auto.TelefonUygulamasi.ac(ctx, paket));
+		}
+	}
+
 	@JavascriptInterface
 	public boolean bolunmusAcik() {
 		return me.aap.fermata.auto.BolunmusEkran.acik;
@@ -339,6 +395,14 @@ class AracKopru {
 					case "tv" -> a.showFragment(R.id.tv_fragment);
 					case "youtube" -> a.showFragment(R.id.youtube_fragment);
 					case "muzik" -> a.showFragment(R.id.folders_fragment);
+					case "ekolayzir" -> {
+						var eng = a.getMediaServiceBinder().getMediaSessionCallback().getEngine();
+						if ((eng == null) || (eng.getSource() == null) || (eng.getAudioEffects() == null)) {
+							cevap("bildir", "\"Ekolayzır için önce bir radyo, kanal ya da şarkı çal\"");
+						} else {
+							a.showFragment(R.id.audio_effects_fragment);
+						}
+					}
 					case "favoriler" -> a.showFragment(R.id.favorites_fragment);
 					case "listeler" -> a.showFragment(R.id.playlists_fragment);
 					case "ayarlar", "gelismis" -> a.showFragment(R.id.settings_fragment);

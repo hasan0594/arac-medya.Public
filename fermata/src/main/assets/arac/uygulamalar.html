@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Araç Medya</title>
+<link rel="stylesheet" href="ortak.css">
+<link rel="stylesheet" href="ray.css">
+<style>
+.sayfa>*{flex-shrink:0}
+.bolum{font-size:13px;font-weight:800;letter-spacing:.12em;color:var(--soluk);margin:6px 2px 0}
+.izg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px}
+.uyg{position:relative;border:0;border-radius:18px;background:var(--kart);color:var(--yazi);padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;font:inherit;min-height:118px}
+.uyg:active{transform:scale(.97)}
+.uyg img{width:52px;height:52px;border-radius:14px}
+.uyg .yok{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#0B1020}
+.uyg span{font-size:14px;font-weight:600;text-align:center;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.uyg .pin{position:absolute;top:8px;right:10px;color:#F2C14E;font-size:14px}
+.bos{grid-column:1/-1;color:var(--soluk);font-size:15px;padding:10px 2px}
+.secim{display:flex;gap:8px}
+.secim button{height:44px;border:0;border-radius:14px;padding:0 14px;font:inherit;font-size:15px;font-weight:700;background:var(--kart);color:var(--soluk)}
+.secim button.aktif{background:#3DDBC4;color:#0B1020}
+.ipucu{font-size:14px;color:var(--soluk);text-align:center}
+#bildirim{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--kart2);color:var(--yazi);border-radius:999px;padding:12px 22px;font-size:16px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
+#bildirim.acik{opacity:1}
+@media (max-width:620px){.izg{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.uyg{min-height:100px}.uyg img,.uyg .yok{width:42px;height:42px}.ara{width:140px}.ipucu{display:none}}
+</style>
+</head>
+<body data-ray="ana">
+<div class="sayfa">
+  <header class="ust">
+    <div class="bas"><h1>Uygulamalar</h1><p class="alt" id="altBaslik">Telefonundaki uygulamalar</p></div>
+    <input class="ara" id="ara" type="search" placeholder="Uygulama ara" aria-label="Uygulama ara">
+    <span class="saat">--:--</span>
+  </header>
+  <div class="secim" role="group" aria-label="Nerede açılsın">
+    <button id="sYanda" type="button">Yan yana aç</button>
+    <button id="sTelefon" type="button">Telefonda aç</button>
+  </div>
+  <p class="bolum">ARAÇ UYGULAMALARI</p>
+  <div class="izg" id="arac"></div>
+  <p class="bolum">TÜM UYGULAMALAR</p>
+  <div class="izg" id="hepsi"><p class="bos">Yükleniyor…</p></div>
+  <p class="ipucu">Basılı tutunca Araç uygulamalarına eklenir ya da çıkarılır</p>
+</div>
+<div id="bildirim" role="status"></div>
+<script src="ortak.js"></script>
+<script>
+const $ = (i) => document.getElementById(i);
+let liste = [];
+let yanda = depoOku("uygYanda", "1") === "1";
+function pinler() { return json(depoOku("aracUygulamalari", "[]"), []); }
+function bildir(t) { const b = $("bildirim"); b.textContent = t; b.classList.add("acik"); clearTimeout(bildir.z); bildir.z = setTimeout(() => b.classList.remove("acik"), 2200); }
+function secimCiz() { $("sYanda").classList.toggle("aktif", yanda); $("sTelefon").classList.toggle("aktif", !yanda); }
+$("sYanda").onclick = () => { yanda = true; depoYaz("uygYanda", "1"); secimCiz(); };
+$("sTelefon").onclick = () => { yanda = false; depoYaz("uygYanda", "0"); secimCiz(); };
+secimCiz();
+
+function kutu(u, pinli) {
+  const b = document.createElement("button"); b.type = "button"; b.className = "uyg";
+  b.innerHTML = (u.i ? '<img alt="">' : '<span class="yok"></span>') + "<span></span>" + (pinli ? '<i class="pin">★</i>' : "");
+  if (u.i) b.querySelector("img").src = u.i;
+  else { const y = b.querySelector(".yok"); y.textContent = kisalt(u.a); y.style.background = renk(u.a); }
+  b.querySelector("span:last-of-type").textContent = u.a;
+  let uzun = false, z;
+  b.addEventListener("pointerdown", () => { uzun = false; z = setTimeout(() => { uzun = true; pinDegistir(u); }, 650); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach((e) => b.addEventListener(e, () => clearTimeout(z)));
+  b.addEventListener("contextmenu", (e) => e.preventDefault());
+  b.onclick = () => {
+    if (uzun) return;
+    if (!K) return;
+    K.uygulamaAc(u.p, yanda);
+    if (yanda && !K.bolunmusAcik()) bildir(u.a + " sağda açılıyor");
+    else if (!yanda) bildir(u.a + " telefonda açıldı");
+  };
+  return b;
+}
+function pinDegistir(u) {
+  let p = pinler();
+  if (p.includes(u.p)) { p = p.filter((x) => x !== u.p); bildir(u.a + " çıkarıldı"); }
+  else { p.push(u.p); bildir(u.a + " Araç uygulamalarına eklendi"); }
+  depoYaz("aracUygulamalari", JSON.stringify(p)); ciz();
+}
+function ciz() {
+  const q = $("ara").value.trim().toLocaleLowerCase("tr");
+  const p = pinler();
+  const a = $("arac"), h = $("hepsi"); a.innerHTML = ""; h.innerHTML = "";
+  const pl = p.map((x) => liste.find((u) => u.p === x)).filter(Boolean);
+  if (!pl.length) a.innerHTML = '<p class="bos">Henüz yok. Aşağıdan bir uygulamaya basılı tut.</p>';
+  pl.forEach((u) => a.appendChild(kutu(u, true)));
+  const f = liste.filter((u) => !q || u.a.toLocaleLowerCase("tr").includes(q));
+  if (!f.length) h.innerHTML = '<p class="bos">' + (liste.length ? "Bulunamadı" : "Uygulama bulunamadı") + "</p>";
+  f.forEach((u) => h.appendChild(kutu(u, p.includes(u.p))));
+  $("altBaslik").textContent = liste.length ? liste.length + " uygulama" : "Telefonundaki uygulamalar";
+}
+$("ara").addEventListener("input", ciz);
+window.uygulamaListesi = (l) => { liste = l || []; ciz(); };
+if (K && K.uygulamalar) K.uygulamalar("uygulamaListesi");
+else { liste = [{ p: "com.spotify.music", a: "Spotify" }, { p: "com.whatsapp", a: "WhatsApp" }, { p: "com.waze", a: "Waze" }]; ciz(); }
+</script>
+</body>
+</html>

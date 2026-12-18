@@ -29,7 +29,9 @@ import me.aap.utils.log.Log;
  * görünür; sağ tarafa dokununca dokunuş telefona gider (Ayna ile aynı altyapı).
  */
 final class Bolunmus {
-	private static final float SOL_PAY = 0.52f;
+	/** Sol (Araç Medya) payı: dokunarak sırayla değişir. */
+	private static final float[] PAYLAR = {0.52f, 0.40f, 0.30f};
+	private static int payNo;
 	private static FrameLayout panel;
 	private static MirrorDisplay md;
 	private static SurfaceContainer sc;
@@ -56,7 +58,11 @@ final class Bolunmus {
 		Context ctx = a.getContext();
 		int w = kok.getWidth(), h = kok.getHeight();
 		if (w <= 0 || h <= 0) return;
-		int sol = Math.round(w * SOL_PAY), sag = w - sol;
+		android.content.SharedPreferences sp = ctx.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE);
+		payNo = Math.max(0, Math.min(PAYLAR.length - 1, sp.getInt("pay", 0)));
+		int yon = sp.getInt("yon", 0);
+		MirrorDisplay.zorlaMod = yon;
+		int sol = Math.round(w * PAYLAR[payNo]), sag = w - sol;
 
 		ViewGroup.LayoutParams lp = ekran.getLayoutParams();
 		lp.width = sol;
@@ -108,6 +114,12 @@ final class Bolunmus {
 		Log.i("Bolunmus ekran acildi");
 	}
 
+	/** Boyut / yön değişince paneli yeni ölçüyle baştan kur. */
+	private static void yenidenAc(MainCarActivity a) {
+		kapat(a);
+		new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> ac(a), 250);
+	}
+
 	private static void kapat(MainCarActivity a) {
 		View ekran = a.findViewById(R.id.main_activity);
 		if (ekran != null) {
@@ -125,6 +137,7 @@ final class Bolunmus {
 			md = null;
 		}
 		sc = null;
+		MirrorDisplay.zorlaMod = 0;
 		BolunmusEkran.acik = false;
 	}
 
@@ -140,6 +153,18 @@ final class Bolunmus {
 		l.setLayoutParams(flp);
 		l.addView(dugme(ctx, b, R.drawable.home, null, v -> MirrorActivity.onHomeButtonClick()));
 		l.addView(dugme(ctx, b, R.drawable.back, null, v -> MirrorActivity.onBackButtonClick()));
+		l.addView(dugme(ctx, b, 0, "⟳", v -> {
+			var sp = ctx.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE);
+			int yeni = (sp.getInt("yon", 0) == 1) ? 2 : 1;
+			sp.edit().putInt("yon", yeni).apply();
+			MirrorDisplay.yonUygula(yeni);
+			yenidenAc(a);
+		}));
+		l.addView(dugme(ctx, b, 0, "⇔", v -> {
+			var sp = ctx.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE);
+			sp.edit().putInt("pay", (payNo + 1) % PAYLAR.length).apply();
+			yenidenAc(a);
+		}));
 		l.addView(dugme(ctx, b, 0, "✕", v -> kapat(a)));
 		return l;
 	}
