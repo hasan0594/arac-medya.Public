@@ -261,6 +261,12 @@ class AracKopru {
 		return me.aap.fermata.auto.OtoGuncelleme.durum();
 	}
 
+	/** Son güncelleme hatasının açıklaması. */
+	@JavascriptInterface
+	public String guncellemeHatasi() {
+		return me.aap.fermata.auto.OtoGuncelleme.hata();
+	}
+
 	/**
 	 * "Güncellemeleri denetle": hemen GitHub'a bakar.
 	 */

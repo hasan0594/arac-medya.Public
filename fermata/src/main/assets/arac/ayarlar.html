@@ -87,7 +87,7 @@ function guncellemeBak() {
   if (!K || !K.surum) { document.getElementById("gDurum").textContent = "Uygulama dışında açıldı"; return; }
   bekleyen = K.guncelleme ? K.guncelleme() : "";
   const d = K.guncellemeDurumu ? K.guncellemeDurumu() : "";
-  let y = YAZI[d] || (d.startsWith("indiriliyor ") ? "Yeni sürüm indiriliyor %" + d.split(" ")[1] : "Yeni sürüm arka planda kendiliğinden iner");
+  let y = (d === "hata" && K.guncellemeHatasi && K.guncellemeHatasi()) ? "Hata: " + K.guncellemeHatasi() : YAZI[d] || (d.startsWith("indiriliyor ") ? "Yeni sürüm indiriliyor %" + d.split(" ")[1] : "Yeni sürüm arka planda kendiliğinden iner");
   document.getElementById("gDurum").textContent = "v" + K.surum() + " yüklü · " + (bekleyen ? "v" + bekleyen + " kurulmaya hazır" : y);
   document.getElementById("gDugme").textContent = bekleyen ? "Kur" : "Denetle";
   document.getElementById("surumNot").textContent = "Araç Medya v" + K.surum() + " · Fermata Auto tabanlı (GPL-3.0)";

@@ -51,6 +51,12 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 	private static volatile boolean calisiyor;
 	/** Son durum: "", "denetleniyor", "indiriliyor", "guncel", "hata". */
 	private static volatile String durum = "";
+	/** Son hatanın Türkçe açıklaması (Ayarlar'da gösterilir). */
+	private static volatile String sonHata = "";
+
+	public static String hata() {
+		return sonHata;
+	}
 
 	public static String durum() {
 		return calisiyor ? (durum.isEmpty() ? "denetleniyor" : durum) : durum;
@@ -88,6 +94,11 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 				}
 			} catch (Throwable ex) {
 				Log.e(ex, "Oto guncelleme basarisiz");
+				String m = String.valueOf(ex.getMessage());
+				if (m.contains("HTTP 403") || m.contains("HTTP 429")) sonHata = "GitHub şu an çok sık sorgulandı, biraz sonra tekrar dene";
+				else if ((ex instanceof java.net.UnknownHostException) || (ex instanceof java.net.SocketTimeoutException)
+						|| (ex instanceof java.net.ConnectException)) sonHata = "İnternete ulaşılamadı";
+				else sonHata = ex.getClass().getSimpleName() + ": " + m;
 				durum = "hata";
 			} finally {
 				calisiyor = false;
@@ -227,13 +238,14 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 		if ((hazir == null) && (dmId != -1)) {
 			android.app.DownloadManager dm =
 					(android.app.DownloadManager) ctx.getSystemService(Context.DOWNLOAD_SERVICE);
-			int st = -1;
+			int st = -1, neden = 0;
 			long inen = 0, toplam = 0;
 			try (android.database.Cursor cur = dm.query(new android.app.DownloadManager.Query().setFilterById(dmId))) {
 				if ((cur != null) && cur.moveToFirst()) {
 					st = cur.getInt(cur.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_STATUS));
 					inen = cur.getLong(cur.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
 					toplam = cur.getLong(cur.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+					neden = cur.getInt(cur.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_REASON));
 				}
 			}
 			if (st == android.app.DownloadManager.STATUS_SUCCESSFUL) {
@@ -261,6 +273,13 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 				prefs.edit().remove("dm_id").apply();
 				prefs.edit().remove("son_kontrol").apply();
 				if (st == android.app.DownloadManager.STATUS_FAILED) {
+					sonHata = switch (neden) {
+						case android.app.DownloadManager.ERROR_INSUFFICIENT_SPACE -> "Telefonda yer kalmadı";
+						case android.app.DownloadManager.ERROR_HTTP_DATA_ERROR,
+								android.app.DownloadManager.ERROR_CANNOT_RESUME -> "İndirme yarıda kesildi";
+						case android.app.DownloadManager.ERROR_FILE_ERROR -> "Dosya yazılamadı";
+						default -> "İndirme başarısız (kod " + neden + ")";
+					};
 					durum = "hata";
 					return null;
 				}
@@ -275,9 +294,16 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 		}
 		prefs.edit().putLong("son_kontrol", simdi).apply();
 
-		JSONObject json = new JSONObject(oku(API));
-		String tag = json.getString("tag_name").trim();
-		String surum = (tag.startsWith("v") || tag.startsWith("V")) ? tag.substring(1) : tag;
+		// Önce github.com'un "en son sürüm" yönlendirmesine bak (API'nin sorgu sınırı yok);
+		// olmazsa GitHub API'ye sor.
+		String surum = sonSurumYonlendirme();
+		JSONObject json = null;
+		if (surum == null) {
+			json = new JSONObject(oku(API));
+			String tag = json.getString("tag_name").trim();
+			surum = (tag.startsWith("v") || tag.startsWith("V")) ? tag.substring(1) : tag;
+		}
+		sonHata = "";
 		prefs.edit().putString("son_bilinen", surum).apply();
 		if (NaturalOrderComparator.compareNatural(BuildConfig.VERSION_NAME, surum) >= 0) {
 			Log.i("Uygulama guncel: ", BuildConfig.VERSION_NAME);
@@ -291,12 +317,30 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 		String ek = "armeabi-v7a".equals(Build.SUPPORTED_ABIS[0]) || "armeabi".equals(Build.SUPPORTED_ABIS[0])
 				? "-arm.apk" : "-arm64.apk";
 		String adres = null;
-		JSONArray assets = json.getJSONArray("assets");
-		for (int i = 0; i < assets.length(); i++) {
-			JSONObject a = assets.getJSONObject(i);
-			if (a.getString("name").endsWith(ek)) adres = a.getString("browser_download_url");
+		if (json != null) {
+			JSONArray assets = json.getJSONArray("assets");
+			for (int i = 0; i < assets.length(); i++) {
+				JSONObject a = assets.getJSONObject(i);
+				if (a.getString("name").endsWith(ek)) adres = a.getString("browser_download_url");
+			}
+		} else {
+			adres = "https://github.com/hasan0594/arac-medya.Public/releases/download/v" + surum + "/arac-medya-" + surum + ek;
 		}
-		if (adres == null) return null;
+		if (adres == null) {
+			sonHata = "Yeni sürümün dosyası henüz yüklenmemiş, birkaç dakika sonra tekrar dene";
+			durum = "hata";
+			return null;
+		}
+
+		// Yarım kalmış eski indirmeleri sil, yer kontrolü yap
+		File[] eski = klasor(ctx).listFiles((d, n) -> n.endsWith(".tmp"));
+		if (eski != null) for (File f : eski) //noinspection ResultOfMethodCallIgnored
+			f.delete();
+		if (klasor(ctx).getUsableSpace() < 400L * 1024 * 1024) {
+			sonHata = "Telefonda yer az (en az 400 MB boş yer gerekli)";
+			durum = "hata";
+			return null;
+		}
 
 		// İndirmeyi Android'in indirme yöneticisine ver: kopmalarda devam eder, bildirimde ilerleme görünür
 		Log.i("Yeni surum indiriliyor: ", surum);
@@ -404,6 +448,30 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 			return c;
 		}
 		throw new IOException("Cok fazla yonlendirme");
+	}
+
+	/** github.com/.../releases/latest → .../releases/tag/v1.2.3 yönlendirmesinden sürüm. */
+	private static String sonSurumYonlendirme() {
+		try {
+			HttpURLConnection c = (HttpURLConnection) new URL(
+					"https://github.com/hasan0594/arac-medya.Public/releases/latest").openConnection();
+			c.setConnectTimeout(15000);
+			c.setReadTimeout(15000);
+			c.setInstanceFollowRedirects(false);
+			c.setRequestProperty("User-Agent", "AracMedya/" + BuildConfig.VERSION_NAME);
+			int kod = c.getResponseCode();
+			String yer = c.getHeaderField("Location");
+			c.disconnect();
+			if ((kod < 300) || (kod >= 400) || (yer == null)) return null;
+			int i = yer.lastIndexOf("/tag/");
+			if (i < 0) return null;
+			String tag = java.net.URLDecoder.decode(yer.substring(i + 5), "UTF-8").trim();
+			String s = (tag.startsWith("v") || tag.startsWith("V")) ? tag.substring(1) : tag;
+			return s.matches("[0-9][0-9.]*") ? s : null;
+		} catch (Exception ex) {
+			Log.d("Yonlendirmeden surum alinamadi: ", ex);
+			return null;
+		}
 	}
 
 	private static String oku(String adres) throws IOException {

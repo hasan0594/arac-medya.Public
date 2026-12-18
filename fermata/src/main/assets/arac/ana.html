@@ -190,6 +190,7 @@ function guncellemeBak() {
   const d = K.guncellemeDurumu ? K.guncellemeDurumu() : "";
   const s = document.getElementById("surum");
   let yazi = DURUM[d];
+  if (d === "hata" && !DAR && K.guncellemeHatasi && K.guncellemeHatasi()) yazi = K.guncellemeHatasi() + " · tekrar dokun";
   if (!yazi && d.startsWith("indiriliyor ")) yazi = (DAR ? "İndiriliyor %" : "Yeni sürüm indiriliyor %") + d.split(" ")[1];
   s.textContent = "v" + K.surum() + (yeni ? "" : (yazi ? " · " + yazi : (DAR ? " · Denetle" : " · Güncellemeleri denetle")));
   if (d === "denetleniyor" && !window.__den) { window.__den = setTimeout(() => { window.__den = null; guncellemeBak(); }, 2000); }
