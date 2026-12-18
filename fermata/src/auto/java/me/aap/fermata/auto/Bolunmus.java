@@ -1,0 +1,174 @@
+package me.aap.fermata.auto;
+
+import static android.view.ViewGroup.LayoutParams.MATCH_PARENT;
+import static me.aap.utils.ui.UiUtils.toPx;
+
+import android.annotation.SuppressLint;
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.SurfaceHolder;
+import android.view.SurfaceView;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.car.app.SurfaceContainer;
+
+import me.aap.fermata.R;
+import me.aap.utils.log.Log;
+
+/**
+ * Araç Medya: arabada bölünmüş ekran. Bizim ekranımız sola daralır, sağda telefonun ekranı
+ * görünür; sağ tarafa dokununca dokunuş telefona gider (Ayna ile aynı altyapı).
+ */
+final class Bolunmus {
+	private static final float SOL_PAY = 0.52f;
+	private static FrameLayout panel;
+	private static MirrorDisplay md;
+	private static SurfaceContainer sc;
+
+	private Bolunmus() {
+	}
+
+	static void kur(MainCarActivity a) {
+		BolunmusEkran.isleyici = () -> new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+			if (BolunmusEkran.acik) kapat(a);
+			else ac(a);
+		});
+	}
+
+	static void birak(MainCarActivity a) {
+		if (BolunmusEkran.acik) kapat(a);
+		BolunmusEkran.isleyici = null;
+	}
+
+	@SuppressLint("ClickableViewAccessibility")
+	private static void ac(MainCarActivity a) {
+		View ekran = a.findViewById(R.id.main_activity);
+		if (ekran == null || !(ekran.getParent() instanceof ViewGroup kok)) return;
+		Context ctx = a.getContext();
+		int w = kok.getWidth(), h = kok.getHeight();
+		if (w <= 0 || h <= 0) return;
+		int sol = Math.round(w * SOL_PAY), sag = w - sol;
+
+		ViewGroup.LayoutParams lp = ekran.getLayoutParams();
+		lp.width = sol;
+		ekran.setLayoutParams(lp);
+
+		md = MirrorDisplay.get();
+		panel = new FrameLayout(ctx) {
+			@Override
+			public boolean onTouchEvent(MotionEvent e) {
+				if (sc != null) md.setSurface(sc);
+				return md.motionEvent(e);
+			}
+		};
+		panel.setBackgroundColor(Color.BLACK);
+		panel.setLayoutParams(new FrameLayout.LayoutParams(sag, MATCH_PARENT));
+		panel.setTranslationX(sol);
+		SurfaceView s = new SurfaceView(ctx);
+		s.setLayoutParams(new FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT));
+		s.getHolder().addCallback(new SurfaceHolder.Callback() {
+			@Override
+			public void surfaceCreated(@NonNull SurfaceHolder hd) {
+				var r = hd.getSurfaceFrame();
+				sc = new SurfaceContainer(hd.getSurface(), r.width(), r.height(),
+						ctx.getResources().getDisplayMetrics().densityDpi);
+				if (md != null) md.setSurface(sc);
+			}
+
+			@Override
+			public void surfaceChanged(@NonNull SurfaceHolder hd, int f, int ww, int hh) {
+				sc = new SurfaceContainer(hd.getSurface(), ww, hh, ctx.getResources().getDisplayMetrics().densityDpi);
+				if (md != null) md.setSurface(sc);
+			}
+
+			@Override
+			public void surfaceDestroyed(@NonNull SurfaceHolder hd) {
+				if ((sc != null) && (md != null)) md.releaseSurface(sc);
+				sc = null;
+			}
+		});
+		panel.addView(s);
+		panel.addView(dugmeler(a));
+		// Sol ile sağı ayıran ince çizgi
+		View cizgi = new View(ctx);
+		cizgi.setBackgroundColor(0x553DDBC4);
+		cizgi.setLayoutParams(new FrameLayout.LayoutParams((int) toPx(ctx, 2), MATCH_PARENT));
+		panel.addView(cizgi);
+		kok.addView(panel);
+		BolunmusEkran.acik = true;
+		Log.i("Bolunmus ekran acildi");
+	}
+
+	private static void kapat(MainCarActivity a) {
+		View ekran = a.findViewById(R.id.main_activity);
+		if (ekran != null) {
+			ViewGroup.LayoutParams lp = ekran.getLayoutParams();
+			lp.width = MATCH_PARENT;
+			ekran.setLayoutParams(lp);
+		}
+		if (panel != null) {
+			if (panel.getParent() instanceof ViewGroup g) g.removeView(panel);
+			panel = null;
+		}
+		if (md != null) {
+			if (sc != null) md.releaseSurface(sc);
+			md.release();
+			md = null;
+		}
+		sc = null;
+		BolunmusEkran.acik = false;
+	}
+
+	/** Sağ panelin üstünde: telefonun ana ekranı, uygulamalar, geri ve kapat. */
+	private static View dugmeler(MainCarActivity a) {
+		Context ctx = a.getContext();
+		int b = (int) toPx(ctx, 40), p = (int) toPx(ctx, 8);
+		LinearLayout l = new LinearLayout(ctx);
+		l.setOrientation(LinearLayout.HORIZONTAL);
+		l.setPadding(p, p, p, p);
+		FrameLayout.LayoutParams flp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+				ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
+		l.setLayoutParams(flp);
+		l.addView(dugme(ctx, b, R.drawable.home, null, v -> MirrorActivity.onHomeButtonClick()));
+		l.addView(dugme(ctx, b, R.drawable.back, null, v -> MirrorActivity.onBackButtonClick()));
+		l.addView(dugme(ctx, b, 0, "✕", v -> kapat(a)));
+		return l;
+	}
+
+	private static View dugme(Context ctx, int b, int ikon, String yazi, View.OnClickListener tik) {
+		GradientDrawable bg = new GradientDrawable();
+		bg.setShape(GradientDrawable.OVAL);
+		bg.setColor(0xCC15203A);
+		View v;
+		if (ikon != 0) {
+			ImageView i = new ImageView(ctx);
+			i.setImageResource(ikon);
+			i.setColorFilter(Color.WHITE);
+			int ip = b / 4;
+			i.setPadding(ip, ip, ip, ip);
+			v = i;
+		} else {
+			TextView t = new TextView(ctx);
+			t.setText(yazi);
+			t.setTextColor(Color.WHITE);
+			t.setTextSize(18);
+			t.setGravity(Gravity.CENTER);
+			v = t;
+		}
+		v.setBackground(bg);
+		LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(b, b);
+		lp.setMarginStart(b / 5);
+		v.setLayoutParams(lp);
+		v.setOnClickListener(tik);
+		return v;
+	}
+}

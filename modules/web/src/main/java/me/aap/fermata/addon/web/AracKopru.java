@@ -191,6 +191,17 @@ class AracKopru {
 		me.aap.fermata.auto.Spektrum.birak();
 	}
 
+	/** Bölünmüş ekranı açar/kapatır. Telefonda (arabada değilken) false. */
+	@JavascriptInterface
+	public boolean bolunmus() {
+		return me.aap.fermata.auto.BolunmusEkran.degistir();
+	}
+
+	@JavascriptInterface
+	public boolean bolunmusAcik() {
+		return me.aap.fermata.auto.BolunmusEkran.acik;
+	}
+
 	/** Oynatıcıdaki geri düğmesi: videodan çıkıp kanal listesine döner. */
 	@JavascriptInterface
 	public void geri() {
