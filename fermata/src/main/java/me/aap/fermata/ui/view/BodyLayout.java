@@ -127,7 +127,11 @@ public class BodyLayout extends SplitLayout
 
 		gl.setLayoutParams(lp);
 		a.fireBroadcastEvent(MODE_CHANGED);
+		if (aracModDinleyici != null) aracModDinleyici.accept(this, mode);
 	}
+
+	/** Araç Medya: video ekranına kendi oynatıcı düğmelerimizi koymak için. */
+	public static java.util.function.BiConsumer<BodyLayout, Mode> aracModDinleyici;
 
 	public VideoView getVideoView() {
 		return findViewById(R.id.video_view);

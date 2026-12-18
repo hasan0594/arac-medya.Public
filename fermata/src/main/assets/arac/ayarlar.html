@@ -40,6 +40,7 @@
       <div class="satir"><div class="y"><p class="b">IPTV listem</p><p class="a">Kanal listesi ekle, sil ya da değiştir</p></div><button class="dg" type="button" data-h="iptv">Değiştir</button></div>
       <div class="satir"><div class="y"><p class="b">Türk Radyoları</p><p class="a">Her gün kendiliğinden yenilenir</p></div><button class="dg" type="button" onclick="location.replace('radyo.html')">Aç</button></div>
       <div class="satir"><div class="y"><p class="b">Favoriler</p><p class="a">Kanala ya da radyoya basılı tutunca eklenir</p></div><button class="dg" type="button" onclick="location.href='tv.html?k=fav'">Aç</button></div>
+      <div class="satir"><div class="y"><p class="b">Park sineması</p><p class="a">Araba giderken TV görüntüsü kapanır, ses devam eder</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Park sineması" data-y="parkSinema"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Ekran yansıtma</p><p class="a">Android Auto'da "Araç Medya Ayna"yı aç</p></div></div>
     </div>
     <div class="sutun">
@@ -67,12 +68,14 @@ temaSec();
 /* Sabah selamı ve kaldığı yerden başlat */
 function selamGoster() {
   const a = (K && K.selamAyar) ? json(K.selamAyar(), {}) : {};
-  document.querySelectorAll(".anahtar").forEach((b) => b.setAttribute("aria-checked", a[b.dataset.s] === false ? "false" : "true"));
+  document.querySelectorAll(".anahtar[data-s]").forEach((b) => b.setAttribute("aria-checked", a[b.dataset.s] === false ? "false" : "true"));
+  document.querySelectorAll(".anahtar[data-y]").forEach((b) => b.setAttribute("aria-checked", depoOku(b.dataset.y, "acik") === "kapali" ? "false" : "true"));
 }
 document.querySelectorAll(".anahtar").forEach((b) => b.addEventListener("click", () => {
   const v = b.getAttribute("aria-checked") !== "true";
   b.setAttribute("aria-checked", v ? "true" : "false");
-  if (K && K.selamAyarla) K.selamAyarla(b.dataset.s, v);
+  if (b.dataset.y) depoYaz(b.dataset.y, v ? "acik" : "kapali");
+  else if (K && K.selamAyarla) K.selamAyarla(b.dataset.s, v);
 }));
 document.getElementById("selamDene").onclick = () => { if (K && K.selamDene) K.selamDene(); };
 selamGoster();

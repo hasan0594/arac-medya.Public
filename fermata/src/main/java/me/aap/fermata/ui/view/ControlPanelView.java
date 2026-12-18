@@ -261,6 +261,15 @@ public class ControlPanelView extends ConstraintLayout
 		View fb = a.getFloatingButton();
 		int delay = getStartDelay();
 
+		if (aracGizli) {
+			// Araç Medya: video ekranında kendi oynatıcı düğmelerimiz var
+			fb.setVisibility(GONE);
+			if (info != null) info.setVisibility(GONE);
+			super.setVisibility(GONE);
+			checkPlaybackTimer(a);
+			return;
+		}
+
 		if (delay == 0) {
 			fb.setVisibility(GONE);
 			if (info != null) info.setVisibility(GONE);

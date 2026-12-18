@@ -152,6 +152,12 @@ class AracKopru {
 				me.aap.fermata.auto.SabahSelami.tetikle(ctx, a.getMediaSessionCallback(), a.getLib(), true)));
 	}
 
+	/** Oynatıcıdaki geri düğmesi: videodan çıkıp kanal listesine döner. */
+	@JavascriptInterface
+	public void geri() {
+		App.get().run(() -> MainActivityDelegate.getActivityDelegate(ctx).onSuccess(MainActivityDelegate::onBackPressed));
+	}
+
 	/** Favoriye ekler / çıkarır. */
 	@JavascriptInterface
 	public void favori(String id) {

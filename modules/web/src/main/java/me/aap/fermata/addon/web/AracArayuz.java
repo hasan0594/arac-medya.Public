@@ -83,7 +83,8 @@ final class AracArayuz {
 		}
 
 		private void uygula(FloatingButton fb) {
-			goster(fb, MainActivityDelegate.get(fb.getContext()).isVideoMode());
+			// Video ekranında kendi oynatıcı düğmelerimiz var; yüzen düğme hiç görünmez
+			goster(fb, false);
 		}
 
 		private void goster(FloatingButton fb, boolean g) {

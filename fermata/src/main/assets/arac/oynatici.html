@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Araç Medya oynatıcı</title>
+<link rel="stylesheet" href="ortak.css">
+<style>
+html,body{background:transparent!important;height:100%;overflow:hidden;user-select:none}
+#dokunma{position:fixed;inset:0}
+#kontroller{position:fixed;inset:0;pointer-events:none;transition:opacity .25s}
+#kontroller.gizli{opacity:0}
+#kontroller.gizli *{pointer-events:none!important}
+.ustbar{position:absolute;left:0;right:0;top:0;padding:18px 22px 40px;display:flex;align-items:center;gap:14px;background:linear-gradient(rgba(5,8,18,.88),rgba(5,8,18,0));pointer-events:auto}
+.ustbar .bas{flex:1;min-width:0}
+#ad{font-size:24px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#alt{font-size:15px;color:#C9D2E3}
+.yuv{border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:rgba(11,16,32,.72);flex:none}
+.ufak{width:56px;height:56px;border-radius:16px;background:rgba(21,32,58,.9)}
+#fav.acik{color:var(--kalp)}
+.orta{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;gap:56px;pointer-events:none}
+.orta .yuv{pointer-events:auto}
+.b96{width:96px;height:96px}
+.b124{width:124px;height:124px;background:var(--vurgu);color:var(--vurguYazi);padding:36px}
+.altbar{position:absolute;left:0;right:0;bottom:0;padding:44px 22px 20px;display:flex;align-items:center;gap:12px;background:linear-gradient(rgba(5,8,18,0),rgba(5,8,18,.9));pointer-events:auto}
+.altbar .etk{font-size:14px;color:#C9D2E3;font-weight:600;margin-right:4px;white-space:nowrap}
+#siradaki{display:flex;gap:10px;flex:1;min-width:0;overflow:hidden}
+#siradaki button{flex:none;border:0;border-radius:14px;background:rgba(21,32,58,.92);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;font-size:16px;font-weight:600;max-width:240px}
+#siradaki button span.a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kanallar{height:56px;border:0;border-radius:16px;background:rgba(21,32,58,.92);color:#fff;padding:0 20px;font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px;flex:none}
+#surus{position:fixed;inset:0;background:#0B1020;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px}
+#surus.acik{display:flex}
+#surus .not{width:120px;height:120px;border-radius:50%;background:var(--kart);display:flex;align-items:center;justify-content:center;color:var(--vurgu)}
+#surus h1{font-size:34px;font-weight:800}
+#surus p{font-size:19px;color:var(--soluk)}
+#surus .hiz{font-size:16px;color:var(--soluk)}
+#surus .kont{display:flex;gap:26px;margin-top:12px}
+#ipucu{position:fixed;left:50%;top:96px;transform:translateX(-50%);background:rgba(11,16,32,.9);color:#fff;border-radius:999px;padding:10px 18px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+#ipucu.acik{opacity:1}
+@media (max-height:560px){.b96{width:76px;height:76px}.b124{width:98px;height:98px;padding:28px}.orta{gap:40px}#siradaki button{max-width:180px}}
+@media (max-width:700px){#siradaki,.altbar .etk{display:none}.orta{gap:28px}}
+</style>
+</head>
+<body>
+<div id="dokunma"></div>
+<div id="kontroller">
+  <div class="ustbar">
+    <button class="yuv ufak" id="geri" type="button" aria-label="Geri"></button>
+    <span id="logo"></span>
+    <div class="bas"><p id="ad">—</p><p id="alt">Canlı</p></div>
+    <button class="yuv ufak" id="fav" type="button" aria-label="Favorilere ekle"></button>
+    <span class="saat" id="saatEl">--:--</span>
+  </div>
+  <div class="orta">
+    <button class="yuv b96" id="onceki" type="button" aria-label="Önceki kanal"></button>
+    <button class="yuv b124" id="oynat" type="button" aria-label="Oynat / durdur"></button>
+    <button class="yuv b96" id="sonraki" type="button" aria-label="Sonraki kanal"></button>
+  </div>
+  <div class="altbar">
+    <span class="etk">Sıradaki</span>
+    <div id="siradaki"></div>
+    <button class="kanallar" id="kanallar" type="button"></button>
+  </div>
+</div>
+<div id="surus" role="status">
+  <div class="not"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+  <h1>Sürüş modu: sadece ses</h1>
+  <p id="surusAd"></p>
+  <p>Araba durunca görüntü kendiliğinden geri gelecek.</p>
+  <p class="hiz" id="hiz"></p>
+  <div class="kont">
+    <button class="yuv b96" id="s-onceki" type="button" aria-label="Önceki kanal" style="background:var(--kart)"></button>
+    <button class="yuv b96" id="s-oynat" type="button" aria-label="Oynat / durdur" style="background:var(--vurgu);color:var(--vurguYazi);padding:22px"></button>
+    <button class="yuv b96" id="s-sonraki" type="button" aria-label="Sonraki kanal" style="background:var(--kart)"></button>
+  </div>
+</div>
+<div id="ipucu"></div>
+<script src="ortak.js"></script>
+<script>
+const $ = (i) => document.getElementById(i);
+$("geri").innerHTML = svg("geri", 28);
+$("onceki").innerHTML = svg("onceki", 36, true);
+$("sonraki").innerHTML = svg("sonraki", 36, true);
+$("s-onceki").innerHTML = svg("onceki", 34, true);
+$("s-sonraki").innerHTML = svg("sonraki", 34, true);
+$("kanallar").innerHTML = svg("ana", 22) + "Kanallar";
+
+/* ---------- düğmeler 4 saniye sonra gizlenir ---------- */
+let gizleZaman = null;
+function goster() {
+  $("kontroller").classList.remove("gizli");
+  clearTimeout(gizleZaman);
+  gizleZaman = setTimeout(() => $("kontroller").classList.add("gizli"), 4000);
+}
+$("dokunma").addEventListener("click", () => {
+  if ($("kontroller").classList.contains("gizli")) goster();
+  else { clearTimeout(gizleZaman); $("kontroller").classList.add("gizli"); }
+});
+document.querySelectorAll("#kontroller button").forEach((b) => b.addEventListener("click", goster));
+
+function ipucu(t) { const n = $("ipucu"); n.textContent = t; n.classList.add("acik"); clearTimeout(n._z); n._z = setTimeout(() => n.classList.remove("acik"), 1800); }
+
+/* ---------- çalan kanal ---------- */
+let son = null, caliyor = true;
+function bilgi() {
+  const c = calanBilgi();
+  if (!c.var) return;
+  caliyor = !!c.caliyor;
+  const ic = caliyor ? DURAKLAT_SVG : OYNAT_SVG;
+  $("oynat").innerHTML = ic; $("s-oynat").innerHTML = ic;
+  $("fav").innerHTML = svg("kalp", 26, !!c.fav);
+  $("fav").classList.toggle("acik", !!c.fav);
+  if (!son || son.id !== c.id) {
+    $("ad").textContent = temizAd(c.ad);
+    $("surusAd").textContent = temizAd(c.ad);
+    const l = $("logo"); l.innerHTML = ""; l.appendChild(logoKutu(c.ad, c.logo, 56, 12, 16));
+    siradaki(c);
+  }
+  son = c;
+}
+function siradaki(c) {
+  const kutu = $("siradaki"); kutu.innerHTML = "";
+  const l = json(depoOku("liste_tv", "[]"), []);
+  const i = l.findIndex((x) => x.id === c.id);
+  if (i < 0) return;
+  for (let n = 1; n <= 3 && n < l.length; n++) {
+    const x = l[(i + n) % l.length];
+    const b = document.createElement("button"); b.type = "button";
+    b.appendChild(logoKutu(x.ad, x.logo, 40, 10, 13));
+    const s = document.createElement("span"); s.className = "a"; s.textContent = temizAd(x.ad); b.appendChild(s);
+    b.onclick = () => { if (K) { K.cal(x.id); setTimeout(bilgi, 1200); } goster(); };
+    kutu.appendChild(b);
+  }
+}
+function oynatDurdur() { if (K) { K.kontrol(caliyor ? "duraklat" : "oynat"); setTimeout(bilgi, 400); } }
+$("oynat").onclick = oynatDurdur; $("s-oynat").onclick = oynatDurdur;
+const sonraki = () => { if (K) { K.kontrol("sonraki"); setTimeout(bilgi, 1200); } };
+const onceki = () => { if (K) { K.kontrol("onceki"); setTimeout(bilgi, 1200); } };
+$("sonraki").onclick = sonraki; $("s-sonraki").onclick = sonraki;
+$("onceki").onclick = onceki; $("s-onceki").onclick = onceki;
+$("fav").onclick = () => { if (K && son) { K.favori(son.id); ipucu(son.fav ? "Favorilerden çıkarıldı" : "Favorilere eklendi"); setTimeout(bilgi, 500); } };
+$("geri").onclick = () => { if (K) K.geri(); };
+$("kanallar").onclick = () => { if (K) K.geri(); };
+
+/* ---------- park sineması: giderken sadece ses ---------- */
+const HIZLI = 15, YAVAS = 5; // km/s
+let surus = false, deneme = false, hizliBas = 0, yavasBas = 0, izle = null, onceki_k = null;
+function surusAyarla(v) {
+  if (surus === v) return;
+  surus = v;
+  $("surus").classList.toggle("acik", v);
+  if (!v) goster();
+}
+function konum(p) {
+  if (depoOku("parkSinema", "acik") === "kapali") { surusAyarla(false); return; }
+  let hiz = p.coords.speed; // m/s, bazen boş gelir
+  if ((hiz === null || isNaN(hiz)) && onceki_k) {
+    const dt = (p.timestamp - onceki_k.timestamp) / 1000;
+    if (dt > 0) {
+      const R = 6371000, r = Math.PI / 180;
+      const a = Math.sin((p.coords.latitude - onceki_k.coords.latitude) * r / 2) ** 2 +
+        Math.cos(p.coords.latitude * r) * Math.cos(onceki_k.coords.latitude * r) * Math.sin((p.coords.longitude - onceki_k.coords.longitude) * r / 2) ** 2;
+      hiz = 2 * R * Math.asin(Math.sqrt(a)) / dt;
+    }
+  }
+  onceki_k = p;
+  if (hiz === null || isNaN(hiz)) return;
+  const kmh = hiz * 3.6, t = Date.now();
+  $("hiz").textContent = Math.round(kmh) + " km/s";
+  if (deneme) return;
+  if (kmh >= HIZLI) { yavasBas = 0; if (!hizliBas) hizliBas = t; if (t - hizliBas >= 3000) surusAyarla(true); }
+  else if (kmh <= YAVAS) { hizliBas = 0; if (!yavasBas) yavasBas = t; if (t - yavasBas >= 5000) surusAyarla(false); }
+}
+function izlemeBaslat() {
+  if (izle !== null || !navigator.geolocation) return;
+  izle = navigator.geolocation.watchPosition(konum, () => {}, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
+}
+function izlemeDurdur() { if (izle !== null) { navigator.geolocation.clearWatch(izle); izle = null; } }
+// Deneme: saate 1 saniye basılı tut, sürüş modu açılır/kapanır
+let basZ = null;
+$("saatEl").addEventListener("pointerdown", () => { basZ = setTimeout(() => { deneme = !surus; surusAyarla(!surus); ipucu(surus ? "Deneme: sürüş modu" : "Deneme bitti"); }, 1000); });
+["pointerup", "pointerleave", "pointercancel"].forEach((e) => $("saatEl").addEventListener(e, () => clearTimeout(basZ)));
+$("surus").addEventListener("click", (e) => { if (deneme && e.target === $("surus")) { deneme = false; surusAyarla(false); } });
+
+/* Java'dan çağrılır */
+window.yenile = function () { son = null; bilgi(); goster(); izlemeBaslat(); };
+window.kapandi = function () { izlemeDurdur(); deneme = false; surusAyarla(false); };
+
+yenile();
+setInterval(bilgi, 2000);
+</script>
+</body>
+</html>
