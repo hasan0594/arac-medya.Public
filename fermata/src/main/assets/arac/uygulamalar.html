@@ -79,7 +79,9 @@ function kutu(u, pinli) {
 function pinDegistir(u) {
   let p = pinler();
   if (p.includes(u.p)) { p = p.filter((x) => x !== u.p); bildir(u.a + " çıkarıldı"); }
-  else { p.push(u.p); bildir(u.a + " Araç uygulamalarına eklendi"); }
+  else { p.push(u.p); bildir(u.a + " Araç uygulamalarına ve ana ekrana eklendi"); }
+  const ub = json(depoOku("uygBilgi", "{}"), {}); if (p.includes(u.p)) ub[u.p] = { a: u.a, i: u.i || "" }; else delete ub[u.p];
+  try { depoYaz("uygBilgi", JSON.stringify(ub)); } catch (e) {}
   depoYaz("aracUygulamalari", JSON.stringify(p)); ciz();
 }
 function ciz() {

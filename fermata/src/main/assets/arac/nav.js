@@ -226,4 +226,17 @@
     if (son && son.ad) ekle("↺ " + son.ad, () => git(son.lat, son.lon, son.ad));
   }
   kisaCiz();
+
+  /* Ana ekrandan "#ev" (eve git) ya da "#ara" (adres ara) ile açılınca */
+  function hashBak() {
+    const h = location.hash.slice(1);
+    if (h === "ara") { setTimeout(() => g("nav-giris").focus(), 300); }
+    else if (h === "ev") {
+      const ev = json(depoOku("navEv", "null"), null);
+      if (!ev) { bilgi("Önce evdeyken \"Evi kaydet\"e bas"); setTimeout(() => bilgi(""), 3500); return; }
+      const dene = () => { if (konum) git(ev.lat, ev.lon, "Ev"); else setTimeout(dene, 700); };
+      dene();
+    }
+  }
+  window.addEventListener("hashchange", hashBak); hashBak();
 })();

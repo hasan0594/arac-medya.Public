@@ -110,10 +110,42 @@ body.gece .kart,body.gece .son{background:linear-gradient(155deg,rgba(255,255,25
   .kart b{font-size:15px}.kart small{display:none}.kart .ik{width:34px;height:34px}.kart .ok{display:none}
   .kart .araclar .ar{width:30px;height:30px}
 }
+.selam,.hizli,.altbar{display:none}
+.kart img.resim{width:100%;height:100%;object-fit:contain;border-radius:10px}
+/* ---------- Telefon (dik ekran): Mola gibi selam, iki sütun kart, hızlı düğmeler, alt çubuk ---------- */
 @media (max-width:700px) and (min-height:601px){
-  html,body{overflow:auto}.ekran{flex-direction:column;height:auto}
-  .son{width:auto;max-width:none;min-height:300px}
-  .kartlar{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:120px;overflow:visible}
+  html,body{overflow:hidden!important;height:100%}
+  .ekran{flex-direction:column;height:100vh!important;padding:14px 14px 0;gap:10px}
+  .sag{order:1;flex:1;min-height:0;gap:12px}
+  .bas{gap:10px;padding:4px 2px}
+  .selam{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.15}
+  .selam b{font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .selam span{font-size:13px;color:var(--soluk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .saatkutu{order:1;margin-left:0}.saatkutu .saat{font-size:22px}#tarih,#hava{display:none}
+  #b-bol{order:2}#b-ayar{order:3}.yuv.mik{order:4}
+  #b-yol,#b-surus{display:none}
+  .yuv{width:48px;height:48px}.yuv.mik{width:54px;height:54px}
+  .durumsatir{display:none}
+  .kartlar{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:156px;overflow-x:hidden;overflow-y:auto;scroll-snap-type:none;flex:1;min-height:0;gap:12px;padding-bottom:6px}
+  .kart{padding:14px}.kart b{font-size:19px}.kart small{font-size:13px}
+  .kart .ik{width:52px;height:52px;border-radius:14px}
+  .son{order:2;width:auto;max-width:none;min-width:0;min-height:0;flex-direction:row;align-items:center;padding:8px 10px;gap:10px;border-radius:18px;flex:none}
+  .son.bos-son{display:none}
+  .son .ust .rozet{display:none}.son .ust{order:4}
+  .son .gorsel{flex:none}
+  .son .gorsel .logo{width:52px!important;height:52px!important;font-size:16px!important;border-radius:12px!important}
+  .son .bos{width:52px;height:52px;border-radius:12px}
+  #canli{width:110px;height:auto}
+  .son>div:nth-child(3){flex:1;min-width:0}
+  .son h2{font-size:16px}.son .alt{font-size:12px}
+  .son .dug{gap:6px}.yd{width:40px;height:40px}.yd.ana{width:48px;height:48px;padding:13px}.kalpd{width:38px;height:38px}
+  .hizli{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;flex:none}
+  .hizli button{height:62px;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;color:#8AB4F8}
+  .hizli button span{width:46px;height:46px;border-radius:50%;border:2px solid rgba(138,180,248,.4);display:flex;align-items:center;justify-content:center;background:rgba(138,180,248,.1)}
+  .altbar{display:flex;align-items:center;justify-content:space-between;margin:10px 14px 12px;padding:6px 6px 6px 22px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);font-size:20px;font-weight:800;flex:none}
+  .altbar button{width:50px;height:50px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:transparent;color:#fff;display:flex;align-items:center;justify-content:center}
+  body{display:flex;flex-direction:column}
+  .ekran{flex:1;height:auto!important;min-height:0}
 }
 </style>
 <link rel="stylesheet" href="kokpit.css">
@@ -133,6 +165,7 @@ body.gece .kart,body.gece .son{background:linear-gradient(155deg,rgba(255,255,25
 
   <section class="sag">
     <div class="bas">
+      <div class="selam"><b id="selamYazi">Merhaba</b><span id="selamAlt"></span></div>
       <button class="yuv mik" type="button" data-h="ses" aria-label="Sesli komut"></button>
       <button class="yuv" type="button" aria-label="Bölünmüş ekran" id="b-bol"></button>
       <button class="yuv" type="button" data-git="ayarlar.html" aria-label="Ayarlar" id="b-ayar"></button>
@@ -142,8 +175,16 @@ body.gece .kart,body.gece .son{background:linear-gradient(155deg,rgba(255,255,25
     </div>
     <div class="durumsatir"><button id="surum" type="button">v…</button><button id="guncelle" type="button">Kur</button></div>
     <div class="kartlar" id="kartlar"></div>
+    <div class="hizli" id="hizli">
+      <button type="button" data-git="index.html#ev" aria-label="Eve git"></button>
+      <button type="button" data-git="index.html#yakin:Benzinlik" aria-label="Yakındaki benzinlikler"></button>
+      <button type="button" data-git="index.html#yakin:Otopark" aria-label="Yakındaki otoparklar"></button>
+      <button type="button" data-git="index.html#yakin:Şarj" aria-label="Yakındaki şarj istasyonları"></button>
+      <button type="button" data-git="index.html#yakin:Yemek" aria-label="Mola yerleri"></button>
+    </div>
   </section>
 </div>
+<div class="altbar" id="altbar"><span>Ana ekran</span><button type="button" id="altDuzen" aria-label="Kartları düzenle"></button></div>
 
 <div id="kForm" role="dialog" aria-label="Kısayol ekle">
   <div class="kutu">
@@ -170,6 +211,13 @@ const IK = {
   goz: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
   gozkapali: '<path d="M3 3l18 18"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17.8 17.8 0 0 1-3.2 4.2M6.6 6.6C3.7 8.5 2 12 2 12s3.5 7 10 7a10 10 0 0 0 5.4-1.6"/>',
   uyg: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><circle cx="17.5" cy="17.5" r="3.5"/>',
+  tarif: '<path d="M12 2 2 12l10 10 10-10z"/><path d="M9 13v-2h6"/><path d="m13 9 2 2-2 2"/>',
+  ev: '<path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/>',
+  yakit: '<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12M4 10h10"/><path d="M14 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3"/>',
+  pharf: '<path d="M8 20V4h5a4.5 4.5 0 0 1 0 9H8"/>',
+  sarj: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  kahve: '<path d="M4 8h12v5a6 6 0 0 1-12 0z"/><path d="M16 10h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M6 2v3M10 2v3M14 2v3"/><path d="M3 21h16"/>',
+  telefon: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 6h4M10 10h4M10 14h2"/>',
   arti: '<path d="M12 5v14M5 12h14"/>',
   kalem: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   eq: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
@@ -187,6 +235,13 @@ function bildir(t) {
 function ikon(ad, b, renk) { return '<svg width="' + (b || 24) + '" height="' + (b || 24) + '" viewBox="0 0 24 24" fill="none" stroke="' + (renk || "currentColor") + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IK[ad] + '</svg>'; }
 
 /* ---------- kartlar ---------- */
+function parkYazi() {
+  let p = null; try { p = JSON.parse(localStorage.getItem("park")); } catch (e) {}
+  if (!p || !p.zaman) return "Park yerini kaydet";
+  const dk = Math.round((Date.now() - p.zaman) / 60000);
+  return "Park: " + (dk < 60 ? dk + " dk önce" : dk < 1440 ? Math.round(dk / 60) + " sa. önce" : Math.round(dk / 1440) + " gün önce");
+}
+function uygBilgi() { return json(depoOku("uygBilgi", "{}"), {}); }
 const KARTLAR = [
   { id: "bol", ad: "Bölünmüş ekran", alt: "Araç Medya ve telefon yan yana", ik: "bol", renk: "#3DDBC4", f: bolunmusAc },
   { id: "uyg", ad: "Uygulamalar", alt: "Telefon uygulamaları yan yana", ik: "uyg", renk: "#7FD4FF", git: "uygulamalar.html" },
@@ -194,12 +249,13 @@ const KARTLAR = [
   { id: "radyo", ad: "Radyo", alt: "Türk Radyoları", ik: "radyo", renk: "#F2B65A", git: "radyo.html" },
   { id: "youtube", ad: "YouTube", alt: "Abonelikler ve arama", ik: "youtube", renk: "#FF6B6B", h: "youtube" },
   { id: "harita", ad: "Harita", alt: "Yakındakiler ve park", ik: "harita", renk: "#5BE3A0", git: "index.html" },
+  { id: "tarif", ad: "Yol tarifi", alt: "Ev ve kayıtlı yerler", ik: "tarif", renk: "#5BE3A0", git: "index.html#ara" },
   { id: "yol", ad: "Yol Kalkanı", alt: "Yol ve buzlanma", ik: "yol", renk: "#7FD4FF", git: "bolu.html" },
   { id: "fav", ad: "Favoriler", alt: "Kaydettiğin kanallar", ik: "kalp", renk: "#FF6FB5", git: "tv.html?k=fav" },
   { id: "muzik", ad: "Müzik", alt: "Telefondaki müzikler", ik: "muzik", renk: "#8AB4F8", h: "muzik" },
   { id: "ekolayzir", ad: "Ekolayzır", alt: "Ses ve bas ayarları", ik: "eq", renk: "#F2C14E", h: "ekolayzir" },
   { id: "surus", ad: "Sürüş", alt: "Sürüş puanın", ik: "surus", renk: "#8AB4F8", git: "index.html#surus" },
-  { id: "park", ad: "Park yerim", alt: "Arabayı nereye koydum", ik: "park", renk: "#81C995", git: "index.html#park" },
+  { id: "park", ad: "Arabam nerede?", alt: parkYazi(), ik: "park", renk: "#81C995", git: "index.html#park" },
   { id: "disney", ad: "Disney+", alt: "Tarayıcıda açılır", harf: "D+", renk: "#7DA8FF", h: "web", e: "https://www.disneyplus.com" },
   { id: "prime", ad: "Prime Video", alt: "Tarayıcıda açılır", harf: "prime", renk: "#5FC8FF", h: "web", e: "https://www.primevideo.com" },
   { id: "tabii", ad: "tabii", alt: "Tarayıcıda açılır", harf: "tabii", renk: "#FF8A65", h: "web", e: "https://www.tabii.com" },
@@ -211,7 +267,10 @@ const KARTLAR = [
 function kisayollar() { return json(depoOku("kisayollar", "[]"), []); }
 function duzen() { return json(depoOku("kartDuzen", "{}"), {}); }
 function tumKartlar() {
-  const l = KARTLAR.concat(kisayollar().map((k, i) => ({ id: "k" + k.no, ad: k.ad, alt: alanAdi(k.url), harf: kisalt(k.ad), renk: renk(k.ad), h: "web", e: k.url, kisayol: k.no })));
+  const ub = uygBilgi();
+  const l = KARTLAR.concat(kisayollar().map((k, i) => ({ id: "k" + k.no, ad: k.ad, alt: alanAdi(k.url), harf: kisalt(k.ad), renk: renk(k.ad), h: "web", e: k.url, kisayol: k.no,
+    resim: "https://www.google.com/s2/favicons?sz=128&domain=" + encodeURIComponent(alanAdi(k.url)) })))
+    .concat(json(depoOku("aracUygulamalari", "[]"), []).map((pk) => ({ id: "u" + pk, ad: (ub[pk] && ub[pk].a) || pk, alt: "Uygulama", resim: ub[pk] && ub[pk].i, harf: kisalt((ub[pk] && ub[pk].a) || pk), renk: "#7FD4FF", paket: pk })));
   const d = duzen(), sira = d.sira || [];
   l.sort((a, b) => { const x = sira.indexOf(a.id), y = sira.indexOf(b.id); return (x < 0 ? 999 : x) - (y < 0 ? 999 : y); });
   return l;
@@ -226,10 +285,16 @@ function kartlariCiz() {
     const sakli = gizli.includes(k.id);
     if (sakli && !duzenModu) return;
     const b = document.createElement("button"); b.type = "button"; b.className = "kart" + (sakli ? " sakli" : "") + (duzenModu ? " duzen" : "");
-    const ic = k.harf ? '<span class="harf" style="color:' + k.renk + '">' + k.harf + "</span>" : ikon(k.ik, 24, k.renk);
+    let ic = k.harf ? '<span class="harf" style="color:' + k.renk + '">' + k.harf + "</span>" : ikon(k.ik, 24, k.renk);
+    if (k.resim) ic = '<img class="resim" alt="">';
     b.innerHTML = '<span class="ik">' + ic + '</span><span class="ok">' + ikon("ok", 18) + "</span>" +
       (k.ik ? '<span class="su">' + ikon(k.ik, 120, "#fff") + "</span>" : "") + "<span><b></b><small></small></span>";
     b.querySelector("b").textContent = k.ad; b.querySelector("small").textContent = k.alt;
+    const im = b.querySelector("img.resim");
+    if (im) {
+      im.onerror = () => { const h = document.createElement("span"); h.className = "harf"; h.style.color = k.renk; h.textContent = k.harf || ""; im.replaceWith(h); };
+      im.src = k.resim;
+    }
     if (duzenModu) {
       const ar = document.createElement("span"); ar.className = "araclar";
       const dug = (yazi, etiket, f) => { const d = document.createElement("span"); d.className = "ar"; d.setAttribute("role", "button"); d.setAttribute("aria-label", etiket); d.innerHTML = yazi; d.onclick = (e) => { e.stopPropagation(); f(); }; ar.appendChild(d); };
@@ -239,7 +304,7 @@ function kartlariCiz() {
       if (k.kisayol) dug("✕", "Kısayolu sil", () => kisayolSil(k.kisayol));
       b.appendChild(ar);
     } else {
-      b.onclick = () => { if (k.f) k.f(); else if (k.git) location.href = k.git; else if (K) K.ac(k.h, k.e || ""); };
+      b.onclick = () => { if (k.f) k.f(); else if (k.paket) { if (K && K.uygulamaAc) K.uygulamaAc(k.paket, true); } else if (k.git) location.href = k.git; else if (K) K.ac(k.h, k.e || ""); };
     }
     kk.appendChild(b);
   });
@@ -276,6 +341,10 @@ $("kKaydet").onclick = () => {
   $("kForm").classList.remove("acik"); kartlariCiz(); bildir(ad + " eklendi");
 };
 kartlariCiz();
+// Telefon görünümü: hızlı düğmeler ve alt çubuktaki düzenle
+["ev", "yakit", "pharf", "sarj", "kahve"].forEach((n, i) => { $("hizli").children[i].innerHTML = "<span>" + ikon(n, 24, "#8AB4F8") + "</span>"; });
+$("altDuzen").innerHTML = ikon("kalem", 22, "#fff");
+$("altDuzen").onclick = () => { duzenModu = !duzenModu; kartlariCiz(); if (duzenModu) { bildir("Oklarla taşı, gözle gizle"); const k = $("kartlar"); k.scrollTop = k.scrollHeight; } };
 document.querySelectorAll("[data-git]").forEach((b) => b.addEventListener("click", () => { location.href = b.dataset.git; }));
 document.querySelectorAll("[data-h]").forEach((b) => b.addEventListener("click", () => { if (K) K.ac(b.dataset.h, b.dataset.e || ""); }));
 document.querySelector(".mik").innerHTML = svg("mik", 26);
@@ -283,7 +352,14 @@ $("b-bol").innerHTML = ikon("bol", 24); $("b-bol").onclick = bolunmusAc;
 $("b-ayar").innerHTML = ikon("ayarlar", 24); $("b-yol").innerHTML = ikon("yol", 24); $("b-surus").innerHTML = ikon("surus", 24);
 
 /* ---------- tarih ve hava ---------- */
-function tarih() { $("tarih").textContent = new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "short", weekday: "short" }); }
+let havaYazi = "";
+function tarih() {
+  const s = new Date();
+  $("tarih").textContent = s.toLocaleDateString("tr-TR", { day: "numeric", month: "short", weekday: "short" });
+  const h = s.getHours();
+  $("selamYazi").textContent = h >= 5 && h < 11 ? "Günaydın" : h < 17 && h >= 11 ? "İyi günler" : h >= 17 && h < 22 ? "İyi akşamlar" : "İyi geceler";
+  $("selamAlt").textContent = s.toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long" }) + (havaYazi ? " · " + havaYazi : "");
+}
 tarih(); setInterval(tarih, 60000);
 const KOD = { 0: "açık", 1: "az bulutlu", 2: "parçalı bulutlu", 3: "kapalı", 45: "sis", 48: "sis", 51: "çisenti", 53: "çisenti", 55: "çisenti",
   61: "yağmur", 63: "yağmur", 65: "kuvvetli yağmur", 66: "donan yağmur", 67: "donan yağmur", 71: "kar", 73: "kar", 75: "yoğun kar", 77: "kar",
@@ -292,7 +368,8 @@ function hava(lat, lon) {
   fetch("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current=temperature_2m,weather_code&daily=sunrise,sunset&forecast_days=1&timezone=auto")
     .then((r) => r.json()).then((v) => {
       if (v.daily && v.daily.sunrise) { depoYaz("gunes", JSON.stringify({ gun: new Date().toDateString(), dogus: v.daily.sunrise[0], batis: v.daily.sunset[0] })); temaGuncelle(); }
-      $("hava").textContent = Math.round(v.current.temperature_2m) + "° " + (KOD[v.current.weather_code] || "");
+      havaYazi = Math.round(v.current.temperature_2m) + "° " + (KOD[v.current.weather_code] || "");
+      $("hava").textContent = havaYazi; tarih();
     }).catch(() => {});
 }
 if (navigator.geolocation) navigator.geolocation.getCurrentPosition((p) => hava(p.coords.latitude, p.coords.longitude), () => {}, { maximumAge: 15 * 60 * 1000, timeout: 20000 });
@@ -310,6 +387,7 @@ function sonGuncelle() {
   $("rozetYazi").textContent = caliyor ? "ÇALIYOR" : "SON";
   $("oynat").innerHTML = caliyor ? DURAKLAT_SVG : OYNAT_SVG;
   $("kalp").innerHTML = svg("kalp", 22, !!(c && c.fav)); $("kalp").classList.toggle("acik", !!(c && c.fav));
+  $("son").classList.toggle("bos-son", !c);
   if (!c) return;
   $("sonAlt").textContent = c.video ? "Canlı TV" : (c.alt || "Radyo");
   const canli = !!(simdi.var && simdi.video && K && K.mini && K.videoArka && K.videoArka());

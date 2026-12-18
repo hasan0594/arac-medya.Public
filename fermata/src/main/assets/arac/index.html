@@ -401,7 +401,17 @@ async function havaGetir() {
 // ---------- başlat ----------
 haritaKur(); konumBasla(); parkGoster(); gecmisGoster();
 // Ana ekrandan "#park", "#surus" gibi bir sekmeyle açılınca o sekmeye geç
-function sekmeAc() { const h = location.hash.slice(1); const b = document.querySelector('nav button[data-s="' + h + '"]'); if (b) b.click(); }
+function sekmeAc() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith("yakin:")) {
+    // Ana ekrandaki hızlı düğmeler: "#yakin:Benzinlik" gibi; konum gelince aranır
+    document.querySelector('nav button[data-s="yakin"]').click();
+    const ad = h.slice(6), kb = [...document.querySelectorAll("#kategoriler button")].find((x) => x.textContent === ad);
+    if (kb) { const dene = () => { if (konum) kb.click(); else setTimeout(dene, 700); }; dene(); }
+    return;
+  }
+  const b = document.querySelector('nav button[data-s="' + h + '"]'); if (b) b.click();
+}
 window.addEventListener("hashchange", sekmeAc); sekmeAc();
 setInterval(() => { surusGoster(); if ($("park").classList.contains("acik")) parkGoster(); }, 5000);
 window.addEventListener("pagehide", () => { if (yolculuk) yolculukBitir(); });
