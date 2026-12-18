@@ -402,7 +402,7 @@ async function havaGetir() {
 haritaKur(); konumBasla(); parkGoster(); gecmisGoster();
 // Ana ekrandan "#park", "#surus" gibi bir sekmeyle açılınca o sekmeye geç
 function sekmeAc() {
-  const h = decodeURIComponent(location.hash.slice(1));
+  const h = decodeURIComponent(location.hash.slice(1)).replace(/~\d+$/, "");
   if (h.startsWith("yakin:")) {
     // Ana ekrandaki hızlı düğmeler: "#yakin:Benzinlik" gibi; konum gelince aranır
     document.querySelector('nav button[data-s="yakin"]').click();

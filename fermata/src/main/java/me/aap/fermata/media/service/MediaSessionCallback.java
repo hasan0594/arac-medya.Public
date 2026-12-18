@@ -639,7 +639,13 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 				Log.i("Playing media from search: " + id);
 				onPlayFromMediaId(id, null);
 			} else {
-				Log.i("No media found for query: " + query + ". Playing last item");
+				// Araç Medya: Google Asistan'dan gelen "Kral Pop çal" gibi aramalar kanal/radyo adıyla bulunur
+				MediaLib lib = getMediaLib();
+				new Thread(() -> {
+					PlayableItem p = me.aap.fermata.auto.KanalBulucu.bul(lib, query);
+					if (p != null) App.get().run(() -> onPlayFromMediaId(p.getId(), null));
+					else Log.i("No media found for query: " + query);
+				}, "AracArama").start();
 			}
 		});
 	}

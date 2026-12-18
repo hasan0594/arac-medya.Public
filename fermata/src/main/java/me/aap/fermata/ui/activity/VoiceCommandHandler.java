@@ -156,6 +156,10 @@ class VoiceCommandHandler {
 			return true;
 		}
 
+		// Araç Medya: Türkçe navigasyon ("eve götür", "Abant'a götür", "en yakın benzinlik") ve
+		// adıyla kanal / radyo açma ("Power FM aç", "Kral Pop radyosunu çal")
+		if (me.aap.fermata.auto.AracSesli.isle(activity, cmd)) return true;
+
 		MediaSessionCallback cb = activity.getMediaSessionCallback();
 		MediaEngineManager mgr = cb.getEngineManager();
 		MediaEngine eng;

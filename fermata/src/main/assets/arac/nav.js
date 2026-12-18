@@ -228,8 +228,34 @@
   kisaCiz();
 
   /* Ana ekrandan "#ev" (eve git) ya da "#ara" (adres ara) ile açılınca */
+  // Sesli komut: "Abant'a götür" -> en uygun sonucu bul, rotayı göster ve 4 sn sonra başlat
+  async function sesliGit(q) {
+    const hb = document.querySelector('nav button[data-s="harita"]'); if (hb) hb.click();
+    bilgi(q + " aranıyor…");
+    const bekle = () => new Promise((r) => { const d = () => konum ? r() : setTimeout(d, 600); d(); });
+    await bekle();
+    const dene = async (s) => {
+      const r = await fetch(PHOTON + "?limit=5&q=" + encodeURIComponent(s) + "&lat=" + konum.lat + "&lon=" + konum.lon);
+      const j = await r.json(); return (j.features || [])[0];
+    };
+    let f = null;
+    try { f = await dene(q); if (!f && q.length > 5) f = await dene(q.replace(/(n[ıiuü]n|[ıiuü]n|[ıiuü])$/, "")); } catch (e) {}
+    if (!f) { bilgi("\"" + q + "\" bulunamadı"); soyle(q + " bulunamadı"); setTimeout(() => bilgi(""), 4000); return; }
+    const p = f.properties || {}, c = f.geometry.coordinates;
+    const ad = p.name || [p.street, p.housenumber].filter(Boolean).join(" ") || p.city || q;
+    await git(c[1], c[0], ad);
+    if (!rota) return;
+    soyle(ad + ", " + mYazi(rota.toplamM).replace(" km", " kilometre").replace(" m", " metre") + ", " + sureYazi(rota.toplamSn).replace(" dk", " dakika").replace(" sa ", " saat ") + ". Rota başlıyor.");
+    g("on-basla").textContent = "Başlat (4)";
+    let n = 4; const z = setInterval(() => {
+      if (g("nav-onizle").hidden) { clearInterval(z); g("on-basla").textContent = "Başlat"; return; }
+      if (--n <= 0) { clearInterval(z); g("on-basla").textContent = "Başlat"; baslat(); } else g("on-basla").textContent = "Başlat (" + n + ")";
+    }, 1000);
+  }
+
   function hashBak() {
-    const h = location.hash.slice(1);
+    const h = decodeURIComponent(location.hash.slice(1)).replace(/~\d+$/, "");
+    if (h.startsWith("git:")) { sesliGit(h.slice(4)); return; }
     if (h === "ara") { setTimeout(() => g("nav-giris").focus(), 300); }
     else if (h === "ev") {
       const ev = json(depoOku("navEv", "null"), null);

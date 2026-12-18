@@ -37,7 +37,16 @@ public class AracFragment extends WebBrowserFragment {
 		// Kanal ve radyo logoları çoğu zaman http adreslerinde
 		webView.getSettings().setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
 		webView.addJavascriptInterface(new AracKopru(ctx, webView), "AracMedya");
-		webView.loadUrl(addon.getLastUrl());
+		String bek = (getFragmentId() == me.aap.fermata.R.id.arac_fragment) ? me.aap.fermata.auto.AracSesli.bekleyen : null;
+		if (bek != null) me.aap.fermata.auto.AracSesli.bekleyen = null;
+		webView.loadUrl((bek != null) ? AracAddon.START_URL + "#" + komutHash(bek) : addon.getLastUrl());
+		if (getFragmentId() == me.aap.fermata.R.id.arac_fragment) {
+			// Sesli komutla navigasyon: "#ev", "#git:abant", "#yakin:Benzinlik"
+			me.aap.fermata.auto.AracSesli.haritaKomutu = k -> {
+				FermataWebView v = getWebView();
+				if (v != null) v.loadUrl(AracAddon.START_URL + "#" + komutHash(k));
+			};
+		}
 		MainActivityDelegate.getActivityDelegate(ctx).onSuccess(this::registerListeners);
 	}
 
@@ -101,6 +110,11 @@ public class AracFragment extends WebBrowserFragment {
 			return true;
 		}
 		return super.onBackPressed();
+	}
+
+	/** Aynı komut art arda verilince de sayfa haberdar olsun diye sonuna zaman eklenir. */
+	private static String komutHash(String k) {
+		return android.net.Uri.encode(k, ":") + "~" + System.currentTimeMillis();
 	}
 
 	public static boolean videoArkaPlan(android.content.Context c) {
