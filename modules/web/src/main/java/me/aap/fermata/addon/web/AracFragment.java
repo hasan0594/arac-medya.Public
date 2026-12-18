@@ -62,10 +62,28 @@ public class AracFragment extends WebBrowserFragment {
 		return AracArayuz.BUTON;
 	}
 
-	/** TV kanalları bu ekranın üstünde tam ekran oynar. */
+	/**
+	 * Radyo gibi uzantısız M3U yayınları Fermata'da "video" sayılır; bizim ekranlarımızda bunlar
+	 * ses olarak çalar. Sadece TV kanalları ve gerçek video dosyaları tam ekran açılır.
+	 */
+	static boolean videoMu(me.aap.fermata.media.lib.MediaLib.PlayableItem i) {
+		if ((i == null) || !i.isVideo()) return false;
+		return !(i.getId().startsWith(me.aap.fermata.media.lib.M3uTrackItem.SCHEME + ":") && i.isStream());
+	}
+
+	/** TV kanalları bu ekranın üstünde tam ekran oynar; radyo çalarken ekran değişmez. */
 	@Override
 	public boolean isVideoModeSupported() {
-		return true;
+		try {
+			var a = getActivityDelegate();
+			var i = a.getMediaServiceBinder().getCurrentItem();
+			if ((i == null) || videoMu(i)) return true;
+			// TV'den radyoya geçildiyse tam ekran videodan çık
+			if (!a.getBody().isFrameMode()) a.getBody().setMode(BodyLayout.Mode.FRAME);
+			return false;
+		} catch (Exception ex) {
+			return true;
+		}
 	}
 
 	@Override

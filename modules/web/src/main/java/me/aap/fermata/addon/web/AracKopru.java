@@ -97,11 +97,11 @@ class AracKopru {
 		if (out.length() >= 8000) return;
 		if (i instanceof MediaLib.PlayableItem p) {
 			JSONObject o = new JSONObject();
-			o.put("id", p.getId()).put("ad", p.getName()).put("video", p.isVideo());
+			o.put("id", p.getId()).put("ad", p.getName()).put("video", AracFragment.videoMu(p));
 			String g = grup, alt = "", logo = null;
 			if (p instanceof M3uTrackItem m) {
 				logo = m.aracLogo();
-				if (!p.isVideo()) {
+				if (!AracFragment.videoMu(p)) {
 					if ((m.aracAlbum() != null) && !m.aracAlbum().isEmpty()) g = m.aracAlbum();
 					if (m.aracArtist() != null) alt = m.aracArtist();
 				}
@@ -123,7 +123,7 @@ class AracKopru {
 		App.get().run(() -> MainActivityDelegate.getActivityDelegate(ctx).onSuccess(a ->
 				a.getLib().getItem(id).main().onSuccess(i -> {
 					if (!(i instanceof MediaLib.PlayableItem p)) return;
-					if (p.isVideo()) a.getBody().playItem(p);
+					if (AracFragment.videoMu(p)) a.getBody().playItem(p);
 					else a.getMediaServiceBinder().playItem(p);
 				})));
 	}
@@ -181,7 +181,7 @@ class AracKopru {
 			String alt = ((md != null) && (md.getSubtitle() != null)) ? md.getSubtitle().toString() : "";
 			String logo = (i instanceof M3uTrackItem m) ? m.aracLogo() : null;
 			return o.put("var", true).put("ad", ad).put("alt", alt).put("caliyor", b.isPlaying())
-					.put("id", i.getId()).put("video", i.isVideo()).put("logo", (logo == null) ? "" : logo)
+					.put("id", i.getId()).put("video", AracFragment.videoMu(i)).put("logo", (logo == null) ? "" : logo)
 					.put("fav", a.getLib().getFavorites().isFavoriteItem(i)).toString();
 		});
 		App.get().run(t);
