@@ -39,7 +39,11 @@ public class AudioEffects {
 		supported = s;
 	}
 
+	/** Araç Medya: müzikle hareket eden ışıklar için son çalan ses oturumu. */
+	public static volatile int aracSonOturum;
+
 	private AudioEffects(int priority, int audioSessionId) {
+		aracSonOturum = audioSessionId;
 		equalizer = supported(EQUALIZER) ? new Equalizer(priority, audioSessionId) : null;
 		virtualizer = SDK_INT < VANILLA_ICE_CREAM && supported(VIRTUALIZER) ?
 				new Virtualizer(priority, audioSessionId) : null;

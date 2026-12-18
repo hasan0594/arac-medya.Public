@@ -173,6 +173,24 @@ class AracKopru {
 		}, "Il").start();
 	}
 
+	/** Müzikle hareket eden ışıklar: 24 bant, 0-100; kullanılamıyorsa "null". */
+	@JavascriptInterface
+	public String spektrum() {
+		int[] v = me.aap.fermata.auto.Spektrum.oku();
+		if (v == null) return "null";
+		StringBuilder sb = new StringBuilder("[");
+		for (int i = 0; i < v.length; i++) {
+			if (i > 0) sb.append(',');
+			sb.append(v[i]);
+		}
+		return sb.append(']').toString();
+	}
+
+	@JavascriptInterface
+	public void spektrumBirak() {
+		me.aap.fermata.auto.Spektrum.birak();
+	}
+
 	/** Oynatıcıdaki geri düğmesi: videodan çıkıp kanal listesine döner. */
 	@JavascriptInterface
 	public void geri() {

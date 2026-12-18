@@ -7,54 +7,54 @@
 <link rel="stylesheet" href="ortak.css">
 <link rel="stylesheet" href="ray.css">
 <style>
-.sayfa{height:100vh;min-height:0;overflow:hidden;flex-direction:row;gap:26px}
-.sol{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px}
-.orta{flex:1;min-height:0;display:flex;align-items:center;gap:34px}
-#logo{flex:none}
-.bilgi{display:flex;flex-direction:column;gap:12px;min-width:0}
-.canli{font-size:14px;color:var(--vurgu);font-weight:700;letter-spacing:.08em}
-#ad{font-size:50px;font-weight:800;letter-spacing:-0.03em;line-height:1.05;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-#alt{font-size:20px;color:var(--soluk)}
-.dalga{display:flex;align-items:flex-end;gap:5px;height:56px}
-.dalga i{width:8px;border-radius:4px;background:var(--vurgu);height:20%;animation:d 1.1s ease-in-out infinite alternate}
-.dalga i:nth-child(2n){animation-duration:.8s}.dalga i:nth-child(3n){animation-duration:1.4s}.dalga i:nth-child(5n){animation-duration:.65s}
-body.durdu .dalga i{animation:none;height:12%;opacity:.5}
-@keyframes d{from{height:15%}to{height:100%}}
-@media (prefers-reduced-motion:reduce){.dalga i{animation:none;height:50%}}
-.kontrol{display:flex;align-items:center;gap:22px;flex:none}
-.yd{width:84px;height:84px;border:0;border-radius:50%;background:var(--kart);color:var(--yazi);display:flex;align-items:center;justify-content:center}
-.yd.ana{width:108px;height:108px;background:var(--vurgu);color:var(--vurguYazi);padding:30px}
-#fav{width:72px;height:72px}
-#fav.acik{color:var(--kalp)}
+html,body{height:100%;overflow:hidden;background:#05070F}
+#isik{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.sayfa{position:relative;z-index:1;height:100vh;min-height:0;overflow:hidden;flex-direction:row;gap:24px;background:transparent}
+.sol{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.ust .bas p{font-size:15px;color:rgba(238,242,250,.7);font-weight:600;letter-spacing:.04em}
+.cam{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.geri{background:rgba(255,255,255,.08)}
+.orta{flex:1;min-height:0;display:flex;align-items:center;gap:40px}
+#halka{position:relative;flex:none;display:flex;align-items:center;justify-content:center}
+#logo .logo{box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.bilgi{display:flex;flex-direction:column;gap:10px;min-width:0}
+.rozet{align-self:flex-start;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.14em;color:#fff;background:rgba(255,46,154,.22);border:1px solid rgba(255,46,154,.55);border-radius:999px;padding:6px 12px}
+.rozet i{width:8px;height:8px;border-radius:50%;background:#FF2E9A;box-shadow:0 0 10px #FF2E9A;animation:nabiz 1.2s ease-in-out infinite}
+body.durdu .rozet{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
+body.durdu .rozet i{animation:none;background:#9AA6BF;box-shadow:none}
+@keyframes nabiz{50%{opacity:.35;transform:scale(.7)}}
+#ad{font-size:56px;font-weight:800;letter-spacing:-0.035em;line-height:1.02;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-shadow:0 4px 30px rgba(0,0,0,.4)}
+#alt{font-size:19px;color:rgba(238,242,250,.72)}
+.kontrol{display:flex;align-items:center;gap:20px;flex:none}
+.yd{width:78px;height:78px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.yd.ana{width:104px;height:104px;border:0;color:#0B1020;padding:30px;background:linear-gradient(135deg,#3DDBC4,#7C8CFF 55%,#FF2E9A);box-shadow:0 10px 40px rgba(61,219,196,.35)}
+#fav{width:66px;height:66px}
+#fav.acik{color:#FF6FB5;border-color:rgba(255,111,181,.6)}
 .bosluk{flex:1}
-.sag{width:300px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;flex:none}
-.sag .baslik{font-size:15px;color:var(--soluk);font-weight:600;padding:14px 4px 4px}
-.sag button{border:0;border-radius:16px;background:var(--kart);color:var(--yazi);display:flex;align-items:center;gap:12px;padding:10px 14px;text-align:left;font-size:16px;font-weight:600;min-height:64px;flex:none}
+.sag{width:290px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;flex:none;padding:4px 2px}
+.sag .baslik{font-size:14px;color:rgba(238,242,250,.65);font-weight:700;letter-spacing:.08em;padding:10px 4px 2px}
+.sag button{border-radius:18px;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 14px;text-align:left;font-size:16px;font-weight:600;min-height:64px;flex:none}
 .sag button span.a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:900px){.sag{display:none}}
-@media (max-height:560px){#ad{font-size:36px}.yd{width:64px;height:64px}.yd.ana{width:80px;height:80px;padding:22px}#fav{width:56px;height:56px}.orta{gap:24px}}
-@media (max-width:700px){
-  .orta{flex-direction:column;align-items:flex-start;gap:18px}
-  #ad{font-size:32px}
-  .yd{width:64px;height:64px}.yd.ana{width:84px;height:84px;padding:24px}#fav{width:58px;height:58px}
-}
+@media (max-height:560px){#ad{font-size:38px}.yd{width:62px;height:62px}.yd.ana{width:80px;height:80px;padding:22px}#fav{width:54px;height:54px}.orta{gap:26px}}
+@media (max-width:700px){.orta{flex-direction:column;align-items:flex-start;gap:16px}#ad{font-size:32px}.yd{width:60px;height:60px}.yd.ana{width:80px;height:80px;padding:22px}}
 </style>
 </head>
 <body data-ray="radyo">
+<canvas id="isik" aria-hidden="true"></canvas>
 <div class="sayfa">
   <section class="sol">
     <header class="ust">
       <button class="geri" id="geri" type="button" aria-label="Geri"></button>
-      <p class="bas" style="font-size:16px;color:var(--soluk);font-weight:600">Türk Radyoları</p>
+      <div class="bas"><p>TÜRK RADYOLARI</p></div>
       <span class="saat">--:--</span>
     </header>
     <div class="orta">
-      <span id="logo"></span>
+      <div id="halka"><span id="logo"></span></div>
       <div class="bilgi">
-        <p class="canli" id="durum">CANLI YAYIN</p>
+        <span class="rozet" id="durum"><i></i>CANLI</span>
         <h1 id="ad">—</h1>
         <p id="alt"></p>
-        <div class="dalga" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </div>
     </div>
     <div class="kontrol">
@@ -65,59 +65,149 @@ body.durdu .dalga i{animation:none;height:12%;opacity:.5}
       <button class="yd" id="fav" type="button" aria-label="Favorilere ekle"></button>
     </div>
   </section>
-  <aside class="sag" id="diger"><p class="baslik">Diğer istasyonlar</p></aside>
+  <aside class="sag" id="diger"><p class="baslik">DİĞER İSTASYONLAR</p></aside>
 </div>
 <script src="ortak.js"></script>
 <script src="tvlogolar.js"></script>
 <script>
-const KB = Math.round(Math.max(140, Math.min(300, window.innerHeight * 0.42, window.innerWidth < 700 ? 200 : 300)));
-document.getElementById("geri").innerHTML = svg("geri", 26);
-document.getElementById("onceki").innerHTML = svg("onceki", 32, true);
-document.getElementById("sonraki").innerHTML = svg("sonraki", 32, true);
-document.getElementById("fav").innerHTML = svg("kalp", 28);
-document.getElementById("geri").onclick = () => { if (history.length > 1) history.back(); else location.replace("radyo.html"); };
+const $ = (i) => document.getElementById(i);
+const LB = () => Math.round(Math.max(120, Math.min(260, window.innerHeight * 0.36, window.innerWidth < 700 ? 170 : 260)));
+$("geri").innerHTML = svg("geri", 26);
+$("onceki").innerHTML = svg("onceki", 30, true);
+$("sonraki").innerHTML = svg("sonraki", 30, true);
+$("geri").onclick = () => { if (history.length > 1) history.back(); else location.replace("radyo.html"); };
 
-let son = null, caliyor = false;
+let son = null, caliyor = false, istasyonRengi = "#5B3FD0";
 function guncelle() {
   const c = calanBilgi();
-  if (!c.var) { document.getElementById("ad").textContent = "Şu an bir şey çalmıyor"; document.getElementById("alt").textContent = ""; document.body.classList.add("durdu"); return; }
+  if (!c.var) { $("ad").textContent = "Şu an bir şey çalmıyor"; $("alt").textContent = ""; caliyor = false; document.body.classList.add("durdu"); return; }
   caliyor = !!c.caliyor;
   document.body.classList.toggle("durdu", !caliyor);
-  document.getElementById("durum").textContent = caliyor ? "CANLI YAYIN" : "DURAKLATILDI";
-  document.getElementById("oynat").innerHTML = caliyor ? DURAKLAT_SVG : OYNAT_SVG;
-  document.getElementById("fav").classList.toggle("acik", !!c.fav);
-  document.getElementById("fav").innerHTML = svg("kalp", 28, !!c.fav);
+  $("durum").lastChild.textContent = caliyor ? "CANLI" : "DURAKLATILDI";
+  $("oynat").innerHTML = caliyor ? DURAKLAT_SVG : OYNAT_SVG;
+  $("fav").classList.toggle("acik", !!c.fav);
+  $("fav").innerHTML = svg("kalp", 26, !!c.fav);
   if (!son || son.id !== c.id) {
-    document.getElementById("ad").textContent = temizAd(c.ad);
-    const l = document.getElementById("logo");
-    l.innerHTML = ""; l.appendChild(logoKutu(c.ad, c.logo, KB, KB / 7.5, KB / 3.2));
+    $("ad").textContent = temizAd(c.ad);
+    istasyonRengi = renk(c.ad);
+    const b = LB(), l = $("logo");
+    l.innerHTML = ""; l.appendChild(logoKutu(c.ad, c.logo, b, b * 0.22, b / 3.2));
+    const h = $("halka"); h.style.width = h.style.height = Math.round(b * 1.62) + "px";
     digerleri(c);
   }
-  document.getElementById("alt").textContent = c.alt || "";
+  $("alt").textContent = c.alt || "";
   son = c;
 }
 function digerleri(c) {
-  const kutu = document.getElementById("diger");
+  const kutu = $("diger");
   kutu.querySelectorAll("button").forEach((b) => b.remove());
   const l = json(depoOku("liste_radyo", "[]"), []);
   if (!l.length) return;
-  let i = l.findIndex((x) => x.id === c.id);
-  const secim = [];
-  for (let n = 1; secim.length < 6 && n < l.length; n++) secim.push(l[((i < 0 ? 0 : i) + n) % l.length]);
-  secim.forEach((x) => {
-    const b = document.createElement("button"); b.type = "button";
+  const i = l.findIndex((x) => x.id === c.id);
+  for (let n = 1; n <= 6 && n < l.length; n++) {
+    const x = l[((i < 0 ? 0 : i) + n) % l.length];
+    const b = document.createElement("button"); b.type = "button"; b.className = "cam";
     b.appendChild(logoKutu(x.ad, x.logo, 44, 12, 14));
     const s = document.createElement("span"); s.className = "a"; s.textContent = temizAd(x.ad); b.appendChild(s);
     b.onclick = () => { if (K) { K.cal(x.id); setTimeout(guncelle, 900); } };
     kutu.appendChild(b);
+  }
+}
+$("oynat").onclick = () => { if (K) { K.kontrol(caliyor ? "duraklat" : "oynat"); setTimeout(guncelle, 400); } };
+$("sonraki").onclick = () => { if (K) { K.kontrol("sonraki"); setTimeout(guncelle, 900); } };
+$("onceki").onclick = () => { if (K) { K.kontrol("onceki"); setTimeout(guncelle, 900); } };
+$("fav").onclick = () => { if (K && son) { K.favori(son.id); setTimeout(guncelle, 500); } };
+
+/* ---------- müzikle hareket eden ışıklar ---------- */
+const cv = $("isik"), g = cv.getContext("2d");
+const AZ_HAREKET = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const BANT = 24;
+let bantlar = new Array(BANT).fill(0), bas = 0, t0 = performance.now(), cizimVar = false;
+function boyut() { const r = window.devicePixelRatio || 1; cv.width = innerWidth * r; cv.height = innerHeight * r; g.setTransform(r, 0, 0, r, 0, 0); }
+addEventListener("resize", boyut); boyut();
+function hex2rgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+function spektrumOku(t) {
+  let v = null;
+  if (caliyor && K && K.spektrum) v = json(K.spektrum(), null);
+  if (Array.isArray(v) && v.some((x) => x > 0)) return v.map((x) => x / 100);
+  // Ses verisi alınamazsa: müziğe benzeyen yumuşak bir dalga (çalarken), duruyorsa sakin
+  const enerji = caliyor ? 1 : 0.12;
+  const vurus = Math.pow(Math.max(0, Math.sin(t / 1000 * Math.PI * 2 * 1.9)), 6);
+  return bantlar.map((_, i) => {
+    const d = 0.35 + 0.25 * Math.sin(t / 700 + i * 0.55) + 0.2 * Math.sin(t / 333 + i * 1.7);
+    const basEtki = i < 6 ? vurus * (1 - i / 6) * 0.6 : 0;
+    return Math.max(0, Math.min(1, (d * (1 - i / BANT * 0.5) + basEtki) * enerji));
   });
 }
-document.getElementById("oynat").onclick = () => { if (K) { K.kontrol(caliyor ? "duraklat" : "oynat"); setTimeout(guncelle, 400); } };
-document.getElementById("sonraki").onclick = () => { if (K) { K.kontrol("sonraki"); setTimeout(guncelle, 900); } };
-document.getElementById("onceki").onclick = () => { if (K) { K.kontrol("onceki"); setTimeout(guncelle, 900); } };
-document.getElementById("fav").onclick = () => { if (K && son) { K.favori(son.id); setTimeout(guncelle, 500); } };
+function bulut(x, y, rad, c, a, W, H) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+  gr.addColorStop(0, "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")");
+  gr.addColorStop(1, "rgba(" + c[0] + "," + c[1] + "," + c[2] + ",0)");
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+}
+function ciz(simdi) {
+  const t = simdi - t0, W = innerWidth, H = innerHeight, s = t / 1000;
+  const yeni = spektrumOku(t);
+  bantlar = bantlar.map((b, i) => b + (yeni[i] - b) * (yeni[i] > b ? 0.55 : 0.18));
+  bas += ((bantlar[0] + bantlar[1] + bantlar[2] + bantlar[3]) / 4 - bas) * 0.3;
+  const tiz = bantlar.slice(14).reduce((a, b) => a + b, 0) / (BANT - 14);
+  const rgb = hex2rgb(istasyonRengi), M = Math.max(W, H);
+
+  g.globalCompositeOperation = "source-over";
+  g.fillStyle = "#05070F"; g.fillRect(0, 0, W, H);
+  // Hareketli renk bulutları: bas sesle büyür, tizle turkuaz parlar
+  g.globalCompositeOperation = "lighter";
+  bulut(W * (0.28 + 0.08 * Math.sin(s * 0.31)), H * (0.42 + 0.1 * Math.cos(s * 0.27)), M * (0.42 + bas * 0.22), rgb, 0.30 + bas * 0.35, W, H);
+  bulut(W * (0.78 + 0.07 * Math.cos(s * 0.23)), H * (0.25 + 0.08 * Math.sin(s * 0.37)), M * (0.34 + tiz * 0.2), [61, 219, 196], 0.16 + tiz * 0.3, W, H);
+  bulut(W * (0.62 + 0.1 * Math.sin(s * 0.19)), H * (0.92 + 0.05 * Math.cos(s * 0.29)), M * (0.38 + bas * 0.18), [255, 46, 154], 0.14 + bas * 0.28, W, H);
+
+  // Logonun etrafında ışık halkası
+  const h = $("halka").getBoundingClientRect();
+  if (h.width) {
+    const cx = h.left + h.width / 2, cy = h.top + h.height / 2, ic = LB() * 0.62, N = 64;
+    const gr = g.createRadialGradient(cx, cy, ic * 0.6, cx, cy, ic * (1.25 + bas * 0.5));
+    gr.addColorStop(0, "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + "," + (0.25 + bas * 0.5) + ")");
+    gr.addColorStop(1, "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ",0)");
+    g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, ic * (1.25 + bas * 0.5), 0, Math.PI * 2); g.fill();
+    g.lineWidth = 4; g.lineCap = "round";
+    for (let k = 0; k < N; k++) {
+      const bi = Math.abs(((k / N) * 2 * BANT) % (2 * BANT) - BANT) | 0;
+      const v = bantlar[Math.min(BANT - 1, bi)];
+      const a = (k / N) * Math.PI * 2 - Math.PI / 2 + s * 0.15;
+      const uz = 6 + v * ic * 0.42;
+      g.strokeStyle = "hsla(" + (170 + (k / N) * 160) + ",95%," + (58 + v * 20) + "%," + (0.35 + v * 0.65) + ")";
+      g.beginPath();
+      g.moveTo(cx + Math.cos(a) * ic, cy + Math.sin(a) * ic);
+      g.lineTo(cx + Math.cos(a) * (ic + uz), cy + Math.sin(a) * (ic + uz));
+      g.stroke();
+    }
+  }
+
+  // Altta ışık çubukları
+  const sol = (document.body.classList.contains("rayli") ? (W <= 700 ? 72 : 104) : 0) + 16, gen = W - sol - 16;
+  const adim = gen / BANT, en = Math.max(4, adim * 0.55), taban = H - 8, yuk = H * 0.16;
+  for (let i = 0; i < BANT; i++) {
+    const v = bantlar[i], x = sol + i * adim + (adim - en) / 2, hg = 4 + v * yuk;
+    const gr = g.createLinearGradient(0, taban - hg, 0, taban);
+    gr.addColorStop(0, "rgba(255,46,154," + (0.25 + v * 0.6) + ")");
+    gr.addColorStop(1, "rgba(61,219,196," + (0.15 + v * 0.45) + ")");
+    g.fillStyle = gr;
+    g.beginPath();
+    if (g.roundRect) g.roundRect(x, taban - hg, en, hg, en / 2); else g.rect(x, taban - hg, en, hg);
+    g.fill();
+  }
+  g.globalCompositeOperation = "source-over";
+  if (!AZ_HAREKET && !document.hidden) requestAnimationFrame(ciz); else cizimVar = false;
+}
+function baslat() { if (!cizimVar) { cizimVar = true; requestAnimationFrame(ciz); } }
+if (AZ_HAREKET) { ciz(performance.now()); setInterval(() => ciz(performance.now()), 2000); } else baslat();
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) { guncelle(); if (!AZ_HAREKET) baslat(); }
+  else if (K && K.spektrumBirak) K.spektrumBirak();
+});
+addEventListener("pagehide", () => { if (K && K.spektrumBirak) K.spektrumBirak(); });
+
 guncelle(); setInterval(guncelle, 2000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) guncelle(); });
 </script>
 </body>
 </html>
