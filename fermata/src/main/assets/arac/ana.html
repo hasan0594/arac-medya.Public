@@ -401,7 +401,9 @@ function sonGuncelle() {
   $("son").classList.toggle("bos-son", !c);
   if (!c) return;
   $("sonAlt").textContent = c.video ? "Canlı TV" : (c.alt || "Radyo");
-  const canli = !YAN && !!(simdi.var && simdi.video && K && K.mini && K.videoArka && K.videoArka());
+  // Kart dar ise (bölünmüş ekranın sol tarafı) canlı önizleme yerine logo gösterilir
+  const genis = $("gorsel").getBoundingClientRect().width >= 120;
+  const canli = genis && !YAN && !!(simdi.var && simdi.video && K && K.mini && K.videoArka && K.videoArka());
   if (!gosterilen || gosterilen.id !== c.id || canli !== !!$("canli")) {
     $("sonAd").textContent = temizAd(c.ad);
     $("son").style.setProperty("--sonRenk", renk(c.ad));
