@@ -46,6 +46,8 @@
       <div class="satir"><div class="y"><p class="b">Açılış animasyonu</p><p class="a">Uygulama açılırken neon HK logosu</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Açılış animasyonu" data-y="acilis"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Park sineması</p><p class="a">Araba giderken TV görüntüsü kapanır, ses devam eder</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Park sineması" data-y="parkSinema"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Tanılama raporu</p><p class="a" id="tDurum">Sorun olursa kopyala, Claude'a yapıştır</p></div><button class="dg" type="button" id="tKopyala">Kopyala</button></div>
+      <div class="satir"><div class="y"><p class="b">Telefon kilidi</p><p class="a" id="kDurum">…</p></div><button class="dg" type="button" id="kDugme">Ayarlar</button></div>
+      <div class="satir"><div class="y"><p class="b">Shizuku (kilitliyken çalışma)</p><p class="a" id="zDurum">…</p></div><button class="dg" type="button" id="zDugme">Aç</button></div>
       <div class="satir"><div class="y"><p class="b">Ekran yansıtma</p><p class="a">Android Auto'da "Araç Medya Ayna"yı aç</p></div></div>
     </div>
     <div class="sutun">
@@ -134,6 +136,26 @@ function sesBak() {
 document.getElementById("sDugme").onclick = () => { if (K && K.sesModeliIndir) { K.sesModeliIndir(); setTimeout(sesBak, 400); } };
 document.getElementById("sAnahtar").onclick = (e) => { e.stopImmediatePropagation(); const v = e.currentTarget.getAttribute("aria-checked") !== "true"; if (K) K.sesCevrimdisi(v); sesBak(); };
 sesBak();
+
+/* Telefon kilitliyken çalışma */
+function kilitBak() {
+  const kd = document.getElementById("kDurum"), kb = document.getElementById("kDugme"), zd = document.getElementById("zDurum"), zb = document.getElementById("zDugme");
+  if (!K || !K.kilitDurumu) { kd.textContent = zd.textContent = "Sadece uygulamada çalışır"; kb.style.display = zb.style.display = "none"; return; }
+  const d = json(K.kilitDurumu(), {});
+  kd.textContent = d.guvenli
+    ? "PIN/desen var: telefon kilitliyken yansıtma kilit ekranını gösterir. Akıllı Kilit'te arabanın Bluetooth'unu güvenilir cihaz yap ya da bu yedek telefonda kilidi \"Yok\" yap."
+    : "Kilit yok ✓ Arabada yansıtma açılınca telefon kendisi uyanır.";
+  kb.onclick = () => K.kilitAyarlari();
+  const z = d.shizuku;
+  zd.textContent = z === "yok" ? "Kurulu değil. Kurulursa ekran paylaşımı her seferinde onay sormaz (sonraki adımda: kilitliyken uygulama açma)."
+    : z === "kapali" ? "Çalışmıyor. Shizuku'yu aç, \"Kablosuz hata ayıklama ile başlat\"a bas (telefon her yeniden başladığında bir kez)."
+    : z === "izinsiz" ? "Çalışıyor, Araç Medya'ya izin verilmemiş."
+    : d.izinler ? "Hazır ✓ Ekran paylaşımı onaysız açılır." : "Hazır, izinler henüz verilmedi.";
+  zb.textContent = z === "yok" ? "Yükle" : z === "kapali" ? "Aç" : z === "izinsiz" ? "İzin ver" : d.izinler ? "Yenile" : "İzinleri ver";
+  zb.onclick = () => { if (z === "yok" || z === "kapali") K.shizukuAc(); else K.shizukuIzin(); setTimeout(kilitBak, 2500); setTimeout(kilitBak, 6000); };
+}
+kilitBak();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) kilitBak(); });
 </script>
 </body>
 </html>

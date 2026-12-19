@@ -121,4 +121,7 @@ dependencies {
     implementation 'net.java.dev.jna:jna:5.13.0@aar'
     // Araç Medya: kendi YouTube oynatıcımız (arama ve yayın adresi; GPL-3.0)
     implementation 'com.github.teamnewpipe:NewPipeExtractor:v0.27.1'
+    // Araç Medya: telefon kilitliyken çalışma (kabuk yetkisi)
+    implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'dev.rikka.shizuku:provider:13.1.5'
 }

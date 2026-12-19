@@ -63,7 +63,7 @@ public class ProjectionActivity extends ActivityBase {
 			return;
 		}
 		starting = true;
-		checkOverlayPermission().thenIgnoreResult(this::checkWriteSettingsPermission)
+		kilidiAc().thenIgnoreResult(this::checkOverlayPermission).thenIgnoreResult(this::checkWriteSettingsPermission)
 				.thenIgnoreResult(this::checkAccessibilityPermission)
 				.thenIgnoreResult(this::requestRootPermission)
 				.thenIgnoreResult(this::requestScreenCapturePermission).onCompletion((i, err) -> {
@@ -80,6 +80,38 @@ public class ProjectionActivity extends ActivityBase {
 						p.complete(i);
 					}
 				});
+	}
+
+	/**
+	 * Araç Medya: telefon kilitliyse ekranı açar ve kilidi kaldırmayı ister. Kilit yoksa ya da
+	 * Akıllı Kilit (güvenilir cihaz: arabanın Bluetooth'u) açık tutuyorsa PIN sorulmadan geçer.
+	 */
+	private FutureSupplier<?> kilidiAc() {
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+			setShowWhenLocked(true);
+			setTurnScreenOn(true);
+		}
+		var km = (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+		if ((km == null) || !km.isKeyguardLocked() || (Build.VERSION.SDK_INT < Build.VERSION_CODES.O))
+			return completedVoid();
+		var p = new Promise<Void>();
+		km.requestDismissKeyguard(this, new android.app.KeyguardManager.KeyguardDismissCallback() {
+			@Override
+			public void onDismissSucceeded() {
+				p.complete(null);
+			}
+
+			@Override
+			public void onDismissError() {
+				p.complete(null);
+			}
+
+			@Override
+			public void onDismissCancelled() {
+				p.complete(null);
+			}
+		});
+		return p;
 	}
 
 	private FutureSupplier<?> checkOverlayPermission() {

@@ -550,6 +550,28 @@ class AracKopru {
 		me.aap.fermata.auto.CevrimdisiSes.durdur();
 	}
 
+	/* ---------------- Telefon kilitliyken çalışma ---------------- */
+
+	@JavascriptInterface
+	public String kilitDurumu() {
+		return me.aap.fermata.auto.AracKilit.durum(ctx);
+	}
+
+	@JavascriptInterface
+	public void kilitAyarlari() {
+		me.aap.fermata.auto.AracKilit.kilitAyarlari(ctx);
+	}
+
+	@JavascriptInterface
+	public void shizukuAc() {
+		me.aap.fermata.auto.AracKilit.shizukuAc(ctx);
+	}
+
+	@JavascriptInterface
+	public void shizukuIzin() {
+		web.post(() -> me.aap.fermata.auto.AracKilit.shizukuIzinIste(ctx));
+	}
+
 	/** Navigasyon anonsu: Türkçe okur, o sırada radyonun sesi kısılır. */
 	@JavascriptInterface
 	public void soyle(String metin) {
