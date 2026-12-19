@@ -55,11 +55,11 @@
     <span class="saat">--:--</span>
   </header>
   <div class="cipler" id="cipler"></div>
+  <p class="bolum" id="sonucBaslik">ÖNERİLENLER</p>
+  <div class="durum" id="durum"></div>
+  <div class="izg" id="sonuc"></div>
   <p class="bolum" id="gecmisBaslik" hidden>SON İZLENENLER</p>
   <div class="yatay" id="gecmis"></div>
-  <p class="bolum" id="sonucBaslik">ÖNERİLENLER</p>
-  <div class="izg" id="sonuc"></div>
-  <div class="durum" id="durum"></div>
 </div>
 <div id="bildirim" role="status"></div>
 <script src="ortak.js"></script>
@@ -116,14 +116,15 @@ function ara(q, baslik) {
   q = (q || "").trim(); if (!q) return;
   sonAra = q; $("oneri").innerHTML = "";
   $("sonucBaslik").textContent = baslik || ("“" + q + "” İÇİN SONUÇLAR");
-  $("sonuc").innerHTML = ""; $("durum").textContent = "Aranıyor…";
+  $("sonuc").innerHTML = ""; $("durum").textContent = "Aranıyor…"; $("durum").hidden = false;
+  window.scrollTo(0, 0); const sy = document.querySelector(".sayfa"); if (sy) sy.scrollTop = 0;
   if (!K || !K.ytAra) { $("durum").textContent = "Arama sadece uygulamada çalışır"; return; }
   const no = ++aramaNo, cb = "ytAraSonuc" + no;
   window[cb] = (r) => {
     delete window[cb]; if (no !== aramaNo) return;
     if (r && r.hata) { $("durum").textContent = r.hata; return; }
     if (!r || !r.length) { $("durum").textContent = "Sonuç bulunamadı"; return; }
-    $("durum").textContent = "";
+    $("durum").textContent = ""; $("durum").hidden = true;
     r.forEach((v) => $("sonuc").appendChild(kart(v)));
     try { depoYaz("ytSonAra", q); } catch (e) {}
   };
