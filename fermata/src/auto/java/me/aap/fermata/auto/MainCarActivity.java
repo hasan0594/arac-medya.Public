@@ -116,6 +116,8 @@ public class MainCarActivity extends CarActivity implements FermataActivity {
 		// Araç Medya: arabada açılınca sabah selamı (2 saatte bir)
 		SabahSelami.tetikle(this, d.getMediaSessionCallback(), d.getLib(), false);
 		Bolunmus.kur(this);
+		// Araç Medya: araba bağlıyken sürüş ölçümü arka planda
+		SurusTakip.araba(this, true);
 		return d;
 	}
 
@@ -135,6 +137,7 @@ public class MainCarActivity extends CarActivity implements FermataActivity {
 	@SuppressWarnings("unchecked")
 	public void onDestroy() {
 		Bolunmus.birak(this);
+		SurusTakip.araba(this, false);
 		super.onDestroy();
 		getActivityDelegate().onSuccess(MainActivityDelegate::onActivityDestroy)
 				.thenRun(() -> ActivityDelegate.setContextToDelegate(null));

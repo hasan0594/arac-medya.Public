@@ -282,9 +282,26 @@ function tumKartlar() {
     resim: "https://www.google.com/s2/favicons?sz=128&domain=" + encodeURIComponent(alanAdi(k.url)) })))
     .concat(json(depoOku("aracUygulamalari", "[]"), []).map((pk) => ({ id: "u" + pk, ad: (ub[pk] && ub[pk].a) || pk, alt: "Uygulama", resim: ub[pk] && ub[pk].i, harf: kisalt((ub[pk] && ub[pk].a) || pk), renk: "#7FD4FF", paket: pk })));
   const d = duzen(), sira = d.sira || [];
-  l.sort((a, b) => { const x = sira.indexOf(a.id), y = sira.indexOf(b.id); return (x < 0 ? 999 : x) - (y < 0 ? 999 : y); });
+  if (sira.length) {
+    // Elle düzenlenmiş sıra her zaman önce gelir
+    l.sort((a, b) => { const x = sira.indexOf(a.id), y = sira.indexOf(b.id); return (x < 0 ? 999 : x) - (y < 0 ? 999 : y); });
+  } else if (depoOku("akilliSira", "acik") === "acik") {
+    // Akıllı sıra: son 30 günde en çok açılan kartlar başa (Bölünmüş ekran ilk kalır)
+    const say = kartSayac(), ilk = l.map((k) => k.id);
+    l.sort((a, b) => (a.id === "bol" ? -1 : b.id === "bol" ? 1 : 0) || ((say[b.id] || 0) - (say[a.id] || 0)) || (ilk.indexOf(a.id) - ilk.indexOf(b.id)));
+  }
   return l;
 }
+/* Kart kullanım sayacı: her açılışta +1, 30 günde bir yarıya iner (eski alışkanlıklar silinir) */
+function kartSayac() {
+  const s = json(depoOku("kartSayac", "{}"), {});
+  if (!s._t || Date.now() - s._t > 30 * 86400000) {
+    for (const k in s) if (k !== "_t") s[k] = Math.floor(s[k] / 2);
+    s._t = Date.now(); try { depoYaz("kartSayac", JSON.stringify(s)); } catch (e) {}
+  }
+  return s;
+}
+function kartSay(id) { const s = kartSayac(); s[id] = (s[id] || 0) + 1; try { depoYaz("kartSayac", JSON.stringify(s)); } catch (e) {} }
 function alanAdi(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u; } }
 let duzenModu = false;
 const kk = $("kartlar");
@@ -315,7 +332,7 @@ function kartlariCiz() {
       if (k.kisayol) dug("✕", "Kısayolu sil", () => kisayolSil(k.kisayol));
       b.appendChild(ar);
     } else {
-      b.onclick = () => { if (k.f) k.f(); else if (k.paket) { if (K && K.uygulamaAc) K.uygulamaAc(k.paket, true); } else if (k.git) { if (!(YAN && k.git === "yanyana.html")) sayfaGit(k.git); } else if (K) K.ac(k.h, k.e || ""); };
+      b.onclick = () => { kartSay(k.id); if (k.f) k.f(); else if (k.paket) { if (K && K.uygulamaAc) K.uygulamaAc(k.paket, true); } else if (k.git) { if (!(YAN && k.git === "yanyana.html")) sayfaGit(k.git); } else if (K) K.ac(k.h, k.e || ""); };
     }
     kk.appendChild(b);
   });

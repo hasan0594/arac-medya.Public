@@ -220,9 +220,11 @@
   function kisaCiz() {
     const S = g("nav-kisa"); S.innerHTML = "";
     const son = json(depoOku("navSon", "null"), null), ev = json(depoOku("navEv", "null"), null);
+    // Daha önce kaydedilmiş evi Java tarafına da bildir (selamdaki eve dönüş hatırlatması)
+    if (ev && window.AracMedya && AracMedya.evKaydet) AracMedya.evKaydet(ev.lat, ev.lon);
     const ekle = (yazi, f) => { const b = document.createElement("button"); b.type = "button"; b.textContent = yazi; b.onclick = f; S.appendChild(b); };
     if (ev) ekle("⌂ Ev", () => git(ev.lat, ev.lon, "Ev"));
-    else ekle("⌂ Evi kaydet", () => { if (!konum) { bilgi("Konum bekleniyor…"); setTimeout(() => bilgi(""), 2000); return; } depoYaz("navEv", JSON.stringify({ lat: konum.lat, lon: konum.lon })); bilgi("Bulunduğun yer ev olarak kaydedildi"); setTimeout(() => bilgi(""), 2500); kisaCiz(); });
+    else ekle("⌂ Evi kaydet", () => { if (!konum) { bilgi("Konum bekleniyor…"); setTimeout(() => bilgi(""), 2000); return; } depoYaz("navEv", JSON.stringify({ lat: konum.lat, lon: konum.lon })); if (window.AracMedya && AracMedya.evKaydet) AracMedya.evKaydet(konum.lat, konum.lon); bilgi("Bulunduğun yer ev olarak kaydedildi"); setTimeout(() => bilgi(""), 2500); kisaCiz(); });
     if (son && son.ad) ekle("↺ " + son.ad, () => git(son.lat, son.lon, son.ad));
   }
   kisaCiz();

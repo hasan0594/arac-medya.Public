@@ -73,7 +73,17 @@ public final class SabahSelami {
 			String sonAd = ((son != null) && !caliyor) ? temiz(son.getName()) : null;
 			Location konum = konum(ctx);
 			new Thread(() -> {
+				// Son çalan YouTube videosuysa adresini şimdiden çöz (kaldığı yerden başlarken hazır olsun)
+				if ((son != null) && YtKaynak.ytMi(son)) {
+					try {
+						String id = YtKaynak.sahteId(son.getResource().getRid().toAndroidUri());
+						if (id != null) YtKaynak.cozumle(id);
+					} catch (Throwable ignore) {
+					}
+				}
 				String hava = (konum == null) ? null : hava(konum.getLatitude(), konum.getLongitude());
+				String ev = evOneri(ctx, konum);
+				if (ev != null) hava = ((hava == null) ? "" : hava + " ") + ev;
 				try {
 					String il = (konum == null) ? null : KgmYol.konumIli(ctx, konum.getLatitude(), konum.getLongitude());
 					if (il == null) il = "Bolu";
@@ -87,6 +97,20 @@ public final class SabahSelami {
 				ANA.post(() -> konus(ctx, cb, cumle(ctx, havaSon, sonAd, zorla), !caliyor && (son != null), zorla));
 			}, "SabahSelami").start();
 		});
+	}
+
+	/** Akşamüstü evden uzaktaysan eve dönüş hatırlatması. */
+	private static String evOneri(Context ctx, Location k) {
+		if (k == null) return null;
+		SharedPreferences sp = ctx.getSharedPreferences("arac_surus", Context.MODE_PRIVATE);
+		if (!sp.contains("evLat")) return null;
+		int s = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+		if ((s < 16) || (s >= 22)) return null;
+		float[] d = new float[1];
+		Location.distanceBetween(k.getLatitude(), k.getLongitude(), sp.getFloat("evLat", 0), sp.getFloat("evLon", 0), d);
+		if (d[0] < 2000) return null;
+		int km = Math.round(d[0] / 1000f);
+		return "Ev " + km + " kilometre uzakta. Rota için eve götür demen yeter.";
 	}
 
 	private static String temiz(String ad) {

@@ -19,6 +19,7 @@
 .dg.vurgu{background:var(--vurgu);color:var(--vurguYazi)}
 .seg{display:flex;background:var(--bg);border-radius:14px;padding:4px;gap:4px;flex:none}
 .seg button{height:46px;border:0;border-radius:11px;padding:0 16px;font-size:15px;font-weight:600;background:transparent;color:var(--soluk)}
+#tema button{padding:0 11px}
 .seg button.secili{background:var(--vurgu);color:var(--vurguYazi)}
 .not{font-size:14px;color:var(--soluk)}
 .anahtar{width:68px;height:38px;border:0;border-radius:999px;background:var(--cizgi);padding:4px;display:flex;flex:none;justify-content:flex-start}
@@ -44,7 +45,9 @@
       <div class="satir"><div class="y"><p class="b">Favoriler</p><p class="a">Kanala ya da radyoya basılı tutunca eklenir</p></div><button class="dg" type="button" onclick="location.href='tv.html?k=fav'">Aç</button></div>
       <div class="satir"><div class="y"><p class="b">Canlı önizleme</p><p class="a">Videodan çıkınca yayın sürer, ana ekranda küçük pencerede oynar</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Canlı önizleme" data-v="1"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Açılış animasyonu</p><p class="a">Uygulama açılırken neon HK logosu</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Açılış animasyonu" data-y="acilis"><span></span></button></div>
+      <div class="satir"><div class="y"><p class="b">Kartları kullanıma göre sırala</p><p class="a">En çok açtığın kartlar ana ekranda başa gelir (elle düzenlersen senin sıran geçerli)</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Akıllı sıralama" data-y="akilliSira" id="akilliAnahtar"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Park sineması</p><p class="a">Araba giderken TV görüntüsü kapanır, ses devam eder</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Park sineması" data-y="parkSinema"><span></span></button></div>
+      <div class="satir"><div class="y"><p class="b">Yedekle</p><p class="a" id="yDurum">Favoriler, kısayollar, ev, ayarlar ve geçmiş tek dosyaya (İndirilenler/AracMedya)</p></div><button class="dg" type="button" id="yKaydet">Yedekle</button><button class="dg" type="button" id="yYukle">Geri yükle</button></div>
       <div class="satir"><div class="y"><p class="b">Tanılama raporu</p><p class="a" id="tDurum">Sorun olursa kopyala, Claude'a yapıştır</p></div><button class="dg" type="button" id="tKopyala">Kopyala</button></div>
       <div class="satir"><div class="y"><p class="b">Telefon kilidi</p><p class="a" id="kDurum">…</p></div><button class="dg" type="button" id="kDugme">Ayarlar</button></div>
       <div class="satir"><div class="y"><p class="b">Shizuku (kilitliyken çalışma)</p><p class="a" id="zDurum">…</p></div><button class="dg" type="button" id="zDugme">Aç</button></div>
@@ -56,8 +59,8 @@
       <div class="satir"><div class="y"><p class="b">Kaldığı yerden başlat</p><p class="a">Bağlanınca son dinlediğin yayın çalar</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Kaldığı yerden başlat" data-s="kaldigi"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Görünüm</p><p class="a">Neon ya da gösterge paneli havasında Kokpit</p></div>
         <div class="seg" id="gorunum"><button type="button" data-g="neon">Neon</button><button type="button" data-g="kokpit">Kokpit</button></div></div>
-      <div class="satir"><div class="y"><p class="b">Gece teması</p><p class="a">Oto: gün batımında koyulaşır</p></div>
-        <div class="seg" id="tema"><button type="button" data-t="oto">Oto</button><button type="button" data-t="acik">Açık</button><button type="button" data-t="koyu">Koyu</button></div></div>
+      <div class="satir"><div class="y"><p class="b">Gece teması</p><p class="a">Güneş: gün batımında · Araç: farlar yanınca · Işık: ortam ışığına göre</p></div>
+        <div class="seg" id="tema"><button type="button" data-t="oto">Güneş</button><button type="button" data-t="arac">Araç</button><button type="button" data-t="isik">Işık</button><button type="button" data-t="acik">Açık</button><button type="button" data-t="koyu">Koyu</button></div></div>
       <div class="satir"><div class="y"><p class="b">Sesli komut</p><p class="a">"Power FM aç", "eve götür", "Abant'a götür", "en yakın benzinlik"</p></div><button class="dg" type="button" data-h="ses">Dene</button></div>
       <div class="satir"><div class="y"><p class="b">İnternetsiz ses tanıma</p><p class="a" id="sDurum">Türkçe ses paketi (35 MB) bir kez iner, sonra çekmeyen yerde de çalışır</p></div><button class="dg" type="button" id="sDugme">İndir</button><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="İnternetsiz ses tanıma" id="sAnahtar" style="display:none"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Gelişmiş ayarlar</p><p class="a">Oynatıcı, ses, altyazı ve diğerleri</p></div><button class="dg" type="button" data-h="gelismis">Aç</button></div>
@@ -161,6 +164,41 @@ function kilitBak() {
 }
 kilitBak();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) kilitBak(); });
+
+/* Akıllı sıralama açılınca elle verilmiş sıra kaldırılır (yoksa akıllı sıra hiç görünmez) */
+document.getElementById("akilliAnahtar").addEventListener("click", () => {
+  setTimeout(() => {
+    if (depoOku("akilliSira", "acik") === "acik") {
+      const d = json(depoOku("kartDuzen", "{}"), {}); delete d.sira; depoYaz("kartDuzen", JSON.stringify(d));
+    }
+  }, 50);
+});
+
+/* Yedekleme */
+document.getElementById("yKaydet").onclick = () => {
+  const d = document.getElementById("yDurum");
+  if (!K || !K.yedekKaydet) { d.textContent = "Sadece uygulamada çalışır"; return; }
+  const o = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k === "uygBilgi" || k.startsWith("liste_")) continue; // büyük önbellekler, yeniden oluşur
+    o[k] = localStorage.getItem(k);
+  }
+  d.textContent = "Yedekleniyor…";
+  window.yedekSonuc = (r) => { d.textContent = r && r.tamam ? "✓ Kaydedildi: " + r.yer : "Olmadı: " + ((r && r.hata) || "bilinmeyen hata"); };
+  K.yedekKaydet(JSON.stringify(o), "yedekSonuc");
+};
+document.getElementById("yYukle").onclick = () => {
+  const d = document.getElementById("yDurum");
+  if (!K || !K.yedekYukle) { d.textContent = "Sadece uygulamada çalışır"; return; }
+  d.textContent = "Yedek dosyasını seç…";
+  window.yedekYukleSonuc = (r) => {
+    if (r && r.tamam) d.textContent = "✓ Geri yüklendi, uygulama yeniden başlıyor…";
+    else if (r && r.iptal) d.textContent = "Vazgeçildi";
+    else d.textContent = "Olmadı: " + ((r && r.hata) || "bilinmeyen hata");
+  };
+  K.yedekYukle("yedekYukleSonuc");
+};
 </script>
 </body>
 </html>

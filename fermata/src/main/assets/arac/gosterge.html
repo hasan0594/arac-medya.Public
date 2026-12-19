@@ -41,7 +41,7 @@ body{background:radial-gradient(120% 90% at 50% 0%,#14203C 0%,#070A14 60%);color
 .mola .s span:last-child{font-family:"Tektur",system-ui;font-size:16px;color:#EEF2FA;letter-spacing:0}
 .mola .b{display:flex;gap:4px;height:8px}
 .mola .b i{flex:1;border-radius:4px;background:#5AA2FF}
-.mola .b i.bos{background:rgba(255,255,255,.1)}
+.mola .b i.sonmus{background:rgba(255,255,255,.1)}
 .mola.zaman .b i{background:#FF5A4E}.mola.zaman .s{color:#FF8A80}
 .alt{flex:none;display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:8px 14px;min-height:58px}
 .alt .ad{min-width:120px;max-width:34%}
@@ -49,6 +49,15 @@ body{background:radial-gradient(120% 90% at 50% 0%,#14203C 0%,#070A14 60%);color
 .alt .ad small{font-size:12px;color:#9FB0D0;text-transform:uppercase;letter-spacing:.06em}
 .alt .oy{width:42px;height:42px;border-radius:50%;border:0;background:#5AA2FF;color:#071022;display:flex;align-items:center;justify-content:center;flex:none}
 #dalga{flex:1;height:38px;min-width:0}
+#gecmisPanel{position:fixed;inset:0;background:rgba(3,5,12,.75);display:flex;align-items:center;justify-content:center;z-index:30}
+#gecmisPanel[hidden]{display:none}
+.gp{width:min(560px,94vw);max-height:86vh;background:#121A33;border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.gpb{display:flex;align-items:center;justify-content:space-between}.gpb b{font-size:20px}
+.gpb button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;font-size:18px}
+#gpListe{overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.gs{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.05);border-radius:14px;padding:10px 14px}
+.gs small{color:#9FB0D0;font-size:13px}.gs b{font-family:"Tektur",system-ui;font-size:18px}
+#sureKutu{cursor:pointer}
 @media (max-width:700px) and (min-height:601px){
   .orta{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;align-content:start}
   .hiz{grid-column:1/-1;order:-1;padding:20px 0}
@@ -73,7 +82,7 @@ body{background:radial-gradient(120% 90% at 50% 0%,#14203C 0%,#070A14 60%);color
   <div class="orta">
     <div class="yan">
       <div class="kutu"><small>MESAFE</small><b id="mesafe">0<em>km</em></b></div>
-      <div class="kutu"><small>SÜRE</small><b id="sure">0<em>dk</em></b></div>
+      <div class="kutu" id="sureKutu" role="button" aria-label="Son yolculuklar"><small>SÜRE · GEÇMİŞ ›</small><b id="sure">0<em>dk</em></b></div>
     </div>
     <div class="hiz">
       <div id="hiz">0</div><div class="birim">km/s</div>
@@ -92,6 +101,9 @@ body{background:radial-gradient(120% 90% at 50% 0%,#14203C 0%,#070A14 60%);color
     <div class="ad"><b id="calAd">Çalan yok</b><small id="calAlt"></small></div>
     <canvas id="dalga"></canvas>
   </div>
+</div>
+<div id="gecmisPanel" hidden>
+  <div class="gp"><div class="gpb"><b>Son yolculuklar</b><button type="button" id="gpKapat" aria-label="Kapat">✕</button></div><div id="gpListe"></div></div>
 </div>
 <script src="ortak.js"></script>
 <script>
@@ -141,12 +153,12 @@ function goster(kmh) {
 function molaGoster() {
   const surus = (simdi() - y.molaBas) / 60000, kalan = Math.max(0, molaDk - surus);
   const dolu = Math.round(kalan / molaDk * 12);
-  [...$("molaBar").children].forEach((c, i) => c.classList.toggle("bos", i >= dolu));
+  [...$("molaBar").children].forEach((c, i) => c.classList.toggle("sonmus", i >= dolu));
   const zaman = kalan <= 0;
   $("mola").classList.toggle("zaman", zaman);
   $("molaYazi").textContent = zaman ? "MOLA ZAMANI" : "MOLAYA";
   $("molaKalan").textContent = zaman ? Math.round(surus) + " dk'dır yoldasın" : ((k) => k >= 60 ? Math.floor(k / 60) + " sa" + (k % 60 ? " " + (k % 60) + " dk" : "") : k + " dk")(Math.ceil(kalan));
-  if (zaman && !y.uyarildi) {
+  if (zaman && !y.uyarildi && !(K && K.surus)) {
     y.uyarildi = true; kaydet();
     const sa = (molaDk / 60).toString().replace(".5", " buçuk");
     if (K && K.soyle) K.soyle(sa + " saattir yoldasın. Uygun bir yerde mola vermeni öneririm.");
@@ -154,11 +166,30 @@ function molaGoster() {
 }
 $("mola").onclick = () => {
   molaDk = molaDk === 90 ? 120 : molaDk === 120 ? 150 : 90; depoYaz("molaDk", String(molaDk));
+  if (K && K.molaDk) K.molaDk(molaDk);
   y.uyarildi = false; molaGoster();
   const b = $("molaYazi"); b.textContent = "MOLA ARALIĞI " + (molaDk / 60).toString().replace(".", ",") + " SAAT"; setTimeout(molaGoster, 1800);
 };
 
-if (navigator.geolocation) navigator.geolocation.watchPosition((p) => {
+/* Uygulamada ölçüm arka planda (SurusTakip) yapılır; sayfa her saniye durumu okur.
+   Köprü yoksa (önizleme) sayfa kendisi ölçer. */
+const ARKA = !!(K && K.surus);
+if (ARKA) {
+  K.surusSayfa(true);
+  addEventListener("pagehide", () => K.surusSayfa(false));
+  const oku = () => {
+    const d = json(K.surus(), {});
+    if (d.yol && d.yol.bas) y = d.yol;
+    if (d.molaDk) molaDk = d.molaDk;
+    if (d.yon >= 0) $("yon").textContent = "YÖN " + yonAdi(d.yon);
+    if (d.aktif && d.dogruluk < 900) { $("gps").classList.toggle("iyi", d.dogruluk < 25); $("gpsYazi").textContent = "GPS ±" + Math.round(d.dogruluk) + " m"; }
+    else if (!d.taze) $("gpsYazi").textContent = "Konum bekleniyor";
+    sinir = d.sinir > 0 ? d.sinir : null;
+    const kmh = d.taze ? (d.hiz || 0) : 0;
+    goster(kmh); sinirGoster(kmh);
+  };
+  oku(); setInterval(oku, 1000);
+} else if (navigator.geolocation) navigator.geolocation.watchPosition((p) => {
   const c = p.coords, k = { lat: c.latitude, lon: c.longitude, t: p.timestamp || simdi() };
   let hiz = (c.speed != null && c.speed >= 0) ? c.speed : null;
   if (onceki) {
@@ -209,7 +240,7 @@ function sinirGoster(kmh) {
   const asim = kmh > sinir + 5;
   $("levha").classList.toggle("asim", asim);
   $("hiz").classList.toggle("asim", asim || kmh > 120);
-  if (asim && Date.now() - sinirUyari > 90000) { sinirUyari = Date.now(); if (K && K.soyle) K.soyle("Hız sınırı " + sinir); }
+  if (asim && !(K && K.surus) && Date.now() - sinirUyari > 90000) { sinirUyari = Date.now(); if (K && K.soyle) K.soyle("Hız sınırı " + sinir); }
 }
 
 /* ---------- gece yolculuğu uyarısı (00:00–06:00, 45 dakikada bir) ---------- */
@@ -263,6 +294,24 @@ function ciz(t) {
 }
 requestAnimationFrame(ciz);
 addEventListener("pagehide", () => { if (K && K.spektrumBirak) K.spektrumBirak(); });
+
+/* ---------- son yolculuklar ---------- */
+$("sureKutu").onclick = () => {
+  const l = K && K.surusGecmis ? json(K.surusGecmis(), []) : [];
+  const L = $("gpListe"); L.innerHTML = "";
+  if (!l.length) L.innerHTML = '<p style="color:#9FB0D0">Henüz kayıtlı yolculuk yok. 300 metreden uzun yolculuklar burada görünür.</p>';
+  l.forEach((o) => {
+    const t = new Date(o.bas), d = document.createElement("div"); d.className = "gs";
+    const sure = o.dk < 60 ? o.dk + " dk" : Math.floor(o.dk / 60) + " sa " + (o.dk % 60) + " dk";
+    d.innerHTML = "<div><b></b><br><small></small></div><div style='text-align:right'><b></b><br><small></small></div>";
+    const b = d.querySelectorAll("b"), sm = d.querySelectorAll("small");
+    b[0].textContent = String(o.km).replace(".", ",") + " km"; sm[0].textContent = t.toLocaleDateString("tr-TR", { day: "numeric", month: "short", weekday: "short" }) + " " + t.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    b[1].textContent = sure; sm[1].textContent = "ort. " + o.ort + " · en yüksek " + o.max + " km/s";
+    L.appendChild(d);
+  });
+  $("gecmisPanel").hidden = false;
+};
+$("gpKapat").onclick = () => { $("gecmisPanel").hidden = true; };
 </script>
 </body>
 </html>

@@ -78,9 +78,18 @@ function depoYaz(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 function temaGuncelle() {
   const secim = depoOku("tema", "oto");
   let gece;
+  const KB = window.AracMedya;
   if (secim === "koyu") gece = true;
   else if (secim === "acik") gece = false;
-  else {
+  else if (secim === "arac" && KB && KB.geceModu) {
+    // Arabanın kendi gece modu (farlar yanınca Android Auto geceye geçer)
+    gece = KB.geceModu() === "gece";
+  } else if (secim === "isik" && KB && KB.isik && KB.isik() >= 0) {
+    // Telefonun ışık sensörü: 10 lüksün altı gece, 40'ın üstü gündüz (arada önceki hali korur)
+    const l = KB.isik();
+    const once = document.body.classList.contains("gece");
+    gece = l < 10 ? true : l > 40 ? false : once;
+  } else {
     const s = new Date();
     let g = null;
     try { g = JSON.parse(depoOku("gunes", "null")); } catch (e) {}
@@ -132,7 +141,14 @@ function calanBilgi() { return (K && K.calan) ? json(K.calan(), { var: false }) 
 /* Sayfa açılışında: <body data-ray="tv"> */
 document.addEventListener("DOMContentLoaded", () => {
   const a = document.body.dataset.ray;
+  // Geri yüklenen yedekteki sayfa ayarları (bir kez uygulanır)
+  try {
+    const KB = window.AracMedya, s = KB && KB.yedekBekleyen ? KB.yedekBekleyen() : "";
+    if (s) { const o = JSON.parse(s); for (const k in o) localStorage.setItem(k, o[k]); location.reload(); return; }
+  } catch (e) {}
   if (YAN) document.body.classList.add("yan");
+  // Araç / ışık temasında birkaç saniyede bir yeniden bak
+  setInterval(() => { const t = depoOku("tema", "oto"); if (t === "arac" || t === "isik") temaGuncelle(); }, 4000);
   if (a) rayKur(a);
   saatKur();
   temaGuncelle(); setInterval(temaGuncelle, 60000);

@@ -10,6 +10,9 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 
+import android.content.Intent;
+import android.net.Uri;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -629,6 +632,123 @@ class AracKopru {
 				cevap(cb, "{\"hata\":" + JSONObject.quote((err instanceof java.net.UnknownHostException) ? "İnternet bağlantısı yok" : String.valueOf(err.getMessage())) + "}");
 			}
 		}, "AracYakit").start();
+	}
+
+	/* ---------------- Yedekleme ---------------- */
+
+	/** Sayfa ayarlarıyla birlikte yedek dosyası oluşturur: {"tamam":true,"yer":"..."} / {"hata":"..."} */
+	@JavascriptInterface
+	public void yedekKaydet(String sayfaJson, String cb) {
+		new Thread(() -> {
+			try {
+				String yer = me.aap.fermata.auto.AracYedek.kaydet(ctx, sayfaJson);
+				cevap(cb, "{\"tamam\":true,\"yer\":" + JSONObject.quote(yer) + "}");
+			} catch (Throwable err) {
+				Log.e(err, "Yedek alinamadi");
+				cevap(cb, hataJson(err));
+			}
+		}, "AracYedek").start();
+	}
+
+	/** Telefonda dosya seçtirip yedeği geri yükler, sonra uygulamayı yeniden başlatır. */
+	@JavascriptInterface
+	public void yedekYukle(String cb) {
+		if (ctx.getClass().getName().contains("Car")) {
+			cevap(cb, "{\"hata\":\"Geri yükleme telefonda yapılır: Araç Medya'yı telefonda açıp Ayarlar'dan dene\"}");
+			return;
+		}
+		web.post(() -> MainActivityDelegate.getActivityDelegate(ctx).onSuccess(a -> a.startActivityForResult(() -> {
+			Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+			i.addCategory(Intent.CATEGORY_OPENABLE);
+			i.setType("*/*");
+			i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/zip", "application/octet-stream", "application/x-zip-compressed"});
+			return i;
+		}).onCompletion((data, err) -> {
+			Uri u = (data == null) ? null : data.getData();
+			if (u == null) {
+				cevap(cb, "{\"iptal\":true}");
+				return;
+			}
+			new Thread(() -> {
+				try {
+					me.aap.fermata.auto.AracYedek.geriYukle(ctx, u);
+					cevap(cb, "{\"tamam\":true}");
+					Thread.sleep(1800);
+					me.aap.fermata.auto.AracYedek.yenidenBaslat(ctx.getApplicationContext());
+				} catch (Throwable e) {
+					Log.e(e, "Yedek geri yuklenemedi");
+					cevap(cb, hataJson(e));
+				}
+			}, "AracGeriYukle").start();
+		})));
+	}
+
+	/** Geri yüklemeden sonra sayfa ayarları (bir kez verilir). */
+	@JavascriptInterface
+	public String yedekBekleyen() {
+		return me.aap.fermata.auto.AracYedek.bekleyen(ctx, true);
+	}
+
+	/* ---------------- Sürüş ölçümü ---------------- */
+
+	@JavascriptInterface
+	public String surus() {
+		return me.aap.fermata.auto.SurusTakip.durum(ctx);
+	}
+
+	@JavascriptInterface
+	public String surusGecmis() {
+		return me.aap.fermata.auto.SurusTakip.gecmis(ctx);
+	}
+
+	/** Gösterge sayfası açılınca/kapanınca: arabasız telefonda da ölçsün. */
+	@JavascriptInterface
+	public void surusSayfa(boolean acik) {
+		web.post(() -> me.aap.fermata.auto.SurusTakip.sayfa(ctx, acik));
+	}
+
+	/** Arabanın (Android Auto) ya da telefonun gece modu: "gece" / "gunduz". */
+	@JavascriptInterface
+	public String geceModu() {
+		int m = ctx.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+		return (m == android.content.res.Configuration.UI_MODE_NIGHT_YES) ? "gece" : "gunduz";
+	}
+
+	private static volatile float isikLux = -1;
+	private static android.hardware.SensorEventListener isikDinleyici;
+
+	/** Telefonun ışık sensörü (lüks), sensör yoksa -1. İlk çağrıda dinlemeye başlar. */
+	@JavascriptInterface
+	public float isik() {
+		if (isikDinleyici == null) {
+			var sm = (android.hardware.SensorManager) ctx.getApplicationContext().getSystemService(Context.SENSOR_SERVICE);
+			var s = (sm == null) ? null : sm.getDefaultSensor(android.hardware.Sensor.TYPE_LIGHT);
+			if (s == null) return -1;
+			isikDinleyici = new android.hardware.SensorEventListener() {
+				@Override
+				public void onSensorChanged(android.hardware.SensorEvent e) {
+					isikLux = e.values[0];
+				}
+
+				@Override
+				public void onAccuracyChanged(android.hardware.Sensor sensor, int a) {
+				}
+			};
+			sm.registerListener(isikDinleyici, s, android.hardware.SensorManager.SENSOR_DELAY_NORMAL);
+		}
+		return isikLux;
+	}
+
+	/** Ev konumu (sabah/akşam selamındaki eve dönüş hatırlatması için). */
+	@JavascriptInterface
+	public void evKaydet(double lat, double lon) {
+		ctx.getSharedPreferences("arac_surus", Context.MODE_PRIVATE).edit()
+				.putFloat("evLat", (float) lat).putFloat("evLon", (float) lon).apply();
+	}
+
+	@JavascriptInterface
+	public void molaDk(int dk) {
+		me.aap.fermata.auto.SurusTakip.molaDkAyarla(ctx, dk);
 	}
 
 	/** Navigasyon anonsu: Türkçe okur, o sırada radyonun sesi kısılır. */
