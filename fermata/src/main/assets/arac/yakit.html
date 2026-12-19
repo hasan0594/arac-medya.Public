@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Araç Medya</title>
+<link rel="stylesheet" href="ortak.css">
+<link rel="stylesheet" href="ray.css">
+<style>
+.sayfa>*{flex-shrink:0}
+.ilsec{display:flex;align-items:center;gap:8px}
+.ilsec select{height:48px;border-radius:14px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);font:inherit;font-size:17px;padding:0 12px;max-width:200px}
+.fiyatlar{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.fy{background:var(--kart);border:1px solid var(--cizgi);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.fy small{font-size:13px;color:var(--soluk);font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fy b{font-family:"Tektur",system-ui;font-size:34px;font-weight:700}
+.fy b em{font-style:normal;font-size:15px;color:var(--soluk);margin-left:4px;font-family:inherit}
+.fy.ana{border-color:var(--vurgu)}
+.not{font-size:13px;color:var(--soluk)}
+.dugmeler{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.dg2{display:flex;align-items:center;gap:14px;border:0;border-radius:18px;background:var(--kart);color:var(--yazi);font:inherit;text-align:left;padding:14px 16px;min-height:72px}
+.dg2 .ik{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.dg2 b{display:block;font-size:17px}.dg2 small{font-size:13px;color:var(--soluk)}
+.durum{color:var(--soluk);padding:10px 2px}
+</style>
+<link rel="stylesheet" href="kokpit.css">
+</head>
+<body data-ray="ana">
+<div class="sayfa">
+  <header class="ust">
+    <div class="bas"><h1>Yakıt ve eczane</h1><p class="alt" id="altBaslik">Bulunduğun ilin güncel fiyatları</p></div>
+    <div class="ilsec"><select id="il" aria-label="İl"></select></div>
+    <span class="saat">--:--</span>
+  </header>
+  <div class="fiyatlar" id="fiyatlar"></div>
+  <p class="durum" id="durum">Konum bekleniyor…</p>
+  <p class="not">Fiyatlar Opet'in il liste fiyatlarıdır (KDV dahil), istasyona göre küçük farklar olabilir.</p>
+  <div class="dugmeler">
+    <button class="dg2" type="button" id="bEczane"><span class="ik" style="background:rgba(255,107,107,.15);color:#FF6B6B">✚</span><span><b>Nöbetçi eczaneler</b><small id="ecAlt">Bu gece açık eczaneler</small></span></button>
+    <button class="dg2" type="button" data-git="index.html#yakin:Eczane"><span class="ik" style="background:rgba(91,227,160,.15);color:#5BE3A0">⌖</span><span><b>En yakın eczane</b><small>Haritada göster ve git</small></span></button>
+    <button class="dg2" type="button" data-git="index.html#yakin:Benzinlik"><span class="ik" style="background:rgba(242,182,90,.15);color:#F2B65A">⛽</span><span><b>En yakın benzinlik</b><small>Haritada göster ve git</small></span></button>
+  </div>
+</div>
+<script src="ortak.js"></script>
+<script>
+const $ = (i) => document.getElementById(i);
+const ILLER = ["Adana","Adıyaman","Afyonkarahisar","Ağrı","Amasya","Ankara","Antalya","Artvin","Aydın","Balıkesir","Bilecik","Bingöl","Bitlis","Bolu","Burdur","Bursa","Çanakkale","Çankırı","Çorum","Denizli","Diyarbakır","Edirne","Elazığ","Erzincan","Erzurum","Eskişehir","Gaziantep","Giresun","Gümüşhane","Hakkari","Hatay","Isparta","Mersin","İstanbul","İzmir","Kars","Kastamonu","Kayseri","Kırklareli","Kırşehir","Kocaeli","Konya","Kütahya","Malatya","Manisa","Kahramanmaraş","Mardin","Muğla","Muş","Nevşehir","Niğde","Ordu","Rize","Sakarya","Samsun","Siirt","Sinop","Sivas","Tekirdağ","Tokat","Trabzon","Tunceli","Şanlıurfa","Uşak","Van","Yozgat","Zonguldak","Aksaray","Bayburt","Karaman","Kırıkkale","Batman","Şırnak","Bartın","Ardahan","Iğdır","Yalova","Karabük","Kilis","Osmaniye","Düzce"];
+const norm = (s) => (s || "").toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/[şğçöü]/g, (c) => ({ ş: "s", ğ: "g", ç: "c", ö: "o", ü: "u" })[c]).replace(/[^a-z]/g, "");
+ILLER.forEach((ad, i) => { const o = document.createElement("option"); o.value = i + 1; o.textContent = ad; $("il").appendChild(o); });
+document.querySelectorAll("[data-git]").forEach((b) => b.onclick = () => sayfaGit(b.dataset.git));
+
+function ilAdi() { return ILLER[+$("il").value - 1] || ""; }
+$("bEczane").onclick = () => { if (K) K.ac("web", "https://www.eczaneler.gen.tr/nobetci-" + norm(ilAdi())); };
+
+const ONCELIK = [/benzin.*95|kurşunsuz/i, /motorin.*ultra/i, /motorin/i, /otogaz|lpg/i];
+function sira(ad) { const i = ONCELIK.findIndex((r) => r.test(ad)); return i < 0 ? 99 : i; }
+function fiyatGetir() {
+  const plaka = $("il").value;
+  depoYaz("yakitIl", plaka);
+  $("altBaslik").textContent = ilAdi() + " · güncel fiyatlar";
+  $("ecAlt").textContent = ilAdi() + "'da bu gece açık eczaneler";
+  $("fiyatlar").innerHTML = ""; $("durum").hidden = false; $("durum").textContent = "Fiyatlar alınıyor…";
+  if (!K || !K.yakitFiyat) { $("durum").textContent = "Fiyatlar sadece uygulamada görünür"; return; }
+  window.yakitSonuc = (r) => {
+    if (!r || r.hata) { $("durum").textContent = (r && r.hata) || "Fiyat alınamadı"; return; }
+    const l = r.filter((x) => x.fiyat > 0 && !/gazyağı|fuel oil|kalorifer/i.test(x.ad)).sort((a, b) => sira(a.ad) - sira(b.ad));
+    if (!l.length) { $("durum").textContent = "Bu il için fiyat bulunamadı"; return; }
+    $("durum").hidden = true;
+    l.forEach((x, i) => {
+      const d = document.createElement("div"); d.className = "fy" + (i === 0 ? " ana" : "");
+      d.innerHTML = "<small></small><b></b>";
+      d.querySelector("small").textContent = x.ad;
+      d.querySelector("b").innerHTML = x.fiyat.toFixed(2).replace(".", ",") + "<em>₺/L</em>";
+      $("fiyatlar").appendChild(d);
+    });
+    try { depoYaz("yakitSon", JSON.stringify({ il: plaka, l, t: Date.now() })); } catch (e) {}
+  };
+  K.yakitFiyat(plaka, "yakitSonuc");
+}
+$("il").onchange = fiyatGetir;
+
+// Önce son seçilen il, sonra konumdan il
+$("il").value = depoOku("yakitIl", "14");
+fiyatGetir();
+if (navigator.geolocation && K && K.konumIli) navigator.geolocation.getCurrentPosition((p) => {
+  window.yakitIlSonuc = (ad) => {
+    if (!ad) return;
+    const i = ILLER.findIndex((x) => norm(x) === norm(ad));
+    if (i >= 0 && String(i + 1) !== $("il").value) { $("il").value = String(i + 1); fiyatGetir(); }
+  };
+  K.konumIli(p.coords.latitude, p.coords.longitude, "yakitIlSonuc");
+}, () => {}, { maximumAge: 600000, timeout: 15000 });
+</script>
+</body>
+</html>

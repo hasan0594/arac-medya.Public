@@ -17,6 +17,11 @@ body{background:radial-gradient(120% 90% at 50% 0%,#14203C 0%,#070A14 60%);color
 .ust .gps{margin-left:auto;font-size:13px;color:#9FB0D0;display:flex;align-items:center;gap:6px}
 .ust .gps i{width:9px;height:9px;border-radius:50%;background:#F2B65A}
 .ust .gps.iyi i{background:#3DDB8A}
+.levha{margin-left:auto;width:46px;height:46px;border-radius:50%;background:#fff;border:6px solid #E53935;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.levha b{color:#111;font-family:"Tektur",system-ui;font-size:18px;font-weight:700}
+.levha.asim{animation:levhaYan .6s ease-in-out infinite alternate}
+@keyframes levhaYan{to{box-shadow:0 0 0 6px rgba(229,57,53,.45)}}
+.levha:not([hidden])+.gps{margin-left:10px}
 .olcek{flex:none}
 .cubuk{display:flex;gap:3px;height:16px}
 .cubuk i{flex:1;border-radius:3px;background:rgba(255,255,255,.08);transition:background .25s}
@@ -58,6 +63,7 @@ body{background:radial-gradient(120% 90% at 50% 0%,#14203C 0%,#070A14 60%);color
     <button class="geri" id="geri" type="button" aria-label="Geri"></button>
     <span class="saat">--:--</span>
     <span class="yon" id="yon">YÖN —</span>
+    <span class="levha" id="levha" hidden title="Hız sınırı"><b id="levhaSayi">—</b></span>
     <span class="gps" id="gps"><i></i><span id="gpsYazi">Konum bekleniyor</span></span>
   </div>
   <div class="olcek">
@@ -172,9 +178,50 @@ if (navigator.geolocation) navigator.geolocation.watchPosition((p) => {
   $("gps").classList.toggle("iyi", c.accuracy < 25);
   $("gpsYazi").textContent = "GPS ±" + Math.round(c.accuracy) + " m";
   goster(kmh);
+  sinirBak(k, kmh);
+  geceBak(hiz);
 }, () => { $("gpsYazi").textContent = "Konum izni yok"; }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
 goster(0);
 setInterval(() => { molaGoster(); }, 30000);
+
+/* ---------- hız sınırı (OpenStreetMap'teki yol bilgisinden) ---------- */
+var sinir = null, sinirYer = null, sinirZaman = 0, sinirSorgu = false, sinirUyari = 0;
+var VARSAYILAN = { "TR:urban": 50, "TR:rural": 90, "TR:motorway": 120, "TR:trunk": 110 };
+function sinirSayi(v) { if (!v) return null; if (VARSAYILAN[v]) return VARSAYILAN[v]; const m = /\d+/.exec(v); return m ? +m[0] : null; }
+async function sinirBak(k, kmh) {
+  if (sinirSorgu || kmh < 10) return;
+  if (sinirYer && mesafeM(sinirYer, k) < 250 && Date.now() - sinirZaman < 45000) { sinirGoster(kmh); return; }
+  sinirSorgu = true;
+  try {
+    const q = '[out:json][timeout:8];way(around:18,' + k.lat + ',' + k.lon + ')[highway][maxspeed];out tags 4;';
+    const r = await fetch("https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(q));
+    const j = await r.json();
+    const s = (j.elements || []).map((e) => sinirSayi(e.tags && (e.tags.maxspeed || e.tags["maxspeed:forward"]))).filter(Boolean);
+    sinir = s.length ? s[0] : null; sinirYer = k; sinirZaman = Date.now();
+  } catch (e) { /* internet yoksa levha gizli kalır */ }
+  sinirSorgu = false;
+  sinirGoster(kmh);
+}
+function sinirGoster(kmh) {
+  $("levha").hidden = !sinir;
+  if (!sinir) return;
+  $("levhaSayi").textContent = sinir;
+  const asim = kmh > sinir + 5;
+  $("levha").classList.toggle("asim", asim);
+  $("hiz").classList.toggle("asim", asim || kmh > 120);
+  if (asim && Date.now() - sinirUyari > 90000) { sinirUyari = Date.now(); if (K && K.soyle) K.soyle("Hız sınırı " + sinir); }
+}
+
+/* ---------- gece yolculuğu uyarısı (00:00–06:00, 45 dakikada bir) ---------- */
+function geceBak(hiz) {
+  const sa = new Date().getHours();
+  if (sa >= 6 || hiz < 5) return;
+  const son = +depoOku("geceUyari", "0");
+  const surus = (Date.now() - y.molaBas) / 60000;
+  if (surus < 30 || Date.now() - son < 45 * 60000) return;
+  depoYaz("geceUyari", String(Date.now()));
+  if (K && K.soyle) K.soyle("Gece yolculuğu. Gözlerin ağırlaşırsa ilk uygun yerde mola ver, kısa bir uyku en iyisidir.");
+}
 
 /* ---------- çalan ve ses dalgası ---------- */
 let caliyor = false;

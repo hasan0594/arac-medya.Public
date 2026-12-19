@@ -591,6 +591,46 @@ class AracKopru {
 		web.post(() -> me.aap.fermata.auto.AracKilit.shizukuIzinIste(ctx));
 	}
 
+	/** Akaryakıt fiyatları (Opet, il plaka koduyla): [{"ad": "...", "fiyat": 63.7}] ya da {"hata": "..."} */
+	@JavascriptInterface
+	public void yakitFiyat(String plaka, String cb) {
+		new Thread(() -> {
+			try {
+				String kod = String.valueOf(Integer.parseInt(plaka.trim()));
+				var c = (java.net.HttpURLConnection) new java.net.URL("https://api.opet.com.tr/api/fuelprices/prices?ProvinceCode="
+						+ kod + "&IncludeAllProducts=true").openConnection();
+				c.setConnectTimeout(12000);
+				c.setReadTimeout(15000);
+				c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36");
+				c.setRequestProperty("Origin", "https://www.opet.com.tr");
+				c.setRequestProperty("Channel", "Web");
+				c.setRequestProperty("Accept-Language", "tr-TR");
+				if (c.getResponseCode() != 200) throw new Exception("Fiyat sunucusu yanıt vermedi (" + c.getResponseCode() + ")");
+				String govde;
+				try (var in = c.getInputStream()) {
+					var b = new java.io.ByteArrayOutputStream();
+					byte[] buf = new byte[8192];
+					for (int n; (n = in.read(buf)) > 0; ) b.write(buf, 0, n);
+					govde = b.toString("UTF-8");
+				}
+				JSONArray ham = new JSONArray(govde), out = new JSONArray();
+				if (ham.length() > 0) {
+					JSONObject ilk = ham.getJSONObject(0);
+					JSONArray p = ilk.optJSONArray("prices");
+					if (p != null) for (int i = 0; i < p.length(); i++) {
+						JSONObject x = p.getJSONObject(i);
+						out.put(new JSONObject().put("ad", x.optString("productName")).put("fiyat", x.optDouble("amount"))
+								.put("ilce", ilk.optString("districtName", "")));
+					}
+				}
+				cevap(cb, out.toString());
+			} catch (Throwable err) {
+				Log.e(err, "Yakit fiyatlari");
+				cevap(cb, "{\"hata\":" + JSONObject.quote((err instanceof java.net.UnknownHostException) ? "İnternet bağlantısı yok" : String.valueOf(err.getMessage())) + "}");
+			}
+		}, "AracYakit").start();
+	}
+
 	/** Navigasyon anonsu: Türkçe okur, o sırada radyonun sesi kısılır. */
 	@JavascriptInterface
 	public void soyle(String metin) {
