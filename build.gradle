@@ -51,6 +51,11 @@ allprojects {
         google()
         mavenCentral()
         gradlePluginPortal()
+        // Araç Medya: YouTube arama ve oynatma için NewPipe Extractor
+        maven {
+            url 'https://jitpack.io'
+            content { includeGroupByRegex 'com\\.github\\.(?i)teamnewpipe.*' }
+        }
     }
 }
 

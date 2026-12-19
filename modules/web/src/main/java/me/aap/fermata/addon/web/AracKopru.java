@@ -128,6 +128,110 @@ class AracKopru {
 				})));
 	}
 
+	/* ---------------- Kendi YouTube oynatıcımız ---------------- */
+
+	/** YouTube araması; sonuç cb'ye JSON dizi olarak, hata olursa {"hata": "..."} olarak gelir. */
+	@JavascriptInterface
+	public void ytAra(String q, String cb) {
+		new Thread(() -> {
+			try {
+				cevap(cb, me.aap.fermata.auto.YtKaynak.ara(q).toString());
+			} catch (Throwable err) {
+				Log.e(err, "YouTube aramasi");
+				cevap(cb, hataJson(err));
+			}
+		}, "AracYtAra").start();
+	}
+
+	@JavascriptInterface
+	public void ytOneri(String q, String cb) {
+		new Thread(() -> cevap(cb, me.aap.fermata.auto.YtKaynak.oneriler(q).toString()), "AracYtOneri").start();
+	}
+
+	@JavascriptInterface
+	public String ytGecmis() {
+		return me.aap.fermata.auto.YtKaynak.gecmis(ctx).toString();
+	}
+
+	/** Videoyu oynatır: adresi çözer, geçmişe ekler, Fermata'nın oynatıcısında tam ekran açar. */
+	@JavascriptInterface
+	public void ytCal(String videoJson, String cb) {
+		new Thread(() -> {
+			try {
+				JSONObject v = new JSONObject(videoJson);
+				me.aap.fermata.auto.YtKaynak.cozumle(v.getString("id"));
+				me.aap.fermata.auto.YtKaynak.gecmiseEkle(ctx, v);
+				App.get().run(() -> MainActivityDelegate.getActivityDelegate(ctx).onSuccess(a -> ytListe(a).onCompletion((m, err) -> {
+					if (m == null) {
+						cevap(cb, "{\"hata\":\"YouTube listesi açılamadı\"}");
+						return;
+					}
+					m.refresh().main().<List<MediaLib.Item>>then(x -> m.<MediaLib.Item>getUnsortedChildren()).main().onCompletion((l, e2) -> {
+						MediaLib.PlayableItem p = null;
+						if (l != null) for (MediaLib.Item i : l) {
+							if (i instanceof MediaLib.PlayableItem pi) {
+								p = pi;
+								break;
+							}
+						}
+						if (p == null) {
+							cevap(cb, "{\"hata\":\"Video listeye eklenemedi\"}");
+							return;
+						}
+						cevap(cb, "{\"tamam\":true}");
+						a.getBody().playItem(p);
+					});
+				})));
+			} catch (Throwable err) {
+				Log.e(err, "YouTube videosu acilamadi");
+				cevap(cb, hataJson(err));
+			}
+		}, "AracYtCal").start();
+	}
+
+	private static String hataJson(Throwable err) {
+		String m = (err.getMessage() == null) ? err.getClass().getSimpleName() : err.getMessage();
+		String tur = err.getClass().getSimpleName();
+		if (tur.equals("ReCaptchaException")) m = "YouTube şimdilik isteği reddetti, biraz sonra tekrar dene";
+		else if (err instanceof java.net.UnknownHostException) m = "İnternet bağlantısı yok";
+		else if (tur.endsWith("NotAvailableException") || tur.equals("AgeRestrictedContentException")) m = "Bu video bu cihazda oynatılamıyor";
+		return "{\"hata\":" + JSONObject.quote(m) + "}";
+	}
+
+	/** YouTube listesinin (filesDir/youtube/YouTube.m3u) olduğu klasörü kütüphaneye bir kez ekler, listeyi döner. */
+	private static me.aap.utils.async.FutureSupplier<MediaLib.BrowsableItem> ytListe(MainActivityDelegate a) {
+		java.io.File dir = me.aap.fermata.auto.YtKaynak.klasor(a.getContext());
+		MediaLib.Folders folders = a.getLib().getFolders();
+		return folders.<MediaLib.Item>getUnsortedChildren().main().<MediaLib.BrowsableItem>then(list -> {
+			for (MediaLib.Item i : list) {
+				if (ayniKlasor(i, dir)) return completedOrNull((MediaLib.BrowsableItem) i);
+			}
+			return folders.addItem(android.net.Uri.fromFile(dir)).main().<MediaLib.BrowsableItem>map(i -> (i instanceof MediaLib.BrowsableItem b) ? b : null);
+		}).main().<MediaLib.BrowsableItem>then(f -> {
+			if (f == null) return me.aap.utils.async.Completed.<MediaLib.BrowsableItem>completedNull();
+			return f.<MediaLib.Item>getUnsortedChildren().main().<MediaLib.BrowsableItem>map(l -> {
+				for (MediaLib.Item i : l) {
+					if ((i instanceof MediaLib.BrowsableItem b) && me.aap.fermata.auto.YtKaynak.LISTE_ADI.equals(i.getResource().getName())) return b;
+				}
+				return null;
+			});
+		});
+	}
+
+	private static me.aap.utils.async.FutureSupplier<MediaLib.BrowsableItem> completedOrNull(MediaLib.BrowsableItem b) {
+		return me.aap.utils.async.Completed.completed(b);
+	}
+
+	private static boolean ayniKlasor(MediaLib.Item i, java.io.File dir) {
+		if (!(i instanceof MediaLib.BrowsableItem)) return false;
+		try {
+			String p = i.getResource().getRid().toAndroidUri().getPath();
+			return (p != null) && new java.io.File(p).getCanonicalPath().equals(dir.getCanonicalPath());
+		} catch (Exception e) {
+			return false;
+		}
+	}
+
 	/** Sabah selamı ayarları: {"acik":true,"kaldigi":true} */
 	@JavascriptInterface
 	public String selamAyar() {

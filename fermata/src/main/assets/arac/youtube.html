@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Araç Medya</title>
+<link rel="stylesheet" href="ortak.css">
+<link rel="stylesheet" href="ray.css">
+<style>
+.sayfa>*{flex-shrink:0}
+.ytara{flex:1;display:flex;align-items:center;gap:8px;min-width:0;max-width:560px;position:relative}
+.ytara input{flex:1;min-width:0;height:52px;border-radius:16px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);font:inherit;font-size:18px;padding:0 16px;outline:none}
+.ytara input:focus{border-color:#FF4E45}
+.ytara button{width:52px;height:52px;border-radius:16px;border:0;background:#FF4E45;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.ytara button.ikincil{background:var(--kart);color:var(--yazi)}
+#oneri{position:absolute;left:0;right:120px;top:58px;background:var(--kart2);border-radius:14px;overflow:hidden;z-index:20;box-shadow:0 8px 24px #000a}
+#oneri:empty{display:none}
+#oneri button{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--yazi);font:inherit;font-size:17px;padding:13px 16px;border-bottom:1px solid var(--cizgi)}
+.cipler{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.cipler::-webkit-scrollbar{display:none}
+.cip{flex:none;height:44px;border-radius:999px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);font:inherit;font-size:15px;font-weight:600;padding:0 16px}
+.cip.secili{background:#FF4E45;border-color:#FF4E45;color:#fff}
+.bolum{font-size:13px;font-weight:800;letter-spacing:.12em;color:var(--soluk);margin:4px 2px -4px}
+.izg{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
+.vid{border:0;background:transparent;color:var(--yazi);font:inherit;text-align:left;padding:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+.vid:active{transform:scale(.98)}
+.kapak{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--kart)}
+.kapak img{width:100%;height:100%;object-fit:cover;display:block}
+.kapak .sure{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.82);color:#fff;font-size:13px;font-weight:700;border-radius:6px;padding:2px 7px}
+.kapak .sure.canli{background:#E62117}
+.kapak .yuk{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);font-weight:700}
+.vid.yukleniyor .yuk{display:flex}
+.vid b{font-size:16px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vid small{font-size:13px;color:var(--soluk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yatay{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.yatay::-webkit-scrollbar{display:none}
+.yatay .vid{flex:none;width:205px}
+.durum{color:var(--soluk);font-size:16px;padding:24px 4px;text-align:center}
+.daha{align-self:center;height:48px;border-radius:14px;border:0;background:var(--kart);color:var(--yazi);font:inherit;font-weight:700;padding:0 22px}
+#bildirim{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--kart2);color:var(--yazi);border-radius:999px;padding:12px 22px;font-size:16px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60;max-width:90vw;text-align:center}
+#bildirim.acik{opacity:1}
+@media (max-width:620px){.izg{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.yatay .vid{width:180px}.ytara input{height:46px;font-size:16px}.ytara button{width:46px;height:46px}.vid b{font-size:14px}.saat{display:none}}
+</style>
+<link rel="stylesheet" href="kokpit.css">
+</head>
+<body data-ray="youtube">
+<div class="sayfa">
+  <header class="ust">
+    <div class="ytara">
+      <input id="q" type="text" enterkeyhint="search" placeholder="YouTube'da ara" aria-label="YouTube'da ara" autocomplete="off">
+      <button id="bMik" class="ikincil" type="button" aria-label="Sesle ara"></button>
+      <button id="bAra" type="button" aria-label="Ara"></button>
+      <div id="oneri"></div>
+    </div>
+    <span class="saat">--:--</span>
+  </header>
+  <div class="cipler" id="cipler"></div>
+  <p class="bolum" id="gecmisBaslik" hidden>SON İZLENENLER</p>
+  <div class="yatay" id="gecmis"></div>
+  <p class="bolum" id="sonucBaslik">ÖNERİLENLER</p>
+  <div class="izg" id="sonuc"></div>
+  <div class="durum" id="durum"></div>
+</div>
+<div id="bildirim" role="status"></div>
+<script src="ortak.js"></script>
+<script>
+const $ = (i) => document.getElementById(i);
+const KATEGORI = [["Önerilenler", "türkçe popüler"], ["Müzik", "türkçe pop şarkılar 2026"], ["Haber", "haber canlı yayın"], ["Spor", "maç özeti"],
+  ["Komedi", "komedi skeç türkçe"], ["Belgesel", "türkçe belgesel"], ["Podcast", "türkçe podcast"], ["Çocuk", "çocuk şarkıları"], ["Yolculuk", "yolculuk şarkıları"]];
+let secili = 0, sonAra = "", aramaNo = 0;
+
+SIMGE.ytara = '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>';
+$("bAra").innerHTML = svg("ytara", 24);
+$("bMik").innerHTML = svg("mik", 24);
+function bildir(t) { const b = $("bildirim"); b.textContent = t; b.classList.add("acik"); clearTimeout(bildir.z); bildir.z = setTimeout(() => b.classList.remove("acik"), 3000); }
+
+function sureYaz(s) {
+  if (!(s > 0)) return "";
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sn = s % 60;
+  return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(sn).padStart(2, "0");
+}
+function izlenmeYaz(n) {
+  if (!(n > 0)) return "";
+  return (n >= 1e6 ? sayiK(n / 1e6) + " Mn" : n >= 1e3 ? sayiK(n / 1e3) + " B" : n) + " görüntüleme";
+}
+function sayiK(x) { return (x < 10 ? x.toFixed(1) : Math.round(x)).toString().replace(".", ","); }
+
+function kart(v) {
+  const b = document.createElement("button"); b.type = "button"; b.className = "vid";
+  b.innerHTML = '<div class="kapak"><img alt="" loading="lazy"><span class="sure"></span><div class="yuk">Açılıyor…</div></div><b></b><small></small>';
+  const im = b.querySelector("img");
+  im.onerror = () => { im.style.visibility = "hidden"; };
+  im.src = v.resim || ("https://i.ytimg.com/vi/" + v.id + "/hqdefault.jpg");
+  const s = b.querySelector(".sure");
+  if (v.canli) { s.textContent = "CANLI"; s.classList.add("canli"); } else if (sureYaz(v.sure)) s.textContent = sureYaz(v.sure); else s.remove();
+  b.querySelector("b").textContent = v.ad;
+  b.querySelector("small").textContent = [v.kanal, izlenmeYaz(v.izlenme), v.tarih].filter(Boolean).join(" · ");
+  b.onclick = () => oynat(v, b);
+  return b;
+}
+
+let oynatiliyor = false;
+function oynat(v, b) {
+  if (!K || !K.ytCal) { bildir("Sadece uygulamada çalışır"); return; }
+  if (oynatiliyor) return;
+  oynatiliyor = true; b.classList.add("yukleniyor");
+  const cb = "ytCalSonuc" + Date.now();
+  window[cb] = (r) => {
+    delete window[cb]; oynatiliyor = false; b.classList.remove("yukleniyor");
+    if (r && r.hata) bildir(r.hata); else setTimeout(gecmisCiz, 1500);
+  };
+  K.ytCal(JSON.stringify(v), cb);
+}
+
+function ara(q, baslik) {
+  q = (q || "").trim(); if (!q) return;
+  sonAra = q; $("oneri").innerHTML = "";
+  $("sonucBaslik").textContent = baslik || ("“" + q + "” İÇİN SONUÇLAR");
+  $("sonuc").innerHTML = ""; $("durum").textContent = "Aranıyor…";
+  if (!K || !K.ytAra) { $("durum").textContent = "Arama sadece uygulamada çalışır"; return; }
+  const no = ++aramaNo, cb = "ytAraSonuc" + no;
+  window[cb] = (r) => {
+    delete window[cb]; if (no !== aramaNo) return;
+    if (r && r.hata) { $("durum").textContent = r.hata; return; }
+    if (!r || !r.length) { $("durum").textContent = "Sonuç bulunamadı"; return; }
+    $("durum").textContent = "";
+    r.forEach((v) => $("sonuc").appendChild(kart(v)));
+    try { depoYaz("ytSonAra", q); } catch (e) {}
+  };
+  K.ytAra(q, cb);
+}
+
+function gecmisCiz() {
+  let l = [];
+  try { l = K && K.ytGecmis ? JSON.parse(K.ytGecmis()) : []; } catch (e) {}
+  $("gecmis").innerHTML = "";
+  $("gecmisBaslik").hidden = !l.length;
+  l.slice(0, 20).forEach((v) => $("gecmis").appendChild(kart(v)));
+}
+
+function cipCiz() {
+  $("cipler").innerHTML = "";
+  KATEGORI.forEach(([ad, q], i) => {
+    const c = document.createElement("button"); c.type = "button"; c.className = "cip" + (i === secili ? " secili" : ""); c.textContent = ad;
+    c.onclick = () => { secili = i; cipCiz(); $("q").value = ""; ara(q, ad.toLocaleUpperCase("tr")); };
+    $("cipler").appendChild(c);
+  });
+  const w = document.createElement("button"); w.type = "button"; w.className = "cip"; w.textContent = "Tarayıcıda YouTube ↗";
+  w.onclick = () => { if (K) K.ac("youtube", ""); };
+  $("cipler").appendChild(w);
+}
+
+/* Arama kutusu ve öneriler */
+let oneriZ = null, oneriNo = 0;
+$("q").addEventListener("input", () => {
+  clearTimeout(oneriZ);
+  const q = $("q").value.trim();
+  if (q.length < 2 || !K || !K.ytOneri) { $("oneri").innerHTML = ""; return; }
+  oneriZ = setTimeout(() => {
+    const no = ++oneriNo, cb = "ytOneriSonuc";
+    window[cb] = (l) => {
+      if (no !== oneriNo || document.activeElement !== $("q")) return;
+      $("oneri").innerHTML = "";
+      (l || []).slice(0, 6).forEach((s) => { const b = document.createElement("button"); b.type = "button"; b.textContent = s; b.onclick = () => { $("q").value = s; secili = -1; cipCiz(); ara(s); $("q").blur(); }; $("oneri").appendChild(b); });
+    };
+    K.ytOneri(q, cb);
+  }, 300);
+});
+$("q").addEventListener("keydown", (e) => { if (e.key === "Enter") { secili = -1; cipCiz(); ara($("q").value); $("q").blur(); } });
+$("q").addEventListener("blur", () => setTimeout(() => { $("oneri").innerHTML = ""; }, 200));
+$("bAra").onclick = () => { secili = -1; cipCiz(); ara($("q").value); };
+$("bMik").onclick = () => { if (K) K.ac("ses", ""); };
+
+/* Sesli komuttan gelen arama: youtube.html?q=... */
+const gelen = new URLSearchParams(location.search).get("q");
+cipCiz(); gecmisCiz();
+if (gelen) { secili = -1; cipCiz(); $("q").value = gelen; ara(gelen); }
+else ara(KATEGORI[0][1], "ÖNERİLENLER");
+</script>
+</body>
+</html>

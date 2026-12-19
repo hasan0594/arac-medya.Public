@@ -23,6 +23,7 @@ public final class AracSesli {
 	/** Harita sayfası henüz açılmamışsa açılınca uygulanacak komut. */
 	public static volatile String bekleyen;
 
+	private static final Pattern YT = Pattern.compile("(?U)^(?:youtube'?(?:da|ta|dan|den)?|yutup'?(?:ta|da)?) (.+?)(?: (?:ara|aç|izle|bul|çal|oynat|dinle))?$");
 	private static final Pattern EVE = Pattern.compile("(?U)^(eve|evime|ev) (götür|git|gidelim|dön|dönelim|yol tarifi|rota)$");
 	private static final Pattern YAKIN = Pattern.compile("(?U)^(?:en )?yakın(?:daki)? (.+?)(?: (?:nerede|bul|göster|ara|neresi|var mı))?$");
 	private static final Pattern GOTUR = Pattern.compile("(?U)^(.+?) (götür|git|gidelim|yol tarifi|rota|rota oluştur|navigasyon|yol tarifi ver)$");
@@ -37,6 +38,11 @@ public final class AracSesli {
 		String c = cmd.trim().toLowerCase(TR).replace('’', '\'');
 		if (c.isEmpty()) return false;
 
+		Matcher y = YT.matcher(c);
+		if (y.matches() && !y.group(1).isBlank()) {
+			harita(a, "sayfa:youtube.html?q=" + android.net.Uri.encode(y.group(1).trim()));
+			return true;
+		}
 		if (EVE.matcher(c).matches()) {
 			harita(a, "ev");
 			return true;

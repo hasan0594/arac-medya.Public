@@ -119,4 +119,6 @@ dependencies {
     // Araç Medya: internetsiz Türkçe ses tanıma
     implementation 'com.alphacephei:vosk-android:0.3.47@aar'
     implementation 'net.java.dev.jna:jna:5.13.0@aar'
+    // Araç Medya: kendi YouTube oynatıcımız (arama ve yayın adresi; GPL-3.0)
+    implementation 'com.github.teamnewpipe:NewPipeExtractor:v0.27.1'
 }

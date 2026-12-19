@@ -117,6 +117,20 @@ public class M3uTrackItem extends PlayableItemBase {
 	}
 
 	@Override
+	@androidx.annotation.NonNull
+	public android.net.Uri getLocation() {
+		// Araç Medya: YouTube videoları listede sahte adresle durur, çalarken gerçek adres kullanılır
+		android.net.Uri u = getResource().getRid().toAndroidUri();
+		if (me.aap.fermata.auto.YtKaynak.SAHTE_HOST.equals(u.getHost())) {
+			android.net.Uri g = me.aap.fermata.auto.YtKaynak.konum(u);
+			if (g != null) return g;
+			return u;
+		}
+		if (!isNetResource()) return u;
+		return getLib().getVfsManager().getHttpRid(getResource()).toAndroidUri();
+	}
+
+	@Override
 	public boolean isStream() {
 		return (type & TYPE_STREAM) != 0;
 	}

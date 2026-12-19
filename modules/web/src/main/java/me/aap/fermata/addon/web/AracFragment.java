@@ -39,12 +39,12 @@ public class AracFragment extends WebBrowserFragment {
 		webView.addJavascriptInterface(new AracKopru(ctx, webView), "AracMedya");
 		String bek = (getFragmentId() == me.aap.fermata.R.id.arac_fragment) ? me.aap.fermata.auto.AracSesli.bekleyen : null;
 		if (bek != null) me.aap.fermata.auto.AracSesli.bekleyen = null;
-		webView.loadUrl((bek != null) ? AracAddon.START_URL + "#" + komutHash(bek) : addon.getLastUrl());
+		webView.loadUrl((bek != null) ? komutAdresi(bek) : addon.getLastUrl());
 		if (getFragmentId() == me.aap.fermata.R.id.arac_fragment) {
 			// Sesli komutla navigasyon: "#ev", "#git:abant", "#yakin:Benzinlik"
 			me.aap.fermata.auto.AracSesli.haritaKomutu = k -> {
 				FermataWebView v = getWebView();
-				if (v != null) v.loadUrl(AracAddon.START_URL + "#" + komutHash(k));
+				if (v != null) v.loadUrl(komutAdresi(k));
 			};
 		}
 		MainActivityDelegate.getActivityDelegate(ctx).onSuccess(this::registerListeners);
@@ -110,6 +110,15 @@ public class AracFragment extends WebBrowserFragment {
 			return true;
 		}
 		return super.onBackPressed();
+	}
+
+	/** "sayfa:youtube.html?q=..." başka sayfayı, diğerleri haritayı (#komut) açar. */
+	private static String komutAdresi(String k) {
+		if (k.startsWith("sayfa:")) {
+			String u = AracAddon.START_URL;
+			return u.substring(0, u.lastIndexOf('/') + 1) + k.substring(6);
+		}
+		return AracAddon.START_URL + "#" + komutHash(k);
 	}
 
 	/** Aynı komut art arda verilince de sayfa haberdar olsun diye sonuna zaman eklenir. */

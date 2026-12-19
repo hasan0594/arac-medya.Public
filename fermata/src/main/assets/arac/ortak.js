@@ -27,7 +27,7 @@ const OYNAT_SVG = '<svg width="100%" height="100%" viewBox="0 0 24 24" fill="cur
 /* ---------- sol şerit ---------- */
 const RAY = [
   ["ana", "Ana", "ana.html"], ["tv", "TV", "tv.html"], ["radyo", "Radyo", "radyo.html"],
-  ["youtube", "YouTube", null], ["harita", "Harita", "index.html"], ["ayarlar", "Ayarlar", "ayarlar.html"]
+  ["youtube", "YouTube", "youtube.html"], ["harita", "Harita", "index.html"], ["ayarlar", "Ayarlar", "ayarlar.html"]
 ];
 function git(adres) {
   // Ana ekrandan açılan bölüm geri tuşuyla ana ekrana döner; bölümler arası geçiş geçmişi büyütmez
