@@ -48,6 +48,7 @@
       <div class="satir"><div class="y"><p class="b">Tanılama raporu</p><p class="a" id="tDurum">Sorun olursa kopyala, Claude'a yapıştır</p></div><button class="dg" type="button" id="tKopyala">Kopyala</button></div>
       <div class="satir"><div class="y"><p class="b">Telefon kilidi</p><p class="a" id="kDurum">…</p></div><button class="dg" type="button" id="kDugme">Ayarlar</button></div>
       <div class="satir"><div class="y"><p class="b">Shizuku (kilitliyken çalışma)</p><p class="a" id="zDurum">…</p></div><button class="dg" type="button" id="zDugme">Aç</button></div>
+      <div class="satir" id="sanalSatir" hidden><div class="y"><p class="b">Bölünmüş ekranda gizli ekran</p><p class="a">Uygulamalar telefonun görünmeyen ikinci ekranında açılır, telefon kilitli kalabilir</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Gizli ekran" id="sanalAnahtar"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Ekran yansıtma</p><p class="a">Android Auto'da "Araç Medya Ayna"yı aç</p></div></div>
     </div>
     <div class="sutun">
@@ -85,7 +86,7 @@ function selamGoster() {
   document.querySelectorAll(".anahtar[data-y]").forEach((b) => b.setAttribute("aria-checked", depoOku(b.dataset.y, "acik") === "kapali" ? "false" : "true"));
   document.querySelectorAll(".anahtar[data-v]").forEach((b) => b.setAttribute("aria-checked", (K && K.videoArka && !K.videoArka()) ? "false" : "true"));
 }
-document.querySelectorAll(".anahtar:not(#sAnahtar)").forEach((b) => b.addEventListener("click", () => {
+document.querySelectorAll(".anahtar:not(#sAnahtar):not(#sanalAnahtar)").forEach((b) => b.addEventListener("click", () => {
   const v = b.getAttribute("aria-checked") !== "true";
   b.setAttribute("aria-checked", v ? "true" : "false");
   if (b.dataset.v) { if (K && K.videoArkaAyarla) K.videoArkaAyarla(v); }
@@ -153,6 +154,10 @@ function kilitBak() {
     : d.izinler ? "Hazır ✓ Ekran paylaşımı onaysız açılır." : "Hazır, izinler henüz verilmedi.";
   zb.textContent = z === "yok" ? "Yükle" : z === "kapali" ? "Aç" : z === "izinsiz" ? "İzin ver" : d.izinler ? "Yenile" : "İzinleri ver";
   zb.onclick = () => { if (z === "yok" || z === "kapali") K.shizukuAc(); else K.shizukuIzin(); setTimeout(kilitBak, 2500); setTimeout(kilitBak, 6000); };
+  const ss = document.getElementById("sanalSatir"), sa = document.getElementById("sanalAnahtar");
+  ss.hidden = z !== "hazir";
+  sa.setAttribute("aria-checked", K.sanalEkran && K.sanalEkran() ? "true" : "false");
+  sa.onclick = (e) => { e.stopImmediatePropagation(); const v = sa.getAttribute("aria-checked") !== "true"; K.sanalEkranAyarla(v); sa.setAttribute("aria-checked", v ? "true" : "false"); };
 }
 kilitBak();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) kilitBak(); });

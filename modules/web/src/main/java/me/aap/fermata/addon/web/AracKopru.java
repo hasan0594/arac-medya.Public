@@ -377,11 +377,20 @@ class AracKopru {
 	@JavascriptInterface
 	public void uygulamaAc(String paket, boolean yanda) {
 		var h = new android.os.Handler(android.os.Looper.getMainLooper());
+		if (yanda) ctx.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE).edit().putString("sonUyg", paket).apply();
+		// Sanal ekran (Shizuku) açıksa uygulama orada açılır: telefon kilitli kalabilir
+		Runnable ac = () -> {
+			if (yanda && me.aap.fermata.auto.SanalEkran.aktif() && me.aap.fermata.auto.SanalEkran.uygulamaAc(ctx, paket)) return;
+			me.aap.fermata.auto.TelefonUygulamasi.ac(ctx, paket);
+		};
 		if (yanda && !me.aap.fermata.auto.BolunmusEkran.acik) {
 			h.post(me.aap.fermata.auto.BolunmusEkran::degistir);
-			h.postDelayed(() -> me.aap.fermata.auto.TelefonUygulamasi.ac(ctx, paket), 900);
+			// Sanal ekran açılınca son seçilen uygulamayı kendisi açar; yoksa telefonda aç
+			h.postDelayed(() -> {
+				if (!me.aap.fermata.auto.SanalEkran.aktif()) me.aap.fermata.auto.TelefonUygulamasi.ac(ctx, paket);
+			}, 2500);
 		} else {
-			h.post(() -> me.aap.fermata.auto.TelefonUygulamasi.ac(ctx, paket));
+			h.post(ac);
 		}
 	}
 
@@ -565,6 +574,16 @@ class AracKopru {
 	@JavascriptInterface
 	public void shizukuAc() {
 		me.aap.fermata.auto.AracKilit.shizukuAc(ctx);
+	}
+
+	@JavascriptInterface
+	public boolean sanalEkran() {
+		return ctx.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).getBoolean("sanal", true);
+	}
+
+	@JavascriptInterface
+	public void sanalEkranAyarla(boolean acik) {
+		me.aap.fermata.auto.SanalEkran.ayarla(ctx, acik);
 	}
 
 	@JavascriptInterface

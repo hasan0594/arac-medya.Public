@@ -1,0 +1,230 @@
+package me.aap.fermata.auto;
+
+import android.content.AttributionSource;
+import android.content.Context;
+import android.content.ContextWrapper;
+import android.hardware.display.DisplayManager;
+import android.hardware.display.VirtualDisplay;
+import android.os.Binder;
+import android.os.Build;
+import android.os.Parcel;
+import android.os.SystemClock;
+import android.view.InputEvent;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.Surface;
+
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
+
+/**
+ * Araç Medya: Shizuku'nun kabuk (shell) yetkisiyle çalışan küçük servis. Telefonda görünmeyen
+ * ikinci bir ekran (sanal ekran) açar; uygulamalar orada çalışır ve görüntüsü arabaya çizilir.
+ * Ekran "her zaman kilitsiz" açıldığı için telefon kilitliyken de kullanılabilir.
+ * (Yöntem scrcpy'nin --new-display özelliğinden uyarlanmıştır, Apache 2.0.)
+ * <p>
+ * Bu sınıf uygulamanın kendi sürecinde DEĞİL, Shizuku'nun başlattığı ayrı bir süreçte çalışır.
+ */
+public class SanalEkranServisi extends Binder {
+	static final String TANIM = "me.aap.fermata.auto.SanalEkran";
+	static final int OLUSTUR = 1, BOYUT = 2, YUZEY = 3, DOKUN = 4, TUS = 5, BASLAT = 6, KAPAT = 7, KOMUT = 8;
+	private static final int YOK_ET = 16777115; // Shizuku'nun "servisi kapat" kodu
+	private static final String KABUK = "com.android.shell";
+
+	private VirtualDisplay vd;
+	private int ekranId = -1;
+	private Context ctx;
+	private Object inputManager;
+
+	public SanalEkranServisi() {
+	}
+
+	public SanalEkranServisi(Context c) {
+	}
+
+	@Override
+	protected boolean onTransact(int code, Parcel data, Parcel reply, int flags) {
+		if (code == YOK_ET) {
+			kapat();
+			System.exit(0);
+			return true;
+		}
+		if (code < OLUSTUR || code > KOMUT) {
+			try {
+				return super.onTransact(code, data, reply, flags);
+			} catch (Exception e) {
+				return false;
+			}
+		}
+		data.enforceInterface(TANIM);
+		try {
+			switch (code) {
+				case OLUSTUR -> {
+					Surface s = data.readParcelable(Surface.class.getClassLoader());
+					int w = data.readInt(), h = data.readInt(), dpi = data.readInt();
+					if (reply != null) {
+						reply.writeNoException();
+						reply.writeInt(olustur(s, w, h, dpi));
+					}
+				}
+				case BOYUT -> {
+					int w = data.readInt(), h = data.readInt(), dpi = data.readInt();
+					if (vd != null) vd.resize(w, h, dpi);
+					if (reply != null) reply.writeNoException();
+				}
+				case YUZEY -> {
+					Surface s = data.readParcelable(Surface.class.getClassLoader());
+					if (vd != null) vd.setSurface(s);
+					if (reply != null) reply.writeNoException();
+				}
+				case DOKUN -> {
+					MotionEvent e = data.readParcelable(MotionEvent.class.getClassLoader());
+					if (e != null) {
+						enjekte(e);
+						e.recycle();
+					}
+					if (reply != null) reply.writeNoException();
+				}
+				case TUS -> {
+					int kod = data.readInt();
+					tus(kod);
+					if (reply != null) reply.writeNoException();
+				}
+				case BASLAT -> {
+					String bilesen = data.readString();
+					boolean ok = baslat(bilesen);
+					if (reply != null) {
+						reply.writeNoException();
+						reply.writeInt(ok ? 1 : 0);
+					}
+				}
+				case KAPAT -> {
+					kapat();
+					if (reply != null) reply.writeNoException();
+				}
+				case KOMUT -> {
+					String k = data.readString();
+					int sonuc = calistir(new String[]{"sh", "-c", k});
+					if (reply != null) {
+						reply.writeNoException();
+						reply.writeInt(sonuc);
+					}
+				}
+			}
+		} catch (Throwable err) {
+			if (reply != null) reply.writeException(new IllegalStateException(String.valueOf(err)));
+		}
+		return true;
+	}
+
+	private int olustur(Surface s, int w, int h, int dpi) throws Exception {
+		kapat();
+		int f = DisplayManager.VIRTUAL_DISPLAY_FLAG_PUBLIC
+				| DisplayManager.VIRTUAL_DISPLAY_FLAG_PRESENTATION
+				| DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY
+				| (1 << 6)  // SUPPORTS_TOUCH
+				| (1 << 7)  // ROTATES_WITH_CONTENT
+				| (1 << 8); // DESTROY_CONTENT_ON_REMOVAL
+		if (Build.VERSION.SDK_INT >= 33) {
+			f |= (1 << 10)  // TRUSTED
+					| (1 << 11)  // OWN_DISPLAY_GROUP
+					| (1 << 12)  // ALWAYS_UNLOCKED: telefon kilitliyken de açık
+					| (1 << 13); // TOUCH_FEEDBACK_DISABLED
+			if (Build.VERSION.SDK_INT >= 34) f |= (1 << 14) | (1 << 15); // OWN_FOCUS, DEVICE_DISPLAY_GROUP
+		}
+		Constructor<DisplayManager> c = DisplayManager.class.getDeclaredConstructor(Context.class);
+		c.setAccessible(true);
+		DisplayManager dm = c.newInstance(baglam());
+		vd = dm.createVirtualDisplay("AracMedya", w, h, dpi, s, f);
+		ekranId = vd.getDisplay().getDisplayId();
+		// Klavye telefonda değil bu ekranda (arabada) açılsın
+		try {
+			Class<?> sm = Class.forName("android.os.ServiceManager");
+			Object b = sm.getMethod("getService", String.class).invoke(null, "window");
+			Class<?> stub = Class.forName("android.view.IWindowManager$Stub");
+			Object wm = stub.getMethod("asInterface", android.os.IBinder.class).invoke(null, b);
+			wm.getClass().getMethod("setDisplayImePolicy", int.class, int.class).invoke(wm, ekranId, 0);
+		} catch (Throwable ignore) {
+		}
+		return ekranId;
+	}
+
+	private void kapat() {
+		if (vd != null) {
+			try {
+				vd.release();
+			} catch (Throwable ignore) {
+			}
+		}
+		vd = null;
+		ekranId = -1;
+	}
+
+	private boolean baslat(String bilesen) {
+		if (ekranId < 0 || bilesen == null) return false;
+		String[] k = bilesen.contains("/")
+				? new String[]{"am", "start", "--display", String.valueOf(ekranId), "--activity-new-task", "-n", bilesen}
+				: new String[]{"am", "start", "--display", String.valueOf(ekranId), "--activity-new-task",
+				"-a", "android.intent.action.MAIN", "-c", bilesen};
+		return calistir(k) == 0;
+	}
+
+	private static int calistir(String[] k) {
+		try {
+			Process p = Runtime.getRuntime().exec(k);
+			p.getInputStream().close();
+			return p.waitFor();
+		} catch (Exception e) {
+			return -1;
+		}
+	}
+
+	private void tus(int kod) throws Exception {
+		long t = SystemClock.uptimeMillis();
+		KeyEvent a = new KeyEvent(t, t, KeyEvent.ACTION_DOWN, kod, 0, 0, -1, 0, 0, 0x101);
+		KeyEvent b = new KeyEvent(t, t, KeyEvent.ACTION_UP, kod, 0, 0, -1, 0, 0, 0x101);
+		enjekte(a);
+		enjekte(b);
+	}
+
+	private void enjekte(InputEvent e) throws Exception {
+		if (ekranId < 0) return;
+		InputEvent.class.getMethod("setDisplayId", int.class).invoke(e, ekranId);
+		if (e instanceof MotionEvent m) m.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+		if (inputManager == null) inputManager = baglam().getSystemService(Context.INPUT_SERVICE);
+		Method m = inputManager.getClass().getMethod("injectInputEvent", InputEvent.class, int.class);
+		m.invoke(inputManager, e, 0); // 0 = ASYNC
+	}
+
+	/** Kabuk kimliğiyle (com.android.shell) sistem bağlamı. */
+	private Context baglam() throws Exception {
+		if (ctx != null) return ctx;
+		Class<?> at = Class.forName("android.app.ActivityThread");
+		Object t = at.getMethod("currentActivityThread").invoke(null);
+		if (t == null) t = at.getMethod("systemMain").invoke(null);
+		Context sys = (Context) at.getMethod("getSystemContext").invoke(t);
+		ctx = new ContextWrapper(sys) {
+			@Override
+			public String getPackageName() {
+				return KABUK;
+			}
+
+			@Override
+			public String getOpPackageName() {
+				return KABUK;
+			}
+
+			@Override
+			public AttributionSource getAttributionSource() {
+				if (Build.VERSION.SDK_INT < 31) return super.getAttributionSource();
+				return new AttributionSource.Builder(2000).setPackageName(KABUK).build();
+			}
+
+			@Override
+			public Context getApplicationContext() {
+				return this;
+			}
+		};
+		return ctx;
+	}
+}

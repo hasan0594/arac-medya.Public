@@ -68,10 +68,17 @@ final class Bolunmus {
 		lp.width = sol;
 		ekran.setLayoutParams(lp);
 
-		md = MirrorDisplay.get();
+		// Shizuku hazırsa: telefon ekranı yerine görünmeyen ikinci ekran (telefon kilitli kalabilir)
+		sanal = SanalEkran.kullan(ctx);
+		md = sanal ? null : MirrorDisplay.get();
 		panel = new FrameLayout(ctx) {
 			@Override
 			public boolean onTouchEvent(MotionEvent e) {
+				if (sanal && SanalEkran.aktif()) {
+					SanalEkran.dokun(e);
+					return true;
+				}
+				if (md == null) return true;
 				if (sc != null) md.setSurface(sc);
 				return md.motionEvent(e);
 			}
@@ -87,18 +94,22 @@ final class Bolunmus {
 				var r = hd.getSurfaceFrame();
 				sc = new SurfaceContainer(hd.getSurface(), r.width(), r.height(),
 						ctx.getResources().getDisplayMetrics().densityDpi);
-				if (md != null) md.setSurface(sc);
+				if (sanal) sanalAc(a, hd.getSurface(), r.width(), r.height());
+				else if (md != null) md.setSurface(sc);
 			}
 
 			@Override
 			public void surfaceChanged(@NonNull SurfaceHolder hd, int f, int ww, int hh) {
 				sc = new SurfaceContainer(hd.getSurface(), ww, hh, ctx.getResources().getDisplayMetrics().densityDpi);
-				if (md != null) md.setSurface(sc);
+				if (sanal) {
+					if (!SanalEkran.aktif()) sanalAc(a, hd.getSurface(), ww, hh);
+				} else if (md != null) md.setSurface(sc);
 			}
 
 			@Override
 			public void surfaceDestroyed(@NonNull SurfaceHolder hd) {
-				if ((sc != null) && (md != null)) md.releaseSurface(sc);
+				if (sanal) SanalEkran.kapat();
+				else if ((sc != null) && (md != null)) md.releaseSurface(sc);
 				sc = null;
 			}
 		});
@@ -112,6 +123,28 @@ final class Bolunmus {
 		kok.addView(panel);
 		BolunmusEkran.acik = true;
 		Log.i("Bolunmus ekran acildi");
+	}
+
+	private static boolean sanal;
+
+	/** Sanal ekranı aç; olmazsa telefon ekranını yansıtmaya dön. */
+	private static void sanalAc(MainCarActivity a, android.view.Surface s, int w, int h) {
+		Context ctx = a.getContext();
+		int dpi = ctx.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE)
+				.getInt("dpi", Math.max(120, ctx.getResources().getDisplayMetrics().densityDpi));
+		SanalEkran.olustur(ctx, s, w, h, dpi, id -> {
+			if (id >= 0) {
+				Log.i("Sanal ekran acildi: ", id);
+				String son = ctx.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE).getString("sonUyg", null);
+				if (son != null) SanalEkran.uygulamaAc(ctx, son);
+				return;
+			}
+			Log.w("Sanal ekran acilamadi, yansitmaya donuluyor: ", SanalEkran.hata());
+			android.widget.Toast.makeText(ctx, "Sanal ekran açılamadı, telefon ekranı gösteriliyor", android.widget.Toast.LENGTH_LONG).show();
+			sanal = false;
+			md = MirrorDisplay.get();
+			if (sc != null) md.setSurface(sc);
+		});
 	}
 
 	/** Boyut / yön değişince paneli yeni ölçüyle baştan kur. */
@@ -136,6 +169,8 @@ final class Bolunmus {
 			md.release();
 			md = null;
 		}
+		if (sanal) SanalEkran.kapat();
+		sanal = false;
 		sc = null;
 		MirrorDisplay.zorlaMod = 0;
 		BolunmusEkran.acik = false;
@@ -151,9 +186,25 @@ final class Bolunmus {
 		FrameLayout.LayoutParams flp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
 				ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
 		l.setLayoutParams(flp);
-		l.addView(dugme(ctx, b, R.drawable.home, null, v -> MirrorActivity.onHomeButtonClick()));
-		l.addView(dugme(ctx, b, R.drawable.back, null, v -> MirrorActivity.onBackButtonClick()));
-		l.addView(dugme(ctx, b, 0, "⟳", v -> {
+		l.addView(dugme(ctx, b, R.drawable.home, null, v -> {
+			if (sanal) SanalEkran.anaEkran();
+			else MirrorActivity.onHomeButtonClick();
+		}));
+		l.addView(dugme(ctx, b, R.drawable.back, null, v -> {
+			if (sanal) SanalEkran.tus(android.view.KeyEvent.KEYCODE_BACK);
+			else MirrorActivity.onBackButtonClick();
+		}));
+		if (sanal) {
+			// Yazı boyutu (Mola'daki "120" düğmesi): sanal ekranın yoğunluğu 120 → 160 → 200
+			l.addView(dugme(ctx, b, 0, "A", v -> {
+				var sp = ctx.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE);
+				int d = sp.getInt("dpi", 160);
+				d = (d < 140) ? 160 : (d < 180) ? 200 : 120;
+				sp.edit().putInt("dpi", d).apply();
+				android.widget.Toast.makeText(ctx, "Yoğunluk: " + d, android.widget.Toast.LENGTH_SHORT).show();
+				yenidenAc(a);
+			}));
+		} else l.addView(dugme(ctx, b, 0, "⟳", v -> {
 			var sp = ctx.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE);
 			int yeni = (sp.getInt("yon", 0) == 1) ? 2 : 1;
 			sp.edit().putInt("yon", yeni).apply();

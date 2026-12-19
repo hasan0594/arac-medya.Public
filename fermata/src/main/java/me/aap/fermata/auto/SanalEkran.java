@@ -1,0 +1,177 @@
+package me.aap.fermata.auto;
+
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.ServiceConnection;
+import android.os.IBinder;
+import android.os.Parcel;
+import android.view.MotionEvent;
+import android.view.Surface;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.IntConsumer;
+
+import me.aap.utils.log.Log;
+import rikka.shizuku.Shizuku;
+
+/**
+ * Araç Medya: sanal ekranın uygulama tarafı. Shizuku hazırsa ve ayar açıksa bölünmüş ekranın
+ * sağ tarafı telefon ekranını yansıtmak yerine bu sanal ekranı gösterir; telefon kilitli kalabilir.
+ */
+public final class SanalEkran {
+	private static IBinder servis;
+	private static ServiceConnection baglanti;
+	private static final List<Runnable> bekleyen = new ArrayList<>();
+	private static volatile int ekranId = -1;
+	private static volatile String sonHata;
+
+	private SanalEkran() {
+	}
+
+	/** Ayar açık ve Shizuku izinli mi? */
+	public static boolean kullan(Context c) {
+		return c.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).getBoolean("sanal", true)
+				&& "hazir".equals(AracKilit.shizukuDurum(c));
+	}
+
+	public static void ayarla(Context c, boolean acik) {
+		c.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).edit().putBoolean("sanal", acik).apply();
+	}
+
+	public static boolean aktif() {
+		return ekranId >= 0;
+	}
+
+	public static String hata() {
+		return sonHata;
+	}
+
+	private static synchronized void bagla(Context c, Runnable sonra) {
+		if (servis != null && servis.isBinderAlive()) {
+			sonra.run();
+			return;
+		}
+		bekleyen.add(sonra);
+		if (baglanti != null) return;
+		baglanti = new ServiceConnection() {
+			@Override
+			public void onServiceConnected(ComponentName n, IBinder b) {
+				List<Runnable> l;
+				synchronized (SanalEkran.class) {
+					servis = b;
+					l = new ArrayList<>(bekleyen);
+					bekleyen.clear();
+				}
+				for (Runnable r : l) r.run();
+			}
+
+			@Override
+			public void onServiceDisconnected(ComponentName n) {
+				synchronized (SanalEkran.class) {
+					servis = null;
+					baglanti = null;
+					ekranId = -1;
+				}
+			}
+		};
+		try {
+			Shizuku.UserServiceArgs a = new Shizuku.UserServiceArgs(
+					new ComponentName(c.getPackageName(), SanalEkranServisi.class.getName()))
+					.daemon(false).processNameSuffix("sanalekran").debuggable(false).version(1);
+			Shizuku.bindUserService(a, baglanti);
+		} catch (Throwable err) {
+			sonHata = "Shizuku servisi başlatılamadı";
+			Log.e(err, sonHata);
+			synchronized (SanalEkran.class) {
+				baglanti = null;
+				bekleyen.clear();
+			}
+		}
+	}
+
+	/** Sanal ekranı yüzeye bağlar; sonuç (ekran no, hata olursa -1) ana iş parçacığında verilir. */
+	public static void olustur(Context c, Surface s, int w, int h, int dpi, IntConsumer sonuc) {
+		android.os.Handler ana = new android.os.Handler(android.os.Looper.getMainLooper());
+		bagla(c, () -> new Thread(() -> {
+			int id = -1;
+			Parcel d = Parcel.obtain(), r = Parcel.obtain();
+			try {
+				d.writeInterfaceToken(SanalEkranServisi.TANIM);
+				d.writeParcelable(s, 0);
+				d.writeInt(w);
+				d.writeInt(h);
+				d.writeInt(dpi);
+				servis.transact(SanalEkranServisi.OLUSTUR, d, r, 0);
+				r.readException();
+				id = r.readInt();
+				sonHata = null;
+			} catch (Throwable err) {
+				sonHata = "Sanal ekran açılamadı: " + err.getMessage();
+				Log.e(err, sonHata);
+			} finally {
+				d.recycle();
+				r.recycle();
+			}
+			ekranId = id;
+			int son = id;
+			ana.post(() -> sonuc.accept(son));
+		}, "AracSanalEkran").start());
+	}
+
+	public static void kapat() {
+		ekranId = -1;
+		gonder(SanalEkranServisi.KAPAT, null, true);
+	}
+
+	/** Dokunma: panelin koordinatları sanal ekranınkiyle aynıdır (aynı boyutta açıldı). */
+	public static void dokun(MotionEvent e) {
+		if (ekranId < 0) return;
+		MotionEvent k = MotionEvent.obtain(e);
+		gonder(SanalEkranServisi.DOKUN, p -> p.writeParcelable(k, 0), false);
+		k.recycle();
+	}
+
+	public static void tus(int kod) {
+		if (ekranId < 0) return;
+		gonder(SanalEkranServisi.TUS, p -> p.writeInt(kod), false);
+	}
+
+	/** Uygulamayı sanal ekranda açar. */
+	public static boolean uygulamaAc(Context c, String paket) {
+		if (ekranId < 0) return false;
+		Intent i = c.getPackageManager().getLaunchIntentForPackage(paket);
+		if ((i == null) || (i.getComponent() == null)) return false;
+		String bilesen = i.getComponent().flattenToShortString();
+		new Thread(() -> gonder(SanalEkranServisi.BASLAT, p -> p.writeString(bilesen), true), "AracSanalAc").start();
+		return true;
+	}
+
+	/** Ana ekran düğmesi: telefonun başlatıcısını sanal ekranda açmayı dener. */
+	public static void anaEkran() {
+		if (ekranId < 0) return;
+		new Thread(() -> gonder(SanalEkranServisi.BASLAT, p -> p.writeString("android.intent.category.HOME"), true), "AracSanalAna").start();
+	}
+
+	private interface Yazici {
+		void yaz(Parcel p);
+	}
+
+	private static void gonder(int kod, Yazici y, boolean bekle) {
+		IBinder b = servis;
+		if (b == null) return;
+		Parcel d = Parcel.obtain(), r = bekle ? Parcel.obtain() : null;
+		try {
+			d.writeInterfaceToken(SanalEkranServisi.TANIM);
+			if (y != null) y.yaz(d);
+			b.transact(kod, d, r, bekle ? 0 : IBinder.FLAG_ONEWAY);
+			if (r != null) r.readException();
+		} catch (Throwable err) {
+			Log.e(err, "Sanal ekran komutu gonderilemedi: ", kod);
+		} finally {
+			d.recycle();
+			if (r != null) r.recycle();
+		}
+	}
+}
