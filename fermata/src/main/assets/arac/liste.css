@@ -12,6 +12,20 @@ body[data-kaynak="radyo"] #izgara,body.fav #izgara{grid-template-columns:repeat(
 .oge.caliyor{background:var(--kart2);outline:2px solid var(--vurgu);outline-offset:-2px}
 .oge.caliyor .alt2{color:var(--vurgu);font-weight:700}
 .oge:active{transform:scale(.97)}
+/* TV: solda önizleme oynatıcısı */
+body.panelli .sayfa{margin-left:38vw}
+body.panelli .ust .saat,body.panelli .ust .alt{display:none}
+body.panelli .ust h1{font-size:22px;white-space:nowrap}
+body.panelli .ust .bas{flex:none}
+#oniz{position:fixed;left:var(--ray-g,104px);top:0;bottom:0;width:calc(38vw - 6px);padding:14px 12px 14px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;justify-content:center;background:linear-gradient(180deg,rgba(255,255,255,.03),transparent);border-right:1px solid var(--cizgi);z-index:5}
+#oniz .kutu{width:100%;aspect-ratio:16/9;border-radius:6px;background:#000;display:flex;align-items:center;justify-content:center;color:var(--soluk);font-size:14px;cursor:pointer}
+#oniz .ad b{display:block;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#oniz .ad small{font-size:13px;color:var(--soluk)}
+#oniz .dug{display:flex;gap:8px;align-items:center}
+#oniz .dug button{width:48px;height:48px;border-radius:50%;border:0;background:var(--kart);color:var(--yazi);display:flex;align-items:center;justify-content:center}
+#oniz .dug button.ana{width:58px;height:58px;background:var(--vurgu);color:var(--vurguYazi,#0B1020)}
+#oniz .dug button:last-child{margin-left:auto;border-radius:14px}
+@media (max-height:420px){#oniz{gap:8px}#oniz .dug button{width:42px;height:42px}#oniz .dug button.ana{width:50px;height:50px}}
 .oge .no{position:absolute;top:9px;left:12px;font-size:13px;font-weight:800;color:var(--soluk);opacity:.8}
 .oge.satir .no{position:static;min-width:26px;text-align:right;order:-1}
 .oge .oyn{display:none;position:absolute;top:7px;left:34px;font-size:11px;font-weight:800;letter-spacing:.08em;color:#0B1020;background:var(--vurgu);border-radius:999px;padding:3px 8px}

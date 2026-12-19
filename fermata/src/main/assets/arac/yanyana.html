@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Araç Medya</title>
+<link rel="stylesheet" href="ortak.css">
+<link rel="stylesheet" href="kokpit.css">
+<style>
+html,body{height:100%;margin:0;overflow:hidden}
+.yy{display:flex;height:100vh;gap:6px;padding:6px;box-sizing:border-box}
+.yy iframe{border:0;height:100%;border-radius:18px;background:var(--bg,#0B1020);min-width:0}
+#sol{flex:0 0 46%}
+#sag{flex:1}
+.tut{flex:none;width:10px;display:flex;align-items:center;justify-content:center;touch-action:none}
+.tut i{width:4px;height:56px;border-radius:2px;background:rgba(255,255,255,.25)}
+.dugmeler{position:fixed;top:14px;right:14px;display:flex;gap:8px;z-index:5}
+.dugmeler button{width:46px;height:46px;border-radius:14px;border:0;background:rgba(14,20,40,.92);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px #0008}
+@media (max-width:700px) and (min-height:601px){.yy{flex-direction:column}#sol{flex:0 0 46%}.tut{width:auto;height:10px}.tut i{width:56px;height:4px}}
+</style>
+</head>
+<body>
+<div class="yy">
+  <iframe id="sol" src="ana.html?yan=1" title="Ana ekran"></iframe>
+  <div class="tut" id="tut" aria-hidden="true"><i></i></div>
+  <iframe id="sag" src="index.html?yan=1" title="Harita" allow="geolocation"></iframe>
+</div>
+<div class="dugmeler">
+  <button type="button" id="tam" aria-label="Haritayı tam ekran aç">⤢</button>
+  <button type="button" id="kapat" aria-label="Yan yana görünümü kapat">✕</button>
+</div>
+<script src="ortak.js"></script>
+<script>
+const $ = (i) => document.getElementById(i);
+$("kapat").onclick = () => { location.href = "ana.html"; };
+$("tam").onclick = () => { location.href = "index.html"; };
+// Ortadaki tutamağı sürükleyerek sol tarafın genişliği değişir (%30–%65), hatırlanır
+const dik = () => matchMedia("(max-width:700px) and (min-height:601px)").matches;
+let oran = +depoOku("yanOran", "46") || 46;
+function uygula() { $("sol").style.flexBasis = oran + "%"; requestAnimationFrame(yerlestir); }
+// ⤢ ✕ düğmeleri haritanın sağ üst köşesinde dursun
+function yerlestir() { const r = $("sag").getBoundingClientRect(), d = document.querySelector(".dugmeler"); d.style.top = (r.top + 8) + "px"; d.style.right = (innerWidth - r.right + 8) + "px"; }
+addEventListener("resize", yerlestir);
+uygula();
+$("tut").addEventListener("pointerdown", (e) => {
+  $("tut").setPointerCapture(e.pointerId);
+  document.querySelectorAll("iframe").forEach((f) => f.style.pointerEvents = "none");
+  const hareket = (ev) => { oran = Math.max(30, Math.min(65, dik() ? ev.clientY / innerHeight * 100 : ev.clientX / innerWidth * 100)); uygula(); };
+  const bit = () => { $("tut").removeEventListener("pointermove", hareket); document.querySelectorAll("iframe").forEach((f) => f.style.pointerEvents = ""); depoYaz("yanOran", String(Math.round(oran))); };
+  $("tut").addEventListener("pointermove", hareket);
+  $("tut").addEventListener("pointerup", bit, { once: true });
+  $("tut").addEventListener("pointercancel", bit, { once: true });
+});
+</script>
+</body>
+</html>

@@ -51,7 +51,9 @@ class AracKopru {
 
 	private void cevap(String cb, String json) {
 		if ((cb == null) || !cb.matches("[A-Za-z_][A-Za-z0-9_]*")) return;
-		web.post(() -> web.evaluateJavascript("window." + cb + "&&" + cb + "(" + json + ")", null));
+		// Yan yana görünümde istek iframe'deki sayfadan gelmiş olabilir: cevap onlara da iletilir
+		web.post(() -> web.evaluateJavascript("(function(d){if(window." + cb + ")window." + cb + "(d);" +
+				"document.querySelectorAll('iframe').forEach(function(f){try{var w=f.contentWindow;if(w&&w." + cb + ")w." + cb + "(d);}catch(e){}});})(" + json + ")", null));
 	}
 
 	/**

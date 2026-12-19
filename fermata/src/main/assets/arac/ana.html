@@ -39,6 +39,13 @@ body.gece{background:radial-gradient(120% 90% at 80% 0%,#120E22 0%,#06080F 50%,#
 .yuv{width:58px;height:58px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#DDE6FF;display:flex;align-items:center;justify-content:center;flex:none}
 .yuv.mik{border:2px solid rgba(124,140,255,.75);color:#B9C4FF;background:rgba(124,140,255,.12)}
 .saatkutu{margin-left:auto;text-align:right;line-height:1.05}
+#anaDalga{width:150px;height:40px;margin-left:auto;flex:none}
+#anaDalga+.saatkutu{margin-left:10px}
+.kart .oynuyor{position:absolute;top:12px;right:56px;font-size:11px;font-weight:800;letter-spacing:.08em;color:#0B1020;background:var(--vurgu,#3DDBC4);border-radius:999px;padding:3px 9px;display:flex;align-items:center;gap:5px}
+.kart .oynuyor::before{content:"";width:6px;height:6px;border-radius:50%;background:#0B1020;animation:oyNabiz 1.2s ease-in-out infinite}
+@keyframes oyNabiz{50%{opacity:.25}}
+.kart.aktifkart{border-color:var(--vurgu,#3DDBC4);box-shadow:0 0 0 1px var(--vurgu,#3DDBC4) inset}
+@media (max-width:900px){#anaDalga{width:90px}}
 .saatkutu .saat{font-size:34px;font-weight:800;letter-spacing:-0.02em}
 #tarih{font-size:14px;color:rgba(238,242,250,.65);margin-top:3px}
 #hava{font-size:14px;color:rgba(238,242,250,.65)}
@@ -122,6 +129,7 @@ body.gece .kart,body.gece .son{background:linear-gradient(155deg,rgba(255,255,25
   .selam b{font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .selam span{font-size:13px;color:var(--soluk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .saatkutu{order:1;margin-left:0}.saatkutu .saat{font-size:22px}#tarih,#hava{display:none}
+  #anaDalga{display:none}
   #b-bol{order:2}#b-ayar{order:3}.yuv.mik{order:4}
   #b-yol,#b-surus{display:none}
   .yuv{width:48px;height:48px}.yuv.mik{width:54px;height:54px}
@@ -170,7 +178,8 @@ body.gece .kart,body.gece .son{background:linear-gradient(155deg,rgba(255,255,25
       <button class="yuv" type="button" aria-label="Bölünmüş ekran" id="b-bol"></button>
       <button class="yuv" type="button" data-git="ayarlar.html" aria-label="Ayarlar" id="b-ayar"></button>
       <button class="yuv" type="button" data-git="bolu.html" aria-label="Yol Kalkanı" id="b-yol"></button>
-      <button class="yuv" type="button" data-git="index.html#surus" aria-label="Sürüş" id="b-surus"></button>
+      <button class="yuv" type="button" data-git="gosterge.html" aria-label="Sürüş göstergesi" id="b-surus"></button>
+      <canvas id="anaDalga" aria-hidden="true"></canvas>
       <div class="saatkutu"><div class="saat">--:--</div><div id="tarih"></div><div id="hava"></div></div>
     </div>
     <div class="durumsatir"><button id="surum" type="button">v…</button><button id="guncelle" type="button">Kur</button></div>
@@ -248,13 +257,13 @@ const KARTLAR = [
   { id: "tv", ad: "TV", alt: "Canlı TV ve IPTV", ik: "tv", renk: "#9F8CFF", git: "tv.html" },
   { id: "radyo", ad: "Radyo", alt: "Türk Radyoları", ik: "radyo", renk: "#F2B65A", git: "radyo.html" },
   { id: "youtube", ad: "YouTube", alt: "Ara, izle, kaldığın yerden", ik: "youtube", renk: "#FF6B6B", git: "youtube.html" },
-  { id: "harita", ad: "Harita", alt: "Yakındakiler ve park", ik: "harita", renk: "#5BE3A0", git: "index.html" },
+  { id: "harita", ad: "Harita", alt: "Araç Medya ve harita yan yana", ik: "harita", renk: "#5BE3A0", git: "yanyana.html" },
   { id: "tarif", ad: "Yol tarifi", alt: "Ev ve kayıtlı yerler", ik: "tarif", renk: "#5BE3A0", git: "index.html#ara" },
   { id: "yol", ad: "Yol Kalkanı", alt: "Yol ve buzlanma", ik: "yol", renk: "#7FD4FF", git: "bolu.html" },
   { id: "fav", ad: "Favoriler", alt: "Kaydettiğin kanallar", ik: "kalp", renk: "#FF6FB5", git: "tv.html?k=fav" },
   { id: "muzik", ad: "Müzik", alt: "Telefondaki müzikler", ik: "muzik", renk: "#8AB4F8", h: "muzik" },
   { id: "ekolayzir", ad: "Ekolayzır", alt: "Ses ve bas ayarları", ik: "eq", renk: "#F2C14E", h: "ekolayzir" },
-  { id: "surus", ad: "Sürüş", alt: "Sürüş puanın", ik: "surus", renk: "#8AB4F8", git: "index.html#surus" },
+  { id: "surus", ad: "Sürüş", alt: "Hız, mesafe ve mola", ik: "surus", renk: "#8AB4F8", git: "gosterge.html" },
   { id: "park", ad: "Arabam nerede?", alt: parkYazi(), ik: "park", renk: "#81C995", git: "index.html#park" },
   { id: "disney", ad: "Disney+", alt: "Tarayıcıda açılır", harf: "D+", renk: "#7DA8FF", h: "web", e: "https://www.disneyplus.com" },
   { id: "prime", ad: "Prime Video", alt: "Tarayıcıda açılır", harf: "prime", renk: "#5FC8FF", h: "web", e: "https://www.primevideo.com" },
@@ -285,6 +294,7 @@ function kartlariCiz() {
     const sakli = gizli.includes(k.id);
     if (sakli && !duzenModu) return;
     const b = document.createElement("button"); b.type = "button"; b.className = "kart" + (sakli ? " sakli" : "") + (duzenModu ? " duzen" : "");
+    b.dataset.kid = k.id;
     let ic = k.harf ? '<span class="harf" style="color:' + k.renk + '">' + k.harf + "</span>" : ikon(k.ik, 24, k.renk);
     if (k.resim) ic = '<img class="resim" alt="">';
     b.innerHTML = '<span class="ik">' + ic + '</span><span class="ok">' + ikon("ok", 18) + "</span>" +
@@ -304,7 +314,7 @@ function kartlariCiz() {
       if (k.kisayol) dug("✕", "Kısayolu sil", () => kisayolSil(k.kisayol));
       b.appendChild(ar);
     } else {
-      b.onclick = () => { if (k.f) k.f(); else if (k.paket) { if (K && K.uygulamaAc) K.uygulamaAc(k.paket, true); } else if (k.git) location.href = k.git; else if (K) K.ac(k.h, k.e || ""); };
+      b.onclick = () => { if (k.f) k.f(); else if (k.paket) { if (K && K.uygulamaAc) K.uygulamaAc(k.paket, true); } else if (k.git) { if (!(YAN && k.git === "yanyana.html")) sayfaGit(k.git); } else if (K) K.ac(k.h, k.e || ""); };
     }
     kk.appendChild(b);
   });
@@ -345,7 +355,7 @@ kartlariCiz();
 ["ev", "yakit", "pharf", "sarj", "kahve"].forEach((n, i) => { $("hizli").children[i].innerHTML = "<span>" + ikon(n, 24, "#8AB4F8") + "</span>"; });
 $("altDuzen").innerHTML = ikon("kalem", 22, "#fff");
 $("altDuzen").onclick = () => { duzenModu = !duzenModu; kartlariCiz(); if (duzenModu) { bildir("Oklarla taşı, gözle gizle"); const k = $("kartlar"); k.scrollTop = k.scrollHeight; } };
-document.querySelectorAll("[data-git]").forEach((b) => b.addEventListener("click", () => { location.href = b.dataset.git; }));
+document.querySelectorAll("[data-git]").forEach((b) => b.addEventListener("click", () => { sayfaGit(b.dataset.git); }));
 document.querySelectorAll("[data-h]").forEach((b) => b.addEventListener("click", () => { if (K) K.ac(b.dataset.h, b.dataset.e || ""); }));
 document.querySelector(".mik").innerHTML = svg("mik", 26);
 $("b-bol").innerHTML = ikon("bol", 24); $("b-bol").onclick = bolunmusAc;
@@ -390,7 +400,7 @@ function sonGuncelle() {
   $("son").classList.toggle("bos-son", !c);
   if (!c) return;
   $("sonAlt").textContent = c.video ? "Canlı TV" : (c.alt || "Radyo");
-  const canli = !!(simdi.var && simdi.video && K && K.mini && K.videoArka && K.videoArka());
+  const canli = !YAN && !!(simdi.var && simdi.video && K && K.mini && K.videoArka && K.videoArka());
   if (!gosterilen || gosterilen.id !== c.id || canli !== !!$("canli")) {
     $("sonAd").textContent = temizAd(c.ad);
     $("son").style.setProperty("--sonRenk", renk(c.ad));
@@ -417,9 +427,9 @@ window.addEventListener("pagehide", () => { if (K && K.mini) K.mini(0, 0, 0, 0);
 document.addEventListener("visibilitychange", () => { if (document.hidden && K && K.mini) { K.mini(0, 0, 0, 0); miniAcik = false; } });
 window.videoKapandi = () => { gosterilen = null; setTimeout(sonGuncelle, 300); };
 $("gorsel").onclick = () => {
-  if (!gosterilen) { location.href = "tv.html"; return; }
+  if (!gosterilen) { sayfaGit("tv.html"); return; }
   if ($("canli") && K && K.tamEkran) { K.mini(0, 0, 0, 0); miniAcik = false; K.tamEkran(); return; }
-  if (gosterilen.video) { if (K) K.cal(gosterilen.id); } else { if (!caliyor && K) K.cal(gosterilen.id); location.href = "calan.html"; }
+  if (gosterilen.video) { if (K) K.cal(gosterilen.id); } else { if (!caliyor && K) K.cal(gosterilen.id); sayfaGit("calan.html"); }
 };
 $("oynat").onclick = () => {
   if (!K) return;
@@ -452,6 +462,52 @@ $("surum").onclick = () => { if (!K || !K.denetle) return; K.denetle(); guncelle
 guncellemeBak(); setInterval(guncellemeBak, 60000);
 sonGuncelle(); setInterval(sonGuncelle, 2000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { sonGuncelle(); guncellemeBak(); } });
+
+/* ---------- çalan kartta OYNUYOR etiketi, saatin yanında ses çubuğu ---------- */
+let anaCaliyor = false;
+function aktifKart() {
+  const c = calanBilgi();
+  anaCaliyor = !!(c.var && c.caliyor);
+  const id = !anaCaliyor ? null : (c.video ? (/youtube/i.test(c.id || "") ? "youtube" : "tv") : "radyo");
+  document.querySelectorAll("#kartlar .kart").forEach((k) => {
+    const ak = k.dataset.kid === id;
+    k.classList.toggle("aktifkart", ak);
+    let e = k.querySelector(".oynuyor");
+    if (ak && !e) { e = document.createElement("span"); e.className = "oynuyor"; e.textContent = c.video ? "OYNUYOR" : "ÇALIYOR"; k.appendChild(e); }
+    else if (!ak && e) e.remove();
+  });
+}
+aktifKart(); setInterval(aktifKart, 2500);
+(function () {
+  const cv = $("anaDalga"); if (!cv) return;
+  const g = cv.getContext("2d"), N = 28, d = new Array(N).fill(0);
+  function boy() { const r = cv.getBoundingClientRect(), p = devicePixelRatio || 1; cv.width = Math.max(1, r.width * p); cv.height = Math.max(1, r.height * p); }
+  addEventListener("resize", boy); boy();
+  let son = 0;
+  function ciz(t) {
+    requestAnimationFrame(ciz);
+    if (t - son < 50 || document.hidden || !cv.offsetWidth) return; son = t;
+    let v = null;
+    if (anaCaliyor && K && K.spektrum) v = json(K.spektrum(), null);
+    for (let i = 0; i < N; i++) {
+      const h = Array.isArray(v) && v.length ? (v[Math.floor(i / N * v.length)] || 0) / 100
+        : anaCaliyor ? 0.3 + 0.3 * Math.sin(t / 240 + i * 0.8) * Math.sin(t / 570 + i * 0.3) + 0.15 : 0.06;
+      d[i] += (Math.max(0.05, Math.min(1, h)) - d[i]) * 0.4;
+    }
+    const W = cv.width, H = cv.height, w = W / N;
+    g.clearRect(0, 0, W, H);
+    for (let i = 0; i < N; i++) {
+      const h = Math.max(2, d[i] * H), seg = Math.max(2, Math.round(H / 10));
+      for (let y = 0; y < h; y += seg) {
+        const o = y / H;
+        g.fillStyle = o > 0.75 ? "#FF5A4E" : o > 0.5 ? "#F2C14E" : "#3DDB8A";
+        g.fillRect(i * w + w * 0.15, H - y - seg + 1, w * 0.7, seg - 1);
+      }
+    }
+  }
+  requestAnimationFrame(ciz);
+  addEventListener("pagehide", () => { if (K && K.spektrumBirak) K.spektrumBirak(); });
+})();
 </script>
 </body>
 </html>

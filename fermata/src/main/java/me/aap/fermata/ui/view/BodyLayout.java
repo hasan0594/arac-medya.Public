@@ -184,7 +184,8 @@ public class BodyLayout extends SplitLayout
 
 		if (i.isVideo() && !getVideoView().isSurfaceCreated() &&
 				!a.getMediaSessionCallback().hasCustomEngineProvider()) {
-			setMode(BodyLayout.Mode.VIDEO);
+			// Araç Medya: küçük pencere (TV sayfasındaki önizleme) açıksa tam ekrana geçme
+			if (!MiniVideo.acik()) setMode(BodyLayout.Mode.VIDEO);
 			getVideoView().onSurfaceCreated(() -> playItem(i));
 			return;
 		}
@@ -195,7 +196,7 @@ public class BodyLayout extends SplitLayout
 		a.setContentLoading(startingPlayback);
 		b.playItem(i);
 		MediaEngine eng = b.getCurrentEngine();
-		if (i.equals(cur) && (eng != null) && eng.isVideoModeRequired())
+		if (i.equals(cur) && (eng != null) && eng.isVideoModeRequired() && !MiniVideo.acik())
 			setMode(BodyLayout.Mode.VIDEO);
 	}
 
@@ -211,6 +212,7 @@ public class BodyLayout extends SplitLayout
 		if ((newItem == null) || !newItem.isVideo() || (eng == null) || !eng.isSplitModeSupported()) {
 			setMode(Mode.FRAME);
 		} else {
+			if (MiniVideo.acik()) return; // Araç Medya: önizleme penceresinde kalır
 			if (!eng.isVideoModeRequired()) setMode(Mode.FRAME);
 			else if (isFrameMode()) setMode(Mode.VIDEO);
 			else getVideoView().showVideo(false);

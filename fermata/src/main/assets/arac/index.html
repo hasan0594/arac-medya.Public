@@ -11,6 +11,9 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--yazi);font-family:system-ui,Roboto,sans-serif}
 body{display:flex;flex-direction:column}
+body.yan nav{display:none}
+body.yan #harita-durum{top:auto;bottom:96px}
+body.yan #nav-ara{width:calc(100% - 24px);top:68px}
 nav{display:flex;gap:6px;padding:8px;background:#0F1628;border-bottom:1px solid var(--cizgi);overflow-x:auto}
 nav button{flex:1;min-width:84px;min-height:52px;border:0;border-radius:14px;background:transparent;color:var(--soluk);font-size:17px;font-weight:600}
 nav button.secili{background:var(--kart);color:var(--vurgu)}

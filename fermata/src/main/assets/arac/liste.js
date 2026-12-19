@@ -106,8 +106,69 @@
     bildir(x.fav ? "Favorilere eklendi" : "Favorilerden çıkarıldı");
   }
 
+  /* ---------- TV: solda önizleme oynatıcısı (arabada, yatay ekranda) ---------- */
+  const panelli = kaynak === "tv" && K && K.mini && K.tamEkran && !YAN && !matchMedia("(max-width:700px) and (min-height:601px)").matches;
+  let panel = null, miniAcik = false;
+  if (panelli) {
+    document.body.classList.add("panelli");
+    panel = document.createElement("aside"); panel.id = "oniz";
+    panel.innerHTML = '<div class="kutu" id="onizKutu"><span>Bir kanal seç</span></div>' +
+      '<div class="ad"><b id="onizAd">TV</b><small id="onizAlt">Kanala dokun, burada oynasın</small></div>' +
+      '<div class="dug"><button type="button" id="oOnceki" aria-label="Önceki kanal"></button><button type="button" class="ana" id="oOynat" aria-label="Oynat / duraklat"></button>' +
+      '<button type="button" id="oSonraki" aria-label="Sonraki kanal"></button><button type="button" id="oTam" aria-label="Tam ekran"></button></div>';
+    document.body.appendChild(panel);
+    const S = (d) => '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">' + d + "</svg>";
+    document.getElementById("oOnceki").innerHTML = S('<path d="M6 5h2v14H6zM20 5v14L9 12z"/>');
+    document.getElementById("oSonraki").innerHTML = S('<path d="M16 5h2v14h-2zM4 5v14l11-7z"/>');
+    document.getElementById("oTam").innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+    document.getElementById("oOynat").onclick = () => { const c = calanBilgi(); K.kontrol(c.caliyor ? "duraklat" : "oynat"); setTimeout(panelGuncelle, 400); };
+    document.getElementById("oSonraki").onclick = () => kanalAtla(1);
+    document.getElementById("oOnceki").onclick = () => kanalAtla(-1);
+    document.getElementById("oTam").onclick = tamEkran;
+    document.getElementById("onizKutu").onclick = tamEkran;
+  }
+  function tamEkran() { const c = calanBilgi(); if (c.var && c.video) { K.mini(0, 0, 0, 0); miniAcik = false; K.tamEkran(); } }
+  function kanalAtla(yon) {
+    const c = calanBilgi(), l = suzulmus.length ? suzulmus : hepsi;
+    let i = l.findIndex((x) => x.id === c.id);
+    i = (i < 0 ? 0 : i + yon + l.length) % l.length;
+    if (l[i]) cal(l[i]);
+  }
+  function miniYerlestir() {
+    if (!panel) return;
+    const c = calanBilgi(), kutu = document.getElementById("onizKutu");
+    if (!document.hidden && c.var && c.video) {
+      const r = kutu.getBoundingClientRect();
+      K.mini(r.left, r.top, r.width, r.height); miniAcik = true;
+    } else if (miniAcik) { K.mini(0, 0, 0, 0); miniAcik = false; }
+  }
+  function panelGuncelle() {
+    if (!panel) return;
+    const c = calanBilgi();
+    document.getElementById("onizAd").textContent = c.var ? temizAd(c.ad) : "TV";
+    document.getElementById("onizAlt").textContent = c.var ? (c.alt || (c.video ? "Canlı" : "Radyo")) : "Kanala dokun, burada oynasın";
+    document.getElementById("oOynat").innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">' + (c.var && c.caliyor ? '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>' : '<path d="M8 5v14l11-7z"/>') + "</svg>";
+    miniYerlestir();
+  }
+  if (panel) {
+    panelGuncelle(); setInterval(panelGuncelle, 2500);
+    addEventListener("resize", () => setTimeout(miniYerlestir, 60));
+    addEventListener("pagehide", () => K.mini(0, 0, 0, 0));
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { K.mini(0, 0, 0, 0); miniAcik = false; } else panelGuncelle(); });
+    window.videoKapandi = () => setTimeout(panelGuncelle, 300);
+  }
+
   function cal(x) {
     if (!K) return;
+    if (panel && x.video) {
+      // Önce küçük pencere yerine oturur, kanal orada başlar
+      const r = document.getElementById("onizKutu").getBoundingClientRect();
+      K.mini(r.left, r.top, r.width, r.height); miniAcik = true;
+      K.cal(x.id);
+      document.getElementById("onizAd").textContent = temizAd(x.ad);
+      setTimeout(() => { panelGuncelle(); calanIsaretle(); }, 800);
+      return;
+    }
     K.cal(x.id);
     if (!x.video) setTimeout(() => { location.href = "calan.html"; }, 250);
   }

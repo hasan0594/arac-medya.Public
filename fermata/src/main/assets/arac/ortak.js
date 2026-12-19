@@ -34,7 +34,11 @@ function git(adres) {
   const ana = /ana\.html/.test(location.pathname);
   if (ana) location.href = adres; else location.replace(adres);
 }
+/* Yan yana görünümde (iframe içinde) sayfa geçişleri bütün ekranda olur */
+const YAN = window.top !== window;
+function sayfaGit(u) { (YAN ? window.top : window).location.href = u; }
 function rayKur(aktif) {
+  if (YAN) return; // iframe içinde şerit yok
   const r = document.createElement("aside");
   r.id = "ray";
   r.setAttribute("aria-label", "Ana menü");
@@ -128,6 +132,7 @@ function calanBilgi() { return (K && K.calan) ? json(K.calan(), { var: false }) 
 /* Sayfa açılışında: <body data-ray="tv"> */
 document.addEventListener("DOMContentLoaded", () => {
   const a = document.body.dataset.ray;
+  if (YAN) document.body.classList.add("yan");
   if (a) rayKur(a);
   saatKur();
   temaGuncelle(); setInterval(temaGuncelle, 60000);
