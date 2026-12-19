@@ -118,6 +118,9 @@ public class MediaEngineManager implements PreferenceStore.Listener {
 		int id;
 		if (pref.getBooleanPref(SubGenAddon.ENABLED) && isExoPlayerSupported()) {
 			id = MEDIA_ENG_EXO;
+		} else if (me.aap.fermata.auto.YtKaynak.ytMi(i)) {
+			// Araç Medya: YouTube yayınları (HLS/DASH) VLC'yi çökertiyor; ExoPlayer, yoksa Android oynatıcısı
+			id = (exoPlayer != null) ? MEDIA_ENG_EXO : MEDIA_ENG_MP;
 		} else {
 			id = i.isVideo() ? pref.getVideoEnginePref() : pref.getAudioEnginePref();
 		}
@@ -138,6 +141,12 @@ public class MediaEngineManager implements PreferenceStore.Listener {
 
 		if (i.getPrefs().getBooleanPref(SubGenAddon.ENABLED) && isExoPlayerSupported()) {
 			return create(exoPlayer, null, i, listener);
+		}
+		if (me.aap.fermata.auto.YtKaynak.ytMi(i)) {
+			// YouTube için VLC'ye hiç geçme (çöküyor)
+			if ((exoPlayer != null) && (id != MEDIA_ENG_EXO)) return create(exoPlayer, null, i, listener);
+			if (id != MEDIA_ENG_MP) return create(mediaPlayer, null, i, listener);
+			return null;
 		}
 		if ((vlcPlayer != null) && (id != MEDIA_ENG_VLC)) {
 			return create(vlcPlayer, null, i, listener);

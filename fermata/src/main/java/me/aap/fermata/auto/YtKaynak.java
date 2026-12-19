@@ -145,6 +145,15 @@ public final class YtKaynak {
 		return Uri.parse((String) c[0]);
 	}
 
+	/** Çalınacak öğe bizim YouTube listemizden mi? */
+	public static boolean ytMi(me.aap.fermata.media.lib.MediaLib.PlayableItem i) {
+		try {
+			return SAHTE_HOST.equals(i.getResource().getRid().toAndroidUri().getHost());
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	@Nullable
 	public static String sahteId(Uri u) {
 		if ((u == null) || !SAHTE_HOST.equals(u.getHost())) return null;
