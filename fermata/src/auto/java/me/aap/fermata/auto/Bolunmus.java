@@ -71,23 +71,25 @@ final class Bolunmus {
 		// Shizuku hazırsa: telefon ekranı yerine görünmeyen ikinci ekran (telefon kilitli kalabilir)
 		sanal = SanalEkran.kullan(ctx);
 		md = sanal ? null : MirrorDisplay.get();
-		panel = new FrameLayout(ctx) {
-			@Override
-			public boolean onTouchEvent(MotionEvent e) {
-				if (sanal && SanalEkran.aktif()) {
-					SanalEkran.dokun(e);
-					return true;
-				}
-				if (md == null) return true;
-				if (sc != null) md.setSurface(sc);
-				return md.motionEvent(e);
-			}
-		};
+		panel = new FrameLayout(ctx);
 		panel.setBackgroundColor(Color.BLACK);
 		panel.setLayoutParams(new FrameLayout.LayoutParams(sag, MATCH_PARENT));
 		panel.setTranslationX(sol);
+		// Düğmeler üstte ayrı şeritte, görüntü onun altında (düğmeler görüntünün üstüne binmesin)
+		int serit = (int) toPx(ctx, 52);
 		SurfaceView s = new SurfaceView(ctx);
-		s.setLayoutParams(new FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT));
+		FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT);
+		slp.topMargin = serit;
+		s.setLayoutParams(slp);
+		s.setOnTouchListener((v, e) -> {
+			if (sanal && SanalEkran.aktif()) {
+				SanalEkran.dokun(e);
+				return true;
+			}
+			if (md == null) return true;
+			if (sc != null) md.setSurface(sc);
+			return md.motionEvent(e);
+		});
 		s.getHolder().addCallback(new SurfaceHolder.Callback() {
 			@Override
 			public void surfaceCreated(@NonNull SurfaceHolder hd) {
@@ -114,6 +116,10 @@ final class Bolunmus {
 			}
 		});
 		panel.addView(s);
+		View seritArka = new View(ctx);
+		seritArka.setBackgroundColor(0xFF0E1428);
+		seritArka.setLayoutParams(new FrameLayout.LayoutParams(MATCH_PARENT, serit));
+		panel.addView(seritArka);
 		panel.addView(dugmeler(a));
 		// Sol ile sağı ayıran ince çizgi
 		View cizgi = new View(ctx);
@@ -179,7 +185,7 @@ final class Bolunmus {
 	/** Sağ panelin üstünde: telefonun ana ekranı, uygulamalar, geri ve kapat. */
 	private static View dugmeler(MainCarActivity a) {
 		Context ctx = a.getContext();
-		int b = (int) toPx(ctx, 40), p = (int) toPx(ctx, 8);
+		int b = (int) toPx(ctx, 40), p = (int) toPx(ctx, 6);
 		LinearLayout l = new LinearLayout(ctx);
 		l.setOrientation(LinearLayout.HORIZONTAL);
 		l.setPadding(p, p, p, p);
