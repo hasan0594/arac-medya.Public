@@ -417,7 +417,7 @@ function sonGuncelle() {
   $("kalp").innerHTML = svg("kalp", 22, !!(c && c.fav)); $("kalp").classList.toggle("acik", !!(c && c.fav));
   $("son").classList.toggle("bos-son", !c);
   if (!c) return;
-  $("sonAlt").textContent = c.video ? "Canlı TV" : (c.alt || "Radyo");
+  $("sonAlt").textContent = /youtube/i.test(c.id || "") ? ((c.alt && c.alt !== "Canlı" ? c.alt + " · " : "") + "YouTube") : c.video ? "Canlı TV" : (c.alt || "Radyo");
   // Kart dar ise (bölünmüş ekranın sol tarafı) canlı önizleme yerine logo gösterilir
   const genis = $("gorsel").getBoundingClientRect().width >= 120;
   const canli = genis && !YAN && !!(simdi.var && simdi.video && K && K.mini && K.videoArka && K.videoArka());
