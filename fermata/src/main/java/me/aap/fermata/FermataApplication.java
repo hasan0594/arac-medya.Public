@@ -44,6 +44,7 @@ public class FermataApplication extends NetSplitCompatApp {
 	@Override
 	public void onCreate() {
 		super.onCreate();
+		me.aap.fermata.auto.AracHata.kur(this);
 		vfsManager = new FermataVfsManager();
 		bitmapCache = new BitmapCache();
 	}

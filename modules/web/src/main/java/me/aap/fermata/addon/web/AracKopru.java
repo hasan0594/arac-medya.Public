@@ -628,6 +628,7 @@ class AracKopru {
 			}
 			sb.append("Bölünmüş ekran açık: ").append(me.aap.fermata.auto.BolunmusEkran.acik).append('\n');
 			sb.append("\n[Güncelleme]\n").append(me.aap.fermata.auto.OtoGuncelleme.hata()).append('\n');
+			sb.append('\n').append(me.aap.fermata.auto.AracHata.rapor(ctx));
 			sb.append("\n[Son kayıtlar]\n");
 			Process p = Runtime.getRuntime().exec(new String[]{"logcat", "-d", "-t", "150", "*:W", "--pid=" + android.os.Process.myPid()});
 			try (var r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream()))) {
