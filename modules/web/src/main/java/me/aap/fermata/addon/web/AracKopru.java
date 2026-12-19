@@ -436,6 +436,10 @@ class AracKopru {
 			String ad = ((md != null) && (md.getTitle() != null)) ? md.getTitle().toString() : i.getName();
 			String alt = ((md != null) && (md.getSubtitle() != null)) ? md.getSubtitle().toString() : "";
 			String logo = (i instanceof M3uTrackItem m) ? m.aracLogo() : null;
+			if (me.aap.fermata.auto.YtKaynak.ytMi(i)) {
+				o.put("yt", true);
+				alt = me.aap.fermata.auto.YtKaynak.kanal(ctx, i);
+			} else if (alt.startsWith("http")) alt = "";
 			return o.put("var", true).put("ad", ad).put("alt", alt).put("caliyor", b.isPlaying())
 					.put("id", i.getId()).put("video", AracFragment.videoMu(i)).put("logo", (logo == null) ? "" : logo)
 					.put("fav", a.getLib().getFavorites().isFavoriteItem(i)).toString();

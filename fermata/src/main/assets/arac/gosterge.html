@@ -262,7 +262,7 @@ function calanGuncelle() {
   const c = calanBilgi();
   caliyor = !!(c.var && c.caliyor);
   $("calAd").textContent = c.var ? temizAd(c.ad) : "Çalan yok";
-  $("calAlt").textContent = c.var ? (c.alt || (c.video ? "TV" : "Radyo")) : "";
+  $("calAlt").textContent = c.var ? ((c.alt && !/^https?:/i.test(c.alt) ? c.alt : "") || (c.video ? "TV" : "Radyo")) : "";
   $("oy").innerHTML = caliyor ? DUR : OYNAT;
 }
 $("oy").onclick = () => { if (K) { K.kontrol(caliyor ? "duraklat" : "oynat"); setTimeout(calanGuncelle, 400); } };

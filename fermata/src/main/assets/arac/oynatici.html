@@ -117,7 +117,7 @@ function bilgi() {
   if (!son || son.id !== c.id) {
     $("ad").textContent = temizAd(c.ad);
     // YouTube videosunda kanal adı, TV yayınında "Canlı"
-    $("alt").textContent = /youtube/i.test(c.id || "") ? (c.alt && c.alt !== "Canlı" ? c.alt + " · YouTube" : "YouTube") : (c.alt || "Canlı");
+    $("alt").textContent = (c.yt || /youtube/i.test(c.id || "")) ? (c.alt && c.alt !== "Canlı" ? c.alt + " · YouTube" : "YouTube") : (c.alt || "Canlı");
     $("surusAd").textContent = temizAd(c.ad);
     const l = $("logo"); l.innerHTML = ""; l.appendChild(logoKutu(c.ad, c.logo, 56, 12, 16));
     siradaki(c);

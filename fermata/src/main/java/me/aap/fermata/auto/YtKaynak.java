@@ -186,6 +186,20 @@ public final class YtKaynak {
 		}
 	}
 
+	/** Geçmişteki videonun kanal adı (yoksa boş). */
+	public static String kanal(Context c, me.aap.fermata.media.lib.MediaLib.PlayableItem i) {
+		try {
+			String id = sahteId(i.getResource().getRid().toAndroidUri());
+			if (id == null) return "";
+			JSONArray g = gecmis(c);
+			for (int n = 0; n < g.length(); n++) {
+				JSONObject o = g.optJSONObject(n);
+				if ((o != null) && id.equals(o.optString("id"))) return o.optString("kanal");
+			}
+		} catch (Exception ignore) {}
+		return "";
+	}
+
 	/** Videoyu geçmişin başına ekler ve M3U listesini yeniden yazar. */
 	public static synchronized void gecmiseEkle(Context c, JSONObject v) throws Exception {
 		JSONArray eski = gecmis(c), yeni = new JSONArray();

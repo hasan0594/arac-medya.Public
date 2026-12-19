@@ -276,7 +276,6 @@ function parkYazi() {
 }
 function uygBilgi() { return json(depoOku("uygBilgi", "{}"), {}); }
 const KARTLAR = [
-  { id: "bol", ad: "Bölünmüş ekran", alt: "Araç Medya ve telefon yan yana", ik: "bol", renk: "#3DDBC4", f: bolunmusAc },
   { id: "uyg", ad: "Uygulamalar", alt: "Telefon uygulamaları yan yana", ik: "uyg", renk: "#7FD4FF", git: "uygulamalar.html" },
   { id: "tv", ad: "TV", alt: "Canlı TV ve IPTV", ik: "tv", renk: "#9F8CFF", git: "tv.html" },
   { id: "radyo", ad: "Radyo", alt: "Türk Radyoları", ik: "radyo", renk: "#F2B65A", git: "radyo.html" },
@@ -310,9 +309,9 @@ function tumKartlar() {
     // Elle düzenlenmiş sıra her zaman önce gelir
     l.sort((a, b) => { const x = sira.indexOf(a.id), y = sira.indexOf(b.id); return (x < 0 ? 999 : x) - (y < 0 ? 999 : y); });
   } else if (depoOku("akilliSira", "acik") === "acik") {
-    // Akıllı sıra: son 30 günde en çok açılan kartlar başa (Bölünmüş ekran ilk kalır)
+    // Akıllı sıra: son 30 günde en çok açılan kartlar başa 
     const say = kartSayac(), ilk = l.map((k) => k.id);
-    l.sort((a, b) => (a.id === "bol" ? -1 : b.id === "bol" ? 1 : 0) || ((say[b.id] || 0) - (say[a.id] || 0)) || (ilk.indexOf(a.id) - ilk.indexOf(b.id)));
+    l.sort((a, b) => ((say[b.id] || 0) - (say[a.id] || 0)) || (ilk.indexOf(a.id) - ilk.indexOf(b.id)));
   }
   return l;
 }
@@ -441,7 +440,8 @@ function sonGuncelle() {
   $("kalp").innerHTML = svg("kalp", 22, !!(c && c.fav)); $("kalp").classList.toggle("acik", !!(c && c.fav));
   $("son").classList.toggle("bos-son", !c);
   if (!c) return;
-  $("sonAlt").textContent = /youtube/i.test(c.id || "") ? ((c.alt && c.alt !== "Canlı" ? c.alt + " · " : "") + "YouTube") : c.video ? "Canlı TV" : (c.alt || "Radyo");
+  if (c.alt && /^https?:|aracyt\.invalid/i.test(c.alt)) c.alt = "";
+  $("sonAlt").textContent = (c.yt || /youtube/i.test(c.id || "")) ? ((c.alt && c.alt !== "Canlı" ? c.alt + " · " : "") + "YouTube") : c.video ? "Canlı TV" : (c.alt || "Radyo");
   // Kart dar ise (bölünmüş ekranın sol tarafı) canlı önizleme yerine logo gösterilir
   const genis = $("gorsel").getBoundingClientRect().width >= 120;
   const canli = genis && !YAN && !!(simdi.var && simdi.video && K && K.mini && K.videoArka && K.videoArka());
