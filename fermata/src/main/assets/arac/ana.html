@@ -355,7 +355,7 @@ function kartlariCiz() {
       if (k.kisayol) dug("✕", "Kısayolu sil", () => kisayolSil(k.kisayol));
       b.appendChild(ar);
     } else {
-      b.onclick = () => { kartSay(k.id); if (k.f) k.f(); else if (k.paket) { if (K && K.uygulamaAc) K.uygulamaAc(k.paket, true); } else if (k.git) { if (!(YAN && k.git === "yanyana.html")) sayfaGit(k.git); } else if (K) K.ac(k.h, k.e || ""); };
+      b.onclick = () => { kartSay(k.id); if (k.f) k.f(); else if (k.paket) { if (K && K.uygulamaAc) K.uygulamaAc(k.paket, true); } else if (k.git) { if (k.git === "yanyana.html" && innerWidth < 700) sayfaGit("index.html"); else if (!(YAN && k.git === "yanyana.html")) sayfaGit(k.git); } else if (K) K.ac(k.h, k.e || ""); };
     }
     kk.appendChild(b);
   });
