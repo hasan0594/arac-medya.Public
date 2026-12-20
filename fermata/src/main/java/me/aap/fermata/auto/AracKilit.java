@@ -89,6 +89,7 @@ public final class AracKilit {
 		calistir("appops set " + p + " SYSTEM_ALERT_WINDOW allow");
 		calistir("appops set " + p + " WRITE_SETTINGS allow");
 		calistir("pm grant " + p + " android.permission.WRITE_SECURE_SETTINGS");
+		magazayaIsaretle(c);
 		c.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).edit().putBoolean("izinler", tamam).apply();
 		Log.i("Shizuku izinleri verildi: ", tamam);
 	}
@@ -110,6 +111,59 @@ public final class AracKilit {
 			Log.e(err, "Komut calistirilamadi: ", komut);
 			return false;
 		}
+	}
+
+	public static final String MAGAZA = "com.android.vending";
+
+	/** Uygulamayı kuran paket (Android Auto gerçek arabada Play Store dışından kurulan video uygulamalarını gizler). */
+	public static String kurucu(Context c) {
+		try {
+			PackageManager pm = c.getPackageManager();
+			if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+				String s = pm.getInstallSourceInfo(c.getPackageName()).getInstallingPackageName();
+				return (s == null) ? "" : s;
+			}
+			String s = pm.getInstallerPackageName(c.getPackageName());
+			return (s == null) ? "" : s;
+		} catch (Throwable err) {
+			return "";
+		}
+	}
+
+	public static boolean magazadanMi(Context c) {
+		return MAGAZA.equals(kurucu(c));
+	}
+
+	/**
+	 * Shizuku ile kurucuyu Play Store olarak işaretler (arabada görünmesi için). Önce yeniden kurmadan
+	 * "pm set-installer" dener; olmazsa kendi APK'sını "-i com.android.vending" ile yeniden kurar
+	 * (uygulama bir an kapanıp açılır). Arka planda çağırın.
+	 */
+	public static boolean magazayaIsaretle(Context c) {
+		if (magazadanMi(c)) return true;
+		if (!"hazir".equals(shizukuDurum(c))) return false;
+		String p = c.getPackageName();
+		if (calistir("pm set-installer " + p + " " + MAGAZA) && magazadanMi(c)) {
+			Log.i("Kurucu Play Store yapildi (set-installer)");
+			return true;
+		}
+		String apk = c.getApplicationInfo().sourceDir;
+		String tmp = "/data/local/tmp/arac-medya.apk";
+		boolean ok = calistir("cp '" + apk + "' " + tmp + " && pm install -r -i " + MAGAZA + " " + tmp + " ; rm -f " + tmp);
+		Log.i("Kurucu Play Store yeniden kurulum: ", ok);
+		return ok;
+	}
+
+	/** Uygulama açılışında: Shizuku hazırsa ve kurucu Play Store değilse düzelt (her güncellemeden sonra). */
+	public static void acilistaDenetle(Context c) {
+		Context app = c.getApplicationContext();
+		new Thread(() -> {
+			try {
+				Thread.sleep(8000);
+				if (!magazadanMi(app) && "hazir".equals(shizukuDurum(app))) magazayaIsaretle(app);
+			} catch (Throwable ignore) {
+			}
+		}, "AracMagaza").start();
 	}
 
 	/** Telefonda: kilit ekranı / Akıllı Kilit ayarları. */

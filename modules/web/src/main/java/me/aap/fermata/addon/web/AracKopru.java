@@ -423,6 +423,24 @@ class AracKopru {
 	/**
 	 * Şu an çalan: {"var":true,"ad":"…","alt":"…","caliyor":true}
 	 */
+	/** {"kurucu": paket, "magaza": Play Store'dan mı görünüyor} */
+	@JavascriptInterface
+	public String arabaGorunurluk() {
+		try {
+			return new org.json.JSONObject().put("kurucu", me.aap.fermata.auto.AracKilit.kurucu(ctx))
+					.put("magaza", me.aap.fermata.auto.AracKilit.magazadanMi(ctx)).toString();
+		} catch (Exception e) {
+			return "{}";
+		}
+	}
+
+	/** Shizuku ile kurucuyu Play Store yap (arka planda). */
+	@JavascriptInterface
+	public void arabadaGorunurYap() {
+		Context app = ctx.getApplicationContext();
+		new Thread(() -> me.aap.fermata.auto.AracKilit.magazayaIsaretle(app), "AracMagaza").start();
+	}
+
 	/** Açılış animasyonu bitti: bekleyen selam / kaldığı yerden çalma başlasın. */
 	@JavascriptInterface
 	public void acilisBitti() {

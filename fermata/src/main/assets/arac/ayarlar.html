@@ -51,6 +51,7 @@
       <div class="satir"><div class="y"><p class="b">Yedekle</p><p class="a" id="yDurum">Favoriler, kısayollar, ev, ayarlar ve geçmiş tek dosyaya (İndirilenler/AracMedya)</p></div><button class="dg" type="button" id="yKaydet">Yedekle</button><button class="dg" type="button" id="yYukle">Geri yükle</button></div>
       <div class="satir"><div class="y"><p class="b">Tanılama raporu</p><p class="a" id="tDurum">Sorun olursa kopyala, Claude'a yapıştır</p></div><button class="dg" type="button" id="tKopyala">Kopyala</button></div>
       <div class="satir"><div class="y"><p class="b">Telefon kilidi</p><p class="a" id="kDurum">…</p></div><button class="dg" type="button" id="kDugme">Ayarlar</button></div>
+      <div class="satir"><div class="y"><p class="b">Arabada görünürlük</p><p class="a" id="gDurum">…</p></div><button class="dg" type="button" id="gDugme">Düzelt</button></div>
       <div class="satir"><div class="y"><p class="b">Shizuku (kilitliyken çalışma)</p><p class="a" id="zDurum">…</p></div><button class="dg" type="button" id="zDugme">Aç</button></div>
       <div class="satir" id="sanalSatir" hidden><div class="y"><p class="b">Bölünmüş ekranda gizli ekran</p><p class="a">Uygulamalar telefonun görünmeyen ikinci ekranında açılır, telefon kilitli kalabilir</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Gizli ekran" id="sanalAnahtar"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Ekran yansıtma</p><p class="a">Android Auto'da "Araç Medya Ayna"yı aç</p></div></div>
@@ -164,6 +165,21 @@ function kilitBak() {
   sa.onclick = (e) => { e.stopImmediatePropagation(); const v = sa.getAttribute("aria-checked") !== "true"; K.sanalEkranAyarla(v); sa.setAttribute("aria-checked", v ? "true" : "false"); };
 }
 kilitBak();
+
+/* Arabada görünürlük: Android Auto, Play Store dışından kurulan video uygulamalarını gerçek arabada gizler */
+function gorunurlukBak() {
+  const gd = document.getElementById("gDurum"), gb = document.getElementById("gDugme");
+  if (!K || !K.arabaGorunurluk) { gd.textContent = "Sadece uygulamada çalışır"; gb.style.display = "none"; return; }
+  const d = json(K.arabaGorunurluk(), {}), z = json(K.kilitDurumu(), {}).shizuku;
+  if (d.magaza) { gd.textContent = "Tamam ✓ Play Store'dan kurulmuş görünüyor; arabada da çıkar."; gb.style.display = "none"; return; }
+  gb.style.display = "";
+  gd.textContent = "Arabada gizlenebilir (kurucu: " + (d.kurucu || "bilinmiyor") + "). " +
+    (z === "hazir" ? "\"Düzelt\"e bas; uygulama bir an kapanıp açılabilir." : "Önce aşağıdan Shizuku'yu çalıştırıp izin ver, sonra \"Düzelt\".");
+  gb.textContent = z === "hazir" ? "Düzelt" : "Shizuku";
+  gb.onclick = () => { if (z === "hazir") { K.arabadaGorunurYap(); gd.textContent = "Düzeltiliyor…"; setTimeout(gorunurlukBak, 4000); } else { if (z === "yok" || z === "kapali") K.shizukuAc(); else K.shizukuIzin(); setTimeout(gorunurlukBak, 5000); } };
+}
+gorunurlukBak();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) gorunurlukBak(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) kilitBak(); });
 
 /* Akıllı sıralama açılınca elle verilmiş sıra kaldırılır (yoksa akıllı sıra hiç görünmez) */
