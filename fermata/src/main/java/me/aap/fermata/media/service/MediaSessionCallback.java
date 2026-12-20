@@ -655,6 +655,8 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 
 	@Override
 	public void onPause() {
+		StackTraceElement[] st = new Throwable().getStackTrace();
+		android.util.Log.w("AracTani", "duraklat cagrisi: " + (st.length > 1 ? st[1] : "") + " < " + (st.length > 2 ? st[2] : ""));
 		PlayableItem i;
 		MediaEngine eng = getEngine();
 		if ((eng == null) || ((i = eng.getSource()) == null)) return;
@@ -1290,6 +1292,16 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 	@Override
 	public void onAudioFocusChange(int focusChange) {
 		Log.i("Audio focus event received: ", focusChange);
+		android.util.Log.w("AracTani", "ses odagi " + focusChange + " bolunmus=" + me.aap.fermata.auto.BolunmusEkran.acik);
+		// Araç Medya: bölünmüş ekranda sağdaki uygulama (ör. Haritalar) ses odağını alınca soldaki
+		// video/radyo durmasın; sadece biraz kısılır (navigasyon anonsu duyulsun).
+		if (me.aap.fermata.auto.BolunmusEkran.acik && (focusChange < 0)) {
+			var e = getEngine();
+			if ((e != null) && isPlaying() && (focusChange != AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK)) {
+				isMuted = false;
+			}
+			return;
+		}
 
 		switch (focusChange) {
 			case AUDIOFOCUS_GAIN:
