@@ -37,7 +37,7 @@
   let kapandi = false;
   const kapat = (hizli) => {
     if (kapandi) return; kapandi = true;
-    d.classList.add("bitti"); setTimeout(() => d.remove(), 600);
+    d.classList.add("bitti"); setTimeout(() => { d.remove(); try { window.dispatchEvent(new Event("acilisBitti")); } catch (e) {} }, 600);
     if (ses && hizli) { try { ses.pause(); } catch (e) {} }
     setTimeout(bitti, hizli ? 300 : 500);
   };

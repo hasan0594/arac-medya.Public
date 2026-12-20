@@ -130,6 +130,24 @@ public class M3uTrackItem extends PlayableItemBase {
 		return getLib().getVfsManager().getHttpRid(getResource()).toAndroidUri();
 	}
 
+	private boolean ytMi() {
+		return me.aap.fermata.auto.YtKaynak.SAHTE_HOST.equals(getResource().getRid().toAndroidUri().getHost());
+	}
+
+	// Araç Medya: YouTube videolarında başlıkta sıra numarası yok, altyazıda adres yerine kanal adı
+	@Override
+	protected FutureSupplier<String> buildTitle(int seqNum, me.aap.fermata.media.pref.BrowsableItemPrefs parentPrefs) {
+		if (!ytMi()) return super.buildTitle(seqNum, parentPrefs);
+		return getMediaData().map(this::getTitle);
+	}
+
+	@Override
+	protected String buildSubtitle(MediaMetadataCompat md, SharedTextBuilder tb) {
+		if (!ytMi()) return super.buildSubtitle(md, tb);
+		String a = md.getString(MediaMetadataCompat.METADATA_KEY_ARTIST);
+		return ((a != null) && !a.isEmpty() && !a.startsWith("http")) ? a + " · YouTube" : "YouTube";
+	}
+
 	@Override
 	public boolean isStream() {
 		return (type & TYPE_STREAM) != 0;

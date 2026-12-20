@@ -204,7 +204,7 @@ public abstract class PlayableItemBase extends ItemBase implements PlayableItem,
 		return tb.toString();
 	}
 
-	private String getTitle(MediaMetadataCompat md) {
+	protected String getTitle(MediaMetadataCompat md) {
 		String title = md.getString(MediaMetadataCompat.METADATA_KEY_TITLE);
 		if ((title == null) || (title = title.trim()).isEmpty()) {
 			title = md.getString(MediaMetadataCompat.METADATA_KEY_DISPLAY_TITLE);

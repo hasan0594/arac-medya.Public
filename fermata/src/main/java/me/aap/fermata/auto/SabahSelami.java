@@ -94,6 +94,15 @@ public final class SabahSelami {
 		});
 	}
 
+	private static boolean ertelendi;
+
+	/** Android Auto'nun otomatik "çal" isteği: animasyon bekleniyorsa ertele (sonra çalınır). */
+	public static boolean ertele() {
+		if (bekleyen == null) return false;
+		ertelendi = true;
+		return true;
+	}
+
 	private static void bekleyeniCalistir() {
 		Runnable r = bekleyen;
 		bekleyen = null;
@@ -280,6 +289,8 @@ public final class SabahSelami {
 			tts = null;
 			ANA.postDelayed(t::shutdown, 500);
 		}
-		if (baslat && !cb.isPlaying()) cb.onPlay();
+		boolean e = ertelendi;
+		ertelendi = false;
+		if ((baslat || e) && !cb.isPlaying()) cb.onPlay();
 	}
 }
