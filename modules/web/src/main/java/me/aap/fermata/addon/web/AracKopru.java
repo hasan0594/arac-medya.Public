@@ -531,6 +531,8 @@ class AracKopru {
 			var b = a.getBody();
 			var eng = a.getMediaServiceBinder().getMediaSessionCallback().getEngine();
 			if ((b == null) || (eng == null) || (eng.getSource() == null) || !eng.getSource().isVideo()) return;
+			android.util.Log.w("AracTani", "tam ekran, mini=" + me.aap.fermata.ui.view.MiniVideo.acik());
+			me.aap.fermata.ui.view.MiniVideo.gizle(b);
 			b.setMode(me.aap.fermata.ui.view.BodyLayout.Mode.VIDEO);
 		}));
 	}

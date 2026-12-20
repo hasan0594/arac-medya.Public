@@ -56,10 +56,20 @@ public final class SabahSelami {
 		Context ctx = c.getApplicationContext();
 		SharedPreferences p = prefs(ctx);
 		if (!zorla) {
+			// Android Auto'nun otomatik çalması her bağlantıda animasyon bitene kadar beklesin
+			if ((bekleyen == null) && !konusuyor) {
+				bekleyen = () -> bitir(cb, false);
+				enErken = System.currentTimeMillis() + 2500;
+				ANA.postDelayed(SabahSelami::bekleyeniCalistir,
+						(System.currentTimeMillis() - acilisZamani < 60000) ? 2500 : 25000);
+				konusuyor = true;
+			}
+			android.util.Log.w("AracTani", "araba baglandi");
 			if (!acik(ctx) && !kaldigiYer(ctx)) return;
 			long simdi = System.currentTimeMillis();
 			if (simdi - p.getLong("son", 0) < ARALIK) return;
 			p.edit().putLong("son", simdi).apply();
+			konusuyor = false;
 		}
 		if (konusuyor) return;
 		konusuyor = true;
@@ -104,6 +114,7 @@ public final class SabahSelami {
 	}
 
 	private static void bekleyeniCalistir() {
+		android.util.Log.w("AracTani", "bekleyen calisiyor, ertelendi=" + ertelendi);
 		Runnable r = bekleyen;
 		bekleyen = null;
 		if (r != null) r.run();

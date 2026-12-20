@@ -368,8 +368,10 @@ public class VideoView extends FrameLayout
 		if (!getVideoSurface().getHolder().getSurface().isValid()) return;
 		SurfaceView s = getSubtitleSurface();
 		if ((s != null) && !s.getHolder().getSurface().isValid()) return;
-		getActivity().onSuccess(
-				a -> a.getMediaSessionCallback().addVideoView(this, a.isCarActivityNotMirror() ? 0 : 1));
+		getActivity().onSuccess(a -> {
+			android.util.Log.w("AracTani", "yuzey olustu araba=" + a.isCarActivityNotMirror() + " " + getWidth() + "x" + getHeight());
+			a.getMediaSessionCallback().addVideoView(this, a.isCarActivityNotMirror() ? 0 : 1);
+		});
 		if (createSurface instanceof Promise<?> p) {
 			createSurface = completedNull();
 			p.complete(null);
@@ -379,6 +381,7 @@ public class VideoView extends FrameLayout
 	@Override
 	public void surfaceDestroyed(@NonNull SurfaceHolder holder) {
 		createSurface = new Promise<>();
+		android.util.Log.w("AracTani", "yuzey gitti");
 		getActivity().onSuccess(a -> a.getMediaSessionCallback().removeVideoView(this));
 	}
 

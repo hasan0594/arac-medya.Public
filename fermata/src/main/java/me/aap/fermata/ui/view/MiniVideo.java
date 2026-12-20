@@ -35,6 +35,7 @@ public final class MiniVideo {
 			return;
 		}
 		VideoView vv = b.getVideoView();
+		if (!acik || !son.equals(r)) android.util.Log.w("AracTani", "mini goster " + r + " gorunur=" + vv.getVisibility());
 		if (acik && son.equals(r) && (vv.getVisibility() == View.VISIBLE)) return;
 		if (!acik) {
 			asil = vv.getLayoutParams();
@@ -64,6 +65,7 @@ public final class MiniVideo {
 	/** Önizlemeyi kapat, video penceresini eski haline getir (video sesi sürer). */
 	public static void gizle(BodyLayout b) {
 		if (!acik) return;
+		android.util.Log.w("AracTani", "mini gizle");
 		acik = false;
 		son.setEmpty();
 		VideoView vv = b.getVideoView();

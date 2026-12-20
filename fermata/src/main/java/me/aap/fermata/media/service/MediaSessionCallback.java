@@ -525,6 +525,7 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 		// off. Fermata's own controls call this directly, outside of a session request.
 		boolean handOff = otherAppKeyAction || isRequestFromOtherApp();
 		// Araç Medya: Android Auto bağlanır bağlanmaz çal derse, açılış animasyonu bitene kadar beklet
+		android.util.Log.w("AracTani", "cal istegi disaridan=" + handOff);
 		if (handOff && me.aap.fermata.auto.SabahSelami.ertele()) return;
 		playerTask.cancel();
 		playerTask = play(handOff);
