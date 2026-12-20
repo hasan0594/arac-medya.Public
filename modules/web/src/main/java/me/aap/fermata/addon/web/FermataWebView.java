@@ -68,12 +68,24 @@ public class FermataWebView extends WebView
 
 	public FermataWebView(Context context, AttributeSet attrs) {
 		super(context, attrs);
-		isCar = BuildConfig.AUTO && MainActivityDelegate.get(context).isCarActivityNotMirror();
+		isCar = BuildConfig.AUTO && arabaMi(context);
 	}
 
 	public FermataWebView(Context context, AttributeSet attrs, int defStyleAttr) {
 		super(context, attrs, defStyleAttr);
-		isCar = BuildConfig.AUTO && MainActivityDelegate.get(context).isCarActivityNotMirror();
+		isCar = BuildConfig.AUTO && arabaMi(context);
+	}
+
+	/** Araba ekranında mı? Etkinlik henüz hazır değilse (uygulama yeniden başlarken) çökmeden bağlamdan anlar. */
+	private static boolean arabaMi(Context context) {
+		try {
+			return MainActivityDelegate.get(context).isCarActivityNotMirror();
+		} catch (Throwable err) {
+			for (Context c = context; c instanceof android.content.ContextWrapper; c = ((android.content.ContextWrapper) c).getBaseContext()) {
+				if (c instanceof android.app.Activity a) return a.getClass().getName().contains("Car");
+			}
+			return false;
+		}
 	}
 
 	@SuppressLint("SetJavaScriptEnabled")
