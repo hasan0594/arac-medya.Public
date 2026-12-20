@@ -423,6 +423,35 @@ class AracKopru {
 	/**
 	 * Şu an çalan: {"var":true,"ad":"…","alt":"…","caliyor":true}
 	 */
+	/** Konum izni: "her" (her zaman), "kullanirken", "yok" */
+	@JavascriptInterface
+	public String konumIzni() {
+		if (ctx.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED
+				&& ctx.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+			return "yok";
+		if (android.os.Build.VERSION.SDK_INT < 29) return "her";
+		return (ctx.checkSelfPermission(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED) ? "her" : "kullanirken";
+	}
+
+	/** Telefonda uygulamanın konum izni sayfası ("Her zaman izin ver" seçmek için) */
+	@JavascriptInterface
+	public void konumAyarlari() {
+		web.post(() -> {
+			android.app.Activity a = null;
+			for (Context c = web.getContext(); c instanceof android.content.ContextWrapper; c = ((android.content.ContextWrapper) c).getBaseContext())
+				if (c instanceof android.app.Activity act) { a = act; break; }
+			String ad = (a == null) ? "" : a.getClass().getName();
+			if ((a != null) && !ad.contains("Car") && android.os.Build.VERSION.SDK_INT >= 29) {
+				// Önce sistemin kendi isteğini dene (Android 11+ doğrudan ayar sayfasına götürür)
+				a.requestPermissions(new String[]{android.Manifest.permission.ACCESS_BACKGROUND_LOCATION}, 4712);
+				return;
+			}
+			android.content.Intent i = new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+					android.net.Uri.fromParts("package", ctx.getPackageName(), null)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+			try { ctx.startActivity(i); } catch (Exception ignore) {}
+		});
+	}
+
 	/** {"kurucu": paket, "magaza": Play Store'dan mı görünüyor} */
 	@JavascriptInterface
 	public String arabaGorunurluk() {

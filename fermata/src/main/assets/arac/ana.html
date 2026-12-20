@@ -55,8 +55,10 @@ body.gece{background:radial-gradient(120% 90% at 80% 0%,#120E22 0%,#06080F 50%,#
 #guncelle{display:none;border:0;border-radius:999px;background:#3DDBC4;color:#0B1020;font-size:13px;font-weight:800;padding:7px 14px}
 
 /* Kaydırılan kartlar: iki sıra, yana doğru */
-.kartlar{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,minmax(0,1fr));
-  grid-auto-columns:calc((100% - 28px) / 2.35);gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none}
+/* Kartlar: 3 sütun, aşağı kayan ızgara (alt sıranın bir kısmı görünür, kaydırılacağı belli olsun) */
+.kartlar{flex:1;min-height:0;display:grid;grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-auto-rows:calc((100% - 28px) / 2.3);gap:14px;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y proximity;
+  touch-action:pan-y;overscroll-behavior:contain;padding-bottom:4px;scrollbar-width:none}
 .kartlar::-webkit-scrollbar{display:none}
 .kart{scroll-snap-align:start;position:relative;overflow:hidden;border-radius:24px;border:1px solid rgba(255,255,255,.09);
   background:linear-gradient(155deg,rgba(255,255,255,.09),rgba(255,255,255,.03));color:#fff;text-align:left;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
@@ -93,7 +95,7 @@ body.gece .kart,body.gece .son{background:linear-gradient(155deg,rgba(255,255,25
   .son h2{font-size:19px}
   .yd{width:46px;height:46px}.yd.ana{width:60px;height:60px;padding:17px}.kalpd{width:40px;height:40px}
   .yuv{width:46px;height:46px}.saatkutu .saat{font-size:26px}
-  .sag{gap:10px}.kartlar{gap:10px;grid-auto-columns:calc((100% - 20px) / 2.2)}
+  .sag{gap:10px}.kartlar{gap:10px;grid-auto-rows:calc((100% - 20px) / 2.3)}
   .kart{padding:10px 12px;border-radius:18px}.kart .ik{width:38px;height:38px;border-radius:11px}.kart b{font-size:16px}.kart small{font-size:12px}
   .kart .ok{width:28px;height:28px;top:10px;right:10px}
   #hava{display:none}
@@ -116,7 +118,7 @@ body.gece .kart,body.gece .son{background:linear-gradient(155deg,rgba(255,255,25
   /* Kartlar sol tarafın genişliğine göre yeniden dizilir: yana kaymak yerine aşağı kayan ızgara */
   .sag{min-height:0;flex:1 1 0}
   .son{flex:none}
-  .kartlar{touch-action:pan-y;overscroll-behavior:contain;grid-auto-flow:row;grid-template-rows:none;grid-auto-columns:auto;grid-template-columns:repeat(2,minmax(0,1fr));
+  .kartlar{touch-action:pan-y;overscroll-behavior:contain;grid-auto-flow:row;grid-template-rows:none;grid-auto-columns:auto;grid-template-columns:repeat(3,minmax(0,1fr));
     grid-auto-rows:86px;gap:8px;overflow-x:hidden;overflow-y:auto;scroll-snap-type:none;padding-bottom:6px}
   .kart{padding:10px 12px;border-radius:16px;scroll-snap-align:none}
   .kart b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kart small{display:none}
@@ -125,17 +127,14 @@ body.gece .kart,body.gece .son{background:linear-gradient(155deg,rgba(255,255,25
   .kart .araclar .ar{width:30px;height:30px}
   #anaDalga{width:70px;height:30px}
 }
-/* Sol taraf genişse (%52+) üç sütun */
+/* Sol taraf genişse dört sütun */
 @media (min-width:520px) and (max-width:700px) and (max-height:600px){
-  .kartlar{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kartlar{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
-/* Sol taraf çok darsa (%30) tek sütun liste: simge solda, ad yanında */
+/* Sol taraf çok darsa (%30) iki sütun */
 @media (max-width:300px) and (max-height:600px){
-  .kartlar{grid-template-columns:minmax(0,1fr);grid-auto-rows:56px;gap:6px}
-  .kart{flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:8px 10px;border-radius:14px}
-  .kart .ik{width:38px;height:38px;flex:none}
-  .kart .oynuyor{position:static;margin-left:auto}
-  .kart .araclar{top:50%;transform:translateY(-50%)}
+  .kartlar{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:76px;gap:6px}
+  .kart{padding:8px 10px;border-radius:14px}.kart b{font-size:13px}
   #b-yol,#b-surus,#anaDalga,#tarih{display:none}
   .son .dug .yd:not(.ana){display:none}
   .son h2{font-size:14px}

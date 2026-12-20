@@ -6,6 +6,8 @@
     <!-- The location permissions are used by the web view -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Araç Medya: Araç Medya ekranda değilken de sürüş ölçümü ve yolculuk özeti için -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
 
     <dist:module
         dist:instant="false"

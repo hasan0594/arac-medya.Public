@@ -51,6 +51,7 @@
       <div class="satir"><div class="y"><p class="b">Yedekle</p><p class="a" id="yDurum">Favoriler, kısayollar, ev, ayarlar ve geçmiş tek dosyaya (İndirilenler/AracMedya)</p></div><button class="dg" type="button" id="yKaydet">Yedekle</button><button class="dg" type="button" id="yYukle">Geri yükle</button></div>
       <div class="satir"><div class="y"><p class="b">Tanılama raporu</p><p class="a" id="tDurum">Sorun olursa kopyala, Claude'a yapıştır</p></div><button class="dg" type="button" id="tKopyala">Kopyala</button></div>
       <div class="satir"><div class="y"><p class="b">Telefon kilidi</p><p class="a" id="kDurum">…</p></div><button class="dg" type="button" id="kDugme">Ayarlar</button></div>
+      <div class="satir"><div class="y"><p class="b">Konum izni</p><p class="a" id="lDurum">…</p></div><button class="dg" type="button" id="lDugme">Her zaman</button></div>
       <div class="satir"><div class="y"><p class="b">Arabada görünürlük</p><p class="a" id="gDurum">…</p></div><button class="dg" type="button" id="gDugme">Düzelt</button></div>
       <div class="satir"><div class="y"><p class="b">Shizuku (kilitliyken çalışma)</p><p class="a" id="zDurum">…</p></div><button class="dg" type="button" id="zDugme">Aç</button></div>
       <div class="satir" id="sanalSatir" hidden><div class="y"><p class="b">Bölünmüş ekranda gizli ekran</p><p class="a">Uygulamalar telefonun görünmeyen ikinci ekranında açılır, telefon kilitli kalabilir</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Gizli ekran" id="sanalAnahtar"><span></span></button></div>
@@ -179,6 +180,20 @@ function gorunurlukBak() {
   gb.onclick = () => { if (z === "hazir") { K.arabadaGorunurYap(); gd.textContent = "Düzeltiliyor…"; setTimeout(gorunurlukBak, 4000); } else { if (z === "yok" || z === "kapali") K.shizukuAc(); else K.shizukuIzin(); setTimeout(gorunurlukBak, 5000); } };
 }
 gorunurlukBak();
+
+/* Konum: arka planda sürüş ölçümü için "Her zaman" gerekir */
+function konumBak() {
+  const ld = document.getElementById("lDurum"), lb = document.getElementById("lDugme");
+  if (!K || !K.konumIzni) { ld.textContent = "Sadece uygulamada çalışır"; lb.style.display = "none"; return; }
+  const z = K.konumIzni();
+  ld.textContent = z === "her" ? "Her zaman ✓ Araç Medya ekranda değilken de sürüş ölçülür, yolculuk özeti gelir."
+    : z === "kullanirken" ? "Sadece uygulama açıkken. Telefonda \"Her zaman\"a bas, açılan sayfada \"Her zaman izin ver\"i seç."
+    : "Konum izni yok. Harita, hız sınırı ve sürüş ölçümü için gerekli.";
+  lb.style.display = z === "her" ? "none" : "";
+  lb.onclick = () => { K.konumAyarlari(); setTimeout(konumBak, 4000); };
+}
+konumBak();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) konumBak(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) gorunurlukBak(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) kilitBak(); });
 
