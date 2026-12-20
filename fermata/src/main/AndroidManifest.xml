@@ -34,6 +34,14 @@
         android:required="false" />
 
     <queries>
+        <!-- Araç Medya tanılama: telefondaki diğer Android Auto uygulamalarını listelemek için -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="com.google.android.gms.car.category.CATEGORY_PROJECTION" />
+        </intent>
+        <intent>
+            <action android:name="androidx.car.app.CarAppService" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.OPEN_DOCUMENT_TREE" />
         </intent>

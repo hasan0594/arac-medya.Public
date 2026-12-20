@@ -817,6 +817,27 @@ class AracKopru {
 				sb.append(e).append(": ").append(l.isEmpty() ? "yok" : l.size() + " giriş").append('\n');
 			}
 			sb.append("Bölünmüş ekran açık: ").append(me.aap.fermata.auto.BolunmusEkran.acik).append('\n');
+			// Telefondaki tüm araç uygulamaları (paket, tür, kurucu): neden bazıları arabada görünüp bazıları görünmüyor
+			sb.append("\n[Araç uygulamaları]\n");
+			java.util.TreeMap<String, String> liste = new java.util.TreeMap<>();
+			android.content.Intent[] turler = {
+					new android.content.Intent("android.intent.action.MAIN").addCategory("com.google.android.gms.car.category.CATEGORY_PROJECTION"),
+					new android.content.Intent("androidx.car.app.CarAppService")};
+			String[] adlar = {"yansıtma", "şablon"};
+			for (int t = 0; t < 2; t++) {
+				for (var ri : pm.queryIntentServices(turler[t], 0)) {
+					var si = ri.serviceInfo;
+					String kurucu = "?";
+					try {
+						kurucu = (android.os.Build.VERSION.SDK_INT >= 30)
+								? String.valueOf(pm.getInstallSourceInfo(si.packageName).getInstallingPackageName())
+								: String.valueOf(pm.getInstallerPackageName(si.packageName));
+					} catch (Throwable ignore) {}
+					liste.put(si.packageName + "/" + si.name.substring(si.name.lastIndexOf('.') + 1) + " " + adlar[t],
+							ri.loadLabel(pm) + " · kurucu=" + kurucu);
+				}
+			}
+			for (var e : liste.entrySet()) sb.append(e.getKey()).append(" : ").append(e.getValue()).append('\n');
 			sb.append("\n[Güncelleme]\n").append(me.aap.fermata.auto.OtoGuncelleme.hata()).append('\n');
 			sb.append('\n').append(me.aap.fermata.auto.AracHata.rapor(ctx));
 			sb.append("\n[Son kayıtlar]\n");
