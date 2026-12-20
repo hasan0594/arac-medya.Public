@@ -482,7 +482,7 @@ let miniAcik = false;
 function miniYerlestir() {
   const v = $("canli");
   if (!K || !K.mini) return;
-  if (!v || document.hidden) { if (miniAcik) { K.mini(0, 0, 0, 0); miniAcik = false; } return; }
+  if (!v || document.hidden || document.getElementById("acilis")) { if (miniAcik) { K.mini(0, 0, 0, 0); miniAcik = false; } return; }
   const r = v.getBoundingClientRect();
   if (r.width < 100) { if (miniAcik) { K.mini(0, 0, 0, 0); miniAcik = false; } return; }
   K.mini(r.left, r.top, r.width, r.height); miniAcik = true;

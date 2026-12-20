@@ -225,8 +225,12 @@ async function sinirBak(k, kmh) {
   sinirSorgu = true;
   try {
     const q = '[out:json][timeout:8];way(around:18,' + k.lat + ',' + k.lon + ')[highway][maxspeed];out tags 4;';
-    const r = await fetch("https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(q));
-    const j = await r.json();
+    let j = { elements: [] };
+    for (const s of ["https://overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.private.coffee/api/interpreter"]) {
+      const ac = new AbortController(), zs = setTimeout(() => ac.abort(), 6000);
+      try { const r = await fetch(s + "?data=" + encodeURIComponent(q), { signal: ac.signal }); if (r.ok) { j = await r.json(); clearTimeout(zs); break; } } catch (e) {}
+      clearTimeout(zs);
+    }
     const s = (j.elements || []).map((e) => sinirSayi(e.tags && (e.tags.maxspeed || e.tags["maxspeed:forward"]))).filter(Boolean);
     sinir = s.length ? s[0] : null; sinirYer = k; sinirZaman = Date.now();
   } catch (e) { /* internet yoksa levha gizli kalır */ }

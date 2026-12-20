@@ -190,7 +190,7 @@ function konumBak() {
     : z === "kullanirken" ? "Sadece uygulama açıkken. Telefonda \"Her zaman\"a bas, açılan sayfada \"Her zaman izin ver\"i seç."
     : "Konum izni yok. Harita, hız sınırı ve sürüş ölçümü için gerekli.";
   lb.style.display = z === "her" ? "none" : "";
-  lb.onclick = () => { K.konumAyarlari(); setTimeout(konumBak, 4000); };
+  lb.onclick = () => { K.konumAyarlari(); ld.textContent = "İzin sayfası telefonun ekranında açıldı: orada \"Her zaman izin ver\"i seç."; setTimeout(konumBak, 8000); };
 }
 konumBak();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) konumBak(); });

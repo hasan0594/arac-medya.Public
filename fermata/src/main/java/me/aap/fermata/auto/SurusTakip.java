@@ -216,16 +216,27 @@ public final class SurusTakip implements LocationListener {
 
 	private static int sinirSorgula(double lat, double lon) throws Exception {
 		String q = "[out:json][timeout:8];way(around:18," + lat + "," + lon + ")[highway][maxspeed];out tags 4;";
-		HttpURLConnection c = (HttpURLConnection) new URL("https://overpass-api.de/api/interpreter?data="
-				+ URLEncoder.encode(q, "UTF-8")).openConnection();
-		c.setConnectTimeout(8000);
-		c.setReadTimeout(10000);
-		c.setRequestProperty("User-Agent", "AracMedya");
-		ByteArrayOutputStream b = new ByteArrayOutputStream();
-		try (InputStream in = c.getInputStream()) {
-			byte[] buf = new byte[8192];
-			for (int n; (n = in.read(buf)) > 0; ) b.write(buf, 0, n);
+		ByteArrayOutputStream b = null;
+		Exception son = null;
+		for (String sunucu : new String[]{"https://overpass-api.de/api/interpreter",
+				"https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.private.coffee/api/interpreter"}) {
+			try {
+				HttpURLConnection c = (HttpURLConnection) new URL(sunucu + "?data=" + URLEncoder.encode(q, "UTF-8")).openConnection();
+				c.setConnectTimeout(6000);
+				c.setReadTimeout(8000);
+				c.setRequestProperty("User-Agent", "AracMedya");
+				ByteArrayOutputStream t = new ByteArrayOutputStream();
+				try (InputStream in = c.getInputStream()) {
+					byte[] buf = new byte[8192];
+					for (int n; (n = in.read(buf)) > 0; ) t.write(buf, 0, n);
+				}
+				b = t;
+				break;
+			} catch (Exception e) {
+				son = e;
+			}
 		}
+		if (b == null) throw (son != null) ? son : new java.io.IOException("sunucu yok");
 		JSONArray l = new JSONObject(b.toString("UTF-8")).optJSONArray("elements");
 		if (l == null) return 0;
 		for (int i = 0; i < l.length(); i++) {
