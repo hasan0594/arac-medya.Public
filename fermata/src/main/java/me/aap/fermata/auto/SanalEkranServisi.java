@@ -164,8 +164,8 @@ public class SanalEkranServisi extends Binder {
 	private boolean baslat(String bilesen) {
 		if (ekranId < 0 || bilesen == null) return false;
 		String[] k = bilesen.contains("/")
-				? new String[]{"am", "start", "--display", String.valueOf(ekranId), "--activity-new-task", "-n", bilesen}
-				: new String[]{"am", "start", "--display", String.valueOf(ekranId), "--activity-new-task",
+				? new String[]{"am", "start", "--display", String.valueOf(ekranId), "-f", "0x10000000", "-n", bilesen}
+				: new String[]{"am", "start", "--display", String.valueOf(ekranId), "-f", "0x10000000",
 				"-a", "android.intent.action.MAIN", "-c", bilesen};
 		int kod = calistir(k);
 		return (kod == 0) && !sonCikti.contains("Error") && !sonCikti.contains("Exception");
