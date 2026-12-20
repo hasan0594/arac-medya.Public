@@ -63,8 +63,41 @@ public final class SabahSelami {
 		}
 		if (konusuyor) return;
 		konusuyor = true;
-		// Android Auto'nun yerleşmesi için biraz bekle
-		ANA.postDelayed(() -> hazirla(ctx, cb, lib, zorla), zorla ? 300 : 4000);
+		if (zorla) {
+			ANA.postDelayed(() -> hazirla(ctx, cb, lib, true), 300);
+			return;
+		}
+		// Selam ve kaldığı yerden çalma, araba ekranındaki açılış animasyonu bitince başlar.
+		// Uygulama ekranda açılmazsa 25 sn sonra yine de başlar.
+		bekleyen = () -> hazirla(ctx, cb, lib, false);
+		enErken = System.currentTimeMillis() + 2500;
+		if (System.currentTimeMillis() - acilisZamani < 60000) {
+			// Animasyon zaten bitmiş (sayfa önce açıldı)
+			ANA.postDelayed(SabahSelami::bekleyeniCalistir, 2500);
+		} else {
+			ANA.postDelayed(SabahSelami::bekleyeniCalistir, 25000);
+		}
+	}
+
+	private static Runnable bekleyen;
+	private static long enErken;
+	private static volatile long acilisZamani;
+
+	/** Açılış animasyonu bitti (sayfadan çağrılır). */
+	public static void acilisBitti() {
+		acilisZamani = System.currentTimeMillis();
+		ANA.post(() -> {
+			if (bekleyen == null) return;
+			long kalan = enErken - System.currentTimeMillis();
+			if (kalan > 0) ANA.postDelayed(SabahSelami::bekleyeniCalistir, kalan);
+			else bekleyeniCalistir();
+		});
+	}
+
+	private static void bekleyeniCalistir() {
+		Runnable r = bekleyen;
+		bekleyen = null;
+		if (r != null) r.run();
 	}
 
 	private static void hazirla(Context ctx, MediaSessionCallback cb, MediaLib lib, boolean zorla) {

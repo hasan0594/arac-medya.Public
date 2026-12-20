@@ -423,6 +423,12 @@ class AracKopru {
 	/**
 	 * Şu an çalan: {"var":true,"ad":"…","alt":"…","caliyor":true}
 	 */
+	/** Açılış animasyonu bitti: bekleyen selam / kaldığı yerden çalma başlasın. */
+	@JavascriptInterface
+	public void acilisBitti() {
+		me.aap.fermata.auto.SabahSelami.acilisBitti();
+	}
+
 	@JavascriptInterface
 	public String calan() {
 		FutureTask<String> t = new FutureTask<>(() -> {
