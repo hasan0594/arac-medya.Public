@@ -96,7 +96,9 @@ final class Bolunmus {
 				var r = hd.getSurfaceFrame();
 				sc = new SurfaceContainer(hd.getSurface(), r.width(), r.height(),
 						ctx.getResources().getDisplayMetrics().densityDpi);
-				if (sanal) sanalAc(a, hd.getSurface(), r.width(), r.height());
+				if (sanal) {
+					if (!SanalEkran.aktif() && !sanalAciliyor) sanalAc(a, hd.getSurface(), r.width(), r.height());
+				}
 				else if (md != null) md.setSurface(sc);
 			}
 
@@ -104,7 +106,7 @@ final class Bolunmus {
 			public void surfaceChanged(@NonNull SurfaceHolder hd, int f, int ww, int hh) {
 				sc = new SurfaceContainer(hd.getSurface(), ww, hh, ctx.getResources().getDisplayMetrics().densityDpi);
 				if (sanal) {
-					if (!SanalEkran.aktif()) sanalAc(a, hd.getSurface(), ww, hh);
+					if (!SanalEkran.aktif() && !sanalAciliyor) sanalAc(a, hd.getSurface(), ww, hh);
 				} else if (md != null) md.setSurface(sc);
 			}
 
@@ -134,11 +136,15 @@ final class Bolunmus {
 	private static boolean sanal;
 
 	/** Sanal ekranı aç; olmazsa telefon ekranını yansıtmaya dön. */
+	private static volatile boolean sanalAciliyor;
+
 	private static void sanalAc(MainCarActivity a, android.view.Surface s, int w, int h) {
+		sanalAciliyor = true;
 		Context ctx = a.getContext();
 		int dpi = ctx.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE)
 				.getInt("dpi", Math.max(120, ctx.getResources().getDisplayMetrics().densityDpi));
 		SanalEkran.olustur(ctx, s, w, h, dpi, id -> {
+			sanalAciliyor = false;
 			if (id >= 0) {
 				Log.i("Sanal ekran acildi: ", id);
 				android.util.Log.w("AracTani", "sanal ekran acildi id=" + id + " " + w + "x" + h + " dpi=" + dpi);

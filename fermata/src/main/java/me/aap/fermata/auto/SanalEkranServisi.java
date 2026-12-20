@@ -131,7 +131,9 @@ public class SanalEkranServisi extends Binder {
 					| (1 << 11)  // OWN_DISPLAY_GROUP
 					| (1 << 12)  // ALWAYS_UNLOCKED: telefon kilitliyken de açık
 					| (1 << 13); // TOUCH_FEEDBACK_DISABLED
-			if (Build.VERSION.SDK_INT >= 34) f |= (1 << 14) | (1 << 15); // OWN_FOCUS, DEVICE_DISPLAY_GROUP
+			// OWN_FOCUS kullanılmaz: gizli ekrandaki uygulama odağı alınca Android Auto araba ekranını
+			// odaksız sayıp Araç Medya'yı kapatıp yeniden açıyordu (döngü, video duruyordu).
+			if (Build.VERSION.SDK_INT >= 34) f |= (1 << 15); // DEVICE_DISPLAY_GROUP
 		}
 		Constructor<DisplayManager> c = DisplayManager.class.getDeclaredConstructor(Context.class);
 		c.setAccessible(true);
