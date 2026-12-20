@@ -96,6 +96,7 @@ public class SanalEkranServisi extends Binder {
 					if (reply != null) {
 						reply.writeNoException();
 						reply.writeInt(ok ? 1 : 0);
+						reply.writeString(sonCikti);
 					}
 				}
 				case KAPAT -> {
@@ -166,15 +167,24 @@ public class SanalEkranServisi extends Binder {
 				? new String[]{"am", "start", "--display", String.valueOf(ekranId), "--activity-new-task", "-n", bilesen}
 				: new String[]{"am", "start", "--display", String.valueOf(ekranId), "--activity-new-task",
 				"-a", "android.intent.action.MAIN", "-c", bilesen};
-		return calistir(k) == 0;
+		int kod = calistir(k);
+		return (kod == 0) && !sonCikti.contains("Error") && !sonCikti.contains("Exception");
 	}
+
+	private static volatile String sonCikti = "";
 
 	private static int calistir(String[] k) {
 		try {
-			Process p = Runtime.getRuntime().exec(k);
-			p.getInputStream().close();
-			return p.waitFor();
+			Process p = new ProcessBuilder(k).redirectErrorStream(true).start();
+			StringBuilder sb = new StringBuilder();
+			try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream()))) {
+				for (String s; (s = r.readLine()) != null; ) if (sb.length() < 600) sb.append(s).append(" | ");
+			}
+			int kod = p.waitFor();
+			sonCikti = sb.toString();
+			return kod;
 		} catch (Exception e) {
+			sonCikti = String.valueOf(e);
 			return -1;
 		}
 	}

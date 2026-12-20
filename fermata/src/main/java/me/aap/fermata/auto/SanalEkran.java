@@ -183,7 +183,11 @@ public final class SanalEkran {
 			b.transact(kod, d, r, bekle ? 0 : IBinder.FLAG_ONEWAY);
 			if (r != null) {
 				r.readException();
-				if (kod == SanalEkranServisi.BASLAT) android.util.Log.w("AracTani", "sanal baslat sonuc=" + (r.dataAvail() >= 4 ? r.readInt() : -9) + " ekran=" + ekranId);
+				if (kod == SanalEkranServisi.BASLAT) {
+					int ok = (r.dataAvail() >= 4) ? r.readInt() : -9;
+					String cikti = (r.dataAvail() > 0) ? r.readString() : "";
+					android.util.Log.w("AracTani", "sanal baslat sonuc=" + ok + " ekran=" + ekranId + " cikti=" + cikti);
+				}
 			}
 		} catch (Throwable err) {
 			Log.e(err, "Sanal ekran komutu gonderilemedi: ", kod);
