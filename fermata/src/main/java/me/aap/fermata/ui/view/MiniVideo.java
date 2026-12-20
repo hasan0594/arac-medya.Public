@@ -16,6 +16,9 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 public final class MiniVideo {
 	private static ViewGroup.LayoutParams asil;
 	private static boolean acik;
+	/** Önizlemenin ait olduğu video penceresi. Araba ekranı kapanıp yeniden açılınca yeni pencere gelir;
+	 *  eski pencerenin "açık" durumu yenisine taşınmamalı (yoksa video siyah kalır). */
+	private static java.lang.ref.WeakReference<VideoView> pencere = new java.lang.ref.WeakReference<>(null);
 	private static final Rect son = new Rect();
 	/** Karta dokununca çağrılır (tam ekrana geç). */
 	public static volatile Runnable dokununca;
@@ -24,7 +27,18 @@ public final class MiniVideo {
 	}
 
 	public static boolean acik() {
+		VideoView v = pencere.get();
+		if (acik && ((v == null) || !v.isAttachedToWindow())) {
+			acik = false;
+			asil = null;
+			son.setEmpty();
+		}
 		return acik;
+	}
+
+	/** Bu gövdenin penceresinde önizleme açık mı? */
+	public static boolean acik(BodyLayout b) {
+		return acik() && (pencere.get() == b.getVideoView());
 	}
 
 	/** Videoyu gövdenin içindeki r alanında (piksel) göster. Gövde video modundaysa bir şey yapmaz. */
@@ -35,6 +49,12 @@ public final class MiniVideo {
 			return;
 		}
 		VideoView vv = b.getVideoView();
+		if (acik && (pencere.get() != vv)) {
+			// Eski (kapanmış) araba ekranından kalan durum: sıfırla
+			acik = false;
+			asil = null;
+			son.setEmpty();
+		}
 		if (!acik || !son.equals(r)) android.util.Log.w("AracTani", "mini goster " + r + " gorunur=" + vv.getVisibility());
 		if (acik && son.equals(r) && (vv.getVisibility() == View.VISIBLE)) return;
 		if (!acik) {
@@ -60,15 +80,23 @@ public final class MiniVideo {
 		vv.setVisibility(View.VISIBLE);
 		son.set(r);
 		acik = true;
+		pencere = new java.lang.ref.WeakReference<>(vv);
 	}
 
 	/** Önizlemeyi kapat, video penceresini eski haline getir (video sesi sürer). */
 	public static void gizle(BodyLayout b) {
 		if (!acik) return;
+		VideoView vv = b.getVideoView();
+		if (pencere.get() != vv) {
+			// Başka (eski) pencereye aitti: sadece durumu sıfırla, bu pencereye dokunma
+			acik = false;
+			asil = null;
+			son.setEmpty();
+			return;
+		}
 		android.util.Log.w("AracTani", "mini gizle");
 		acik = false;
 		son.setEmpty();
-		VideoView vv = b.getVideoView();
 		vv.setOnTouchListener(null);
 		vv.setVisibility(View.GONE);
 		vv.setTranslationZ(0);

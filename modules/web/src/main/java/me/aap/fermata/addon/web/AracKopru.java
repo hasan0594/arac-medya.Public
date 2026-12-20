@@ -802,11 +802,18 @@ class AracKopru {
 			sb.append("\n[Güncelleme]\n").append(me.aap.fermata.auto.OtoGuncelleme.hata()).append('\n');
 			sb.append('\n').append(me.aap.fermata.auto.AracHata.rapor(ctx));
 			sb.append("\n[Son kayıtlar]\n");
-			Process p = Runtime.getRuntime().exec(new String[]{"logcat", "-d", "-t", "150", "*:W", "--pid=" + android.os.Process.myPid()});
+			// Kendi tanılama satırlarımız (AracTani) ve hatalar; son 80 satır
+			Process p = Runtime.getRuntime().exec(new String[]{"logcat", "-d", "-v", "time", "--pid=" + android.os.Process.myPid(), "AracTani:V", "*:E", "*:S"});
+			java.util.ArrayDeque<String> son = new java.util.ArrayDeque<>();
 			try (var r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream()))) {
 				String s;
-				while ((s = r.readLine()) != null) sb.append(s).append('\n');
+				while ((s = r.readLine()) != null) {
+					if (s.startsWith("---------")) continue;
+					son.addLast(s);
+					if (son.size() > 80) son.removeFirst();
+				}
 			}
+			for (String s : son) sb.append(s).append('\n');
 		} catch (Throwable err) {
 			sb.append("\nRapor hatası: ").append(err);
 		}

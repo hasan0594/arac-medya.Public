@@ -88,7 +88,7 @@ public class BodyLayout extends SplitLayout
 	}
 
 	public void setMode(Mode mode) {
-		if (MiniVideo.acik()) MiniVideo.gizle(this);
+		if (MiniVideo.acik(this)) MiniVideo.gizle(this);
 		this.mode = mode;
 		Guideline gl = getGuideline();
 		ConstraintLayout.LayoutParams lp = (ConstraintLayout.LayoutParams) gl.getLayoutParams();
@@ -185,7 +185,7 @@ public class BodyLayout extends SplitLayout
 		if (i.isVideo() && !getVideoView().isSurfaceCreated() &&
 				!a.getMediaSessionCallback().hasCustomEngineProvider()) {
 			// Araç Medya: küçük pencere (TV sayfasındaki önizleme) açıksa tam ekrana geçme
-			if (!MiniVideo.acik()) setMode(BodyLayout.Mode.VIDEO);
+			if (!MiniVideo.acik(this)) setMode(BodyLayout.Mode.VIDEO);
 			getVideoView().onSurfaceCreated(() -> playItem(i));
 			return;
 		}
@@ -196,7 +196,7 @@ public class BodyLayout extends SplitLayout
 		a.setContentLoading(startingPlayback);
 		b.playItem(i);
 		MediaEngine eng = b.getCurrentEngine();
-		if (i.equals(cur) && (eng != null) && eng.isVideoModeRequired() && !MiniVideo.acik())
+		if (i.equals(cur) && (eng != null) && eng.isVideoModeRequired() && !MiniVideo.acik(this))
 			setMode(BodyLayout.Mode.VIDEO);
 	}
 
@@ -212,7 +212,7 @@ public class BodyLayout extends SplitLayout
 		if ((newItem == null) || !newItem.isVideo() || (eng == null) || !eng.isSplitModeSupported()) {
 			setMode(Mode.FRAME);
 		} else {
-			if (MiniVideo.acik()) return; // Araç Medya: önizleme penceresinde kalır
+			if (MiniVideo.acik(this)) return; // Araç Medya: önizleme penceresinde kalır
 			if (!eng.isVideoModeRequired()) setMode(Mode.FRAME);
 			else if (isFrameMode()) setMode(Mode.VIDEO);
 			else getVideoView().showVideo(false);
