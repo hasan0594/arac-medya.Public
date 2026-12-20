@@ -92,7 +92,13 @@ public final class AracYedek {
 				String ad = e.getName();
 				if (e.isDirectory() || ad.contains("..")) continue;
 				File hedef;
-				if (ad.startsWith("shared_prefs/") && ad.endsWith(".xml")) hedef = new File(prefs, ad.substring(13));
+				if (ad.startsWith("shared_prefs/") && ad.endsWith(".xml")) {
+					String dosya = ad.substring(13);
+					// Eski paket adıyla (me.aap.fermata.auto.aracmedya) alınmış yedek: varsayılan ayar dosyası yeni ada taşınır
+					if (dosya.endsWith("_preferences.xml") && !dosya.equals(c.getPackageName() + "_preferences.xml")
+							&& dosya.startsWith("me.aap.fermata")) dosya = c.getPackageName() + "_preferences.xml";
+					hedef = new File(prefs, dosya);
+				}
 				else if (ad.startsWith("files/youtube/")) hedef = new File(yt, ad.substring(14));
 				else if (ad.equals("sayfa.json")) {
 					hedef = new File(c.getFilesDir(), BEKLEYEN);

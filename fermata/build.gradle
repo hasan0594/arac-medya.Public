@@ -70,7 +70,12 @@ android {
 
         auto {
             dimension "version"
-            applicationIdSuffix '.auto' + project.getProperties().getOrDefault('APP_ID_SFX', '')
+            // Araç Medya: tam paket adı verilirse (APP_ID_TAM) Fermata'nın me.aap.fermata.auto önekini kullanma
+            if (project.hasProperty('APP_ID_TAM')) {
+                applicationId project.property('APP_ID_TAM')
+            } else {
+                applicationIdSuffix '.auto' + project.getProperties().getOrDefault('APP_ID_SFX', '')
+            }
             resValue "string", "app_name", project.getProperties()
                     .getOrDefault('APP_NAME', "@string/app_name_auto")
             resValue "string", "media_service_name", "@string/media_service_name_auto"
