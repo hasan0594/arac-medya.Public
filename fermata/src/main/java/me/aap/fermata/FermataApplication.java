@@ -52,6 +52,7 @@ public class FermataApplication extends NetSplitCompatApp {
 
 	@Override
 	protected void attachBaseContext(Context ctx) {
+		me.aap.fermata.auto.AracYedek.eskiPaketTasi(ctx);
 		var ps = SharedPreferenceStore.create(ctx.getSharedPreferences("fermata", MODE_PRIVATE));
 		if (ps.hasPref(LOCALE)) {
 			var loc = MainActivityPrefs.Lang.get(ps.getIntPref(LOCALE)).locale;

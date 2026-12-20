@@ -181,7 +181,10 @@ public final class SanalEkran {
 			d.writeInterfaceToken(SanalEkranServisi.TANIM);
 			if (y != null) y.yaz(d);
 			b.transact(kod, d, r, bekle ? 0 : IBinder.FLAG_ONEWAY);
-			if (r != null) r.readException();
+			if (r != null) {
+				r.readException();
+				if (kod == SanalEkranServisi.BASLAT) android.util.Log.w("AracTani", "sanal baslat sonuc=" + (r.dataAvail() >= 4 ? r.readInt() : -9) + " ekran=" + ekranId);
+			}
 		} catch (Throwable err) {
 			Log.e(err, "Sanal ekran komutu gonderilemedi: ", kod);
 		} finally {

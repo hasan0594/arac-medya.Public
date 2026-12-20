@@ -141,12 +141,14 @@ final class Bolunmus {
 		SanalEkran.olustur(ctx, s, w, h, dpi, id -> {
 			if (id >= 0) {
 				Log.i("Sanal ekran acildi: ", id);
+				android.util.Log.w("AracTani", "sanal ekran acildi id=" + id + " " + w + "x" + h + " dpi=" + dpi);
 				String son = ctx.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE).getString("sonUyg", null);
 				// Son kullanılan uygulama yoksa ya da açılamazsa kendi uygulama listemizi göster (Samsung ana ekranı burada boş kalır)
 				if ((son == null) || !SanalEkran.uygulamaAc(ctx, son)) SanalEkran.baslatici(ctx);
 				return;
 			}
 			Log.w("Sanal ekran acilamadi, yansitmaya donuluyor: ", SanalEkran.hata());
+			android.util.Log.w("AracTani", "sanal ekran acilamadi: " + SanalEkran.hata());
 			android.widget.Toast.makeText(ctx, "Sanal ekran açılamadı, telefon ekranı gösteriliyor", android.widget.Toast.LENGTH_LONG).show();
 			sanal = false;
 			md = MirrorDisplay.get();

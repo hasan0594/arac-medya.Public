@@ -146,4 +146,33 @@ public final class AracYedek {
 		}
 		System.exit(0);
 	}
+
+	private static final String ESKI_PAKET = "me.aap.fermata.auto.aracmedya";
+
+	/**
+	 * Eski paket adıyla (me.aap.fermata.auto.aracmedya) alınmış yedekten gelen ayarlarda klasör ve
+	 * liste yolları eski paketin klasörünü gösterir (ör. Türk Radyoları, YouTube listesi). Uygulama
+	 * açılırken, ayarlar okunmadan önce bu yolları yeni pakete çevirir.
+	 */
+	public static void eskiPaketTasi(android.content.Context c) {
+		try {
+			String yeni = c.getPackageName();
+			if (ESKI_PAKET.equals(yeni)) return;
+			File dizin = new File(c.getApplicationInfo().dataDir, "shared_prefs");
+			File[] l = dizin.listFiles();
+			if (l == null) return;
+			for (File f : l) {
+				if (!f.getName().endsWith(".xml")) continue;
+				String ic = new String(java.nio.file.Files.readAllBytes(f.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+				File hedef = f.getName().startsWith(ESKI_PAKET) ? new File(dizin, f.getName().replace(ESKI_PAKET, yeni)) : f;
+				if (!ic.contains(ESKI_PAKET) && (hedef == f)) continue;
+				if ((hedef != f) && hedef.isFile()) continue; // yeni ad zaten var, ellemeyelim
+				java.nio.file.Files.write(hedef.toPath(), ic.replace(ESKI_PAKET, yeni).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+				if (hedef != f) f.delete();
+				android.util.Log.w("AracTani", "eski paket yolu tasindi: " + f.getName());
+			}
+		} catch (Throwable err) {
+			android.util.Log.w("AracTani", "eski paket tasima hatasi: " + err);
+		}
+	}
 }
