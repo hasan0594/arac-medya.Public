@@ -35,6 +35,8 @@ html,body{background:transparent!important;height:100%;overflow:hidden;user-sele
 #surus h1{font-size:34px;font-weight:800}
 #surus p{font-size:19px;color:var(--soluk)}
 #surus .hiz{font-size:16px;color:var(--soluk)}
+#surus .surusAc{display:none;height:56px;border:0;border-radius:999px;padding:0 26px;font-size:18px;font-weight:800;background:var(--kart);color:#fff}
+#surus.durdu .surusAc{display:block}
 #surus .kont{display:flex;gap:26px;margin-top:12px}
 #ipucu{position:fixed;left:50%;top:96px;transform:translateX(-50%);background:rgba(11,16,32,.9);color:#fff;border-radius:999px;padding:10px 18px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
 #ipucu.acik{opacity:1}
@@ -71,6 +73,7 @@ html,body{background:transparent!important;height:100%;overflow:hidden;user-sele
   <p id="surusAd"></p>
   <p>Araba durunca görüntü kendiliğinden geri gelecek.</p>
   <p class="hiz" id="hiz"></p>
+  <button type="button" id="surusAc" class="surusAc">Duruyorum · görüntüyü aç</button>
   <div class="kont">
     <button class="yuv b96" id="s-onceki" type="button" aria-label="Önceki kanal" style="background:var(--kart)"></button>
     <button class="yuv b96" id="s-oynat" type="button" aria-label="Oynat / durdur" style="background:var(--vurgu);color:var(--vurguYazi);padding:22px"></button>
@@ -161,12 +164,13 @@ function surusAyarla(v) {
   $("surus").classList.toggle("acik", v);
   if (!v) goster();
 }
+let sonKmh = null, sonZaman = 0;
+// Telefonun kendi konumu (sayfa açıkken). Doğruluğu düşük noktalardan hız hesaplama (sahte hız verir).
 function konum(p) {
-  if (depoOku("parkSinema", "acik") === "kapali") { surusAyarla(false); return; }
   let hiz = p.coords.speed; // m/s, bazen boş gelir
-  if ((hiz === null || isNaN(hiz)) && onceki_k) {
+  if ((hiz === null || isNaN(hiz)) && onceki_k && p.coords.accuracy <= 25 && onceki_k.coords.accuracy <= 25) {
     const dt = (p.timestamp - onceki_k.timestamp) / 1000;
-    if (dt > 0) {
+    if (dt >= 1) {
       const R = 6371000, r = Math.PI / 180;
       const a = Math.sin((p.coords.latitude - onceki_k.coords.latitude) * r / 2) ** 2 +
         Math.cos(p.coords.latitude * r) * Math.cos(onceki_k.coords.latitude * r) * Math.sin((p.coords.longitude - onceki_k.coords.longitude) * r / 2) ** 2;
@@ -175,12 +179,30 @@ function konum(p) {
   }
   onceki_k = p;
   if (hiz === null || isNaN(hiz)) return;
-  const kmh = hiz * 3.6, t = Date.now();
+  sonKmh = hiz * 3.6; sonZaman = Date.now();
+}
+// Her saniye karar ver: arka plandaki sürüş ölçümü (daha güvenilir) varsa onu kullan
+function surusKarar() {
+  if (depoOku("parkSinema", "acik") === "kapali") { surusAyarla(false); return; }
+  let kmh = null;
+  try { if (K && K.surus) { const d = JSON.parse(K.surus()); if (d.aktif && d.taze && typeof d.hiz === "number") kmh = d.hiz; } } catch (e) {}
+  if (kmh === null && sonKmh !== null && Date.now() - sonZaman < 8000) kmh = sonKmh;
+  const t = Date.now();
+  if (kmh === null) {
+    // Uzun süre konum gelmiyorsa (araç duruyor, GPS uyudu) görüntüyü geri ver
+    if (surus && !deneme && t - Math.max(sonZaman, yavasBas || 0) > 20000) surusAyarla(false);
+    $("surus").classList.toggle("durdu", surus);
+    return;
+  }
   $("hiz").textContent = Math.round(kmh) + " km/s";
+  $("surus").classList.toggle("durdu", kmh <= YAVAS);
   if (deneme) return;
   if (kmh >= HIZLI) { yavasBas = 0; if (!hizliBas) hizliBas = t; if (t - hizliBas >= 3000) surusAyarla(true); }
-  else if (kmh <= YAVAS) { hizliBas = 0; if (!yavasBas) yavasBas = t; if (t - yavasBas >= 5000) surusAyarla(false); }
+  else if (kmh <= YAVAS) { hizliBas = 0; if (!yavasBas) yavasBas = t; if (t - yavasBas >= 4000) surusAyarla(false); }
+  else hizliBas = 0;
 }
+setInterval(surusKarar, 1000);
+$("surusAc").onclick = () => { deneme = false; hizliBas = 0; surusAyarla(false); };
 function izlemeBaslat() {
   if (izle !== null || !navigator.geolocation) return;
   izle = navigator.geolocation.watchPosition(konum, () => {}, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
