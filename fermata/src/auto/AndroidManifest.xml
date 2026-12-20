@@ -47,7 +47,7 @@
             tools:ignore="MetadataTagInsideApplicationTag" />
 
         <service
-            android:name="me.aap.fermata.auto.CarService"
+            android:name="tr.hasan.arac.AracYansitma"
             android:exported="true"
             android:label="@string/app_name"
             tools:ignore="ExportedService">
@@ -60,7 +60,7 @@
         </service>
 
         <service
-            android:name="me.aap.fermata.auto.MirrorService"
+            android:name="tr.hasan.arac.AracAyna"
             android:exported="true"
             android:icon="@drawable/mirror"
             android:label="@string/mirror_service_name"
@@ -74,7 +74,7 @@
         </service>
 
         <service
-            android:name="me.aap.fermata.auto.MirrorServiceFS"
+            android:name="tr.hasan.arac.AracTamEkran"
             android:exported="true"
             android:icon="@drawable/mirror_fs"
             android:label="@string/mirror_fs_service_name"
