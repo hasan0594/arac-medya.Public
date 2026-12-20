@@ -142,7 +142,8 @@ final class Bolunmus {
 			if (id >= 0) {
 				Log.i("Sanal ekran acildi: ", id);
 				String son = ctx.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE).getString("sonUyg", null);
-				if (son != null) SanalEkran.uygulamaAc(ctx, son);
+				// Son kullanılan uygulama yoksa ya da açılamazsa kendi uygulama listemizi göster (Samsung ana ekranı burada boş kalır)
+				if ((son == null) || !SanalEkran.uygulamaAc(ctx, son)) SanalEkran.baslatici(ctx);
 				return;
 			}
 			Log.w("Sanal ekran acilamadi, yansitmaya donuluyor: ", SanalEkran.hata());
@@ -193,7 +194,7 @@ final class Bolunmus {
 				ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
 		l.setLayoutParams(flp);
 		l.addView(dugme(ctx, b, R.drawable.home, null, v -> {
-			if (sanal) SanalEkran.anaEkran();
+			if (sanal) SanalEkran.baslatici(a.getContext());
 			else MirrorActivity.onHomeButtonClick();
 		}));
 		l.addView(dugme(ctx, b, R.drawable.back, null, v -> {

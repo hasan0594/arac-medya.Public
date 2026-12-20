@@ -148,9 +148,24 @@ public final class SanalEkran {
 		return true;
 	}
 
-	/** Ana ekran düğmesi: telefonun başlatıcısını sanal ekranda açmayı dener. */
+	private static String paket;
+
+	/** Kendi uygulama listemizi sanal ekranda açar. */
+	public static void baslatici(Context c) {
+		paket = c.getPackageName();
+		if (ekranId < 0) return;
+		String bilesen = paket + "/tr.hasan.arac.SanalBaslatici";
+		new Thread(() -> gonder(SanalEkranServisi.BASLAT, p -> p.writeString(bilesen), true), "AracSanalListe").start();
+	}
+
+	/** Ana ekran düğmesi: sanal ekranda uygulama listemizi açar (telefonun ana ekranı orada görünmüyor). */
 	public static void anaEkran() {
 		if (ekranId < 0) return;
+		if (paket != null) {
+			String bilesen = paket + "/tr.hasan.arac.SanalBaslatici";
+			new Thread(() -> gonder(SanalEkranServisi.BASLAT, p -> p.writeString(bilesen), true), "AracSanalAna").start();
+			return;
+		}
 		new Thread(() -> gonder(SanalEkranServisi.BASLAT, p -> p.writeString("android.intent.category.HOME"), true), "AracSanalAna").start();
 	}
 

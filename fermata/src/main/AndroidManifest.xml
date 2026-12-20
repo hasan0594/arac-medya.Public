@@ -98,6 +98,15 @@
             android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
             android:value="me.aap.fermata.addon.cast.CastOptionsProvider" />
 
+        <!-- Araç Medya: bölünmüş ekrandaki gizli ekranın uygulama listesi (kabuktan "am start --display" ile açılır) -->
+        <activity
+            android:name="tr.hasan.arac.SanalBaslatici"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:resizeableActivity="true"
+            android:theme="@android:style/Theme.Material.NoActionBar"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode" />
+
         <activity
             android:name="me.aap.fermata.ui.activity.MainActivity"
             android:configChanges="colorMode|keyboard|keyboardHidden|locale|mcc|mnc|navigation|orientation|screenLayout|screenSize|smallestScreenSize|touchscreen|uiMode"
