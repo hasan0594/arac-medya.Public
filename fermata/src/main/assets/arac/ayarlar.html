@@ -348,7 +348,9 @@ document.getElementById("syDugme").onclick = () => {
   if (!K || !K.shizukuYeniden) return;
   const r = json(K.shizukuYeniden(), {});
   d.textContent = r.port ? "Başlatılıyor… Telefonda izin sorulursa \"Her zaman izin ver\" de." : "5555 kapalı: telefonu bilgisayara bağlayıp shizuku_baslat.bat'ı çalıştır.";
-  setTimeout(() => { if (typeof kilitBak === "function") kilitBak(); }, 6000);
+  let n = 0;
+  const bak = () => { const t = K.adbDurum ? K.adbDurum() : ""; if (t) d.textContent = t; if (++n < 30 && !/✓|Olmadı|kapalı|başlamadı/.test(t)) setTimeout(bak, 1000); };
+  if (r.port) setTimeout(bak, 800);
 };
 </script>
 </body>

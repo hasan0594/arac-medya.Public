@@ -189,6 +189,30 @@ public final class AdbYerel {
 		}
 	}
 
+	/** Son deneme sonucu (Ayarlar'da gösterilir). */
+	public static volatile String sonDurum = "";
+
+	/** Bağlantıyı dener (izin sorusu bu sırada çıkar); Shizuku çalışıyorsa sadece dener, durmuşsa başlatır. */
+	public static void dene(Context c) {
+		Context app = c.getApplicationContext();
+		if (!"hazir".equals(AracKilit.shizukuDurum(app))) {
+			shizukuBaslat(app, "dugme");
+			return;
+		}
+		sonDurum = "Bağlanılıyor… telefonda izin sorulursa \"Her zaman izin ver\" de.";
+		new Thread(() -> {
+			try {
+				String o = calistir(app, "echo arac-tamam", 10000);
+				sonDurum = o.contains("arac-tamam")
+						? "Hazır ✓ Arabada Shizuku durursa kendiliğinden yeniden başlar."
+						: "Bağlandı ama yanıt gelmedi: " + o.trim();
+			} catch (Throwable err) {
+				sonDurum = "Olmadı: " + err.getMessage();
+			}
+			android.util.Log.w("AracTani", "adb 5555 deneme: " + sonDurum);
+		}, "AracAdbDene").start();
+	}
+
 	/* ---------------- Shizuku'yu yeniden başlat ---------------- */
 
 	private static volatile boolean basliyor;
@@ -202,17 +226,21 @@ public final class AdbYerel {
 			try {
 				if (!acikMi()) {
 					android.util.Log.w("AracTani", "shizuku yeniden (" + neden + "): 5555 kapali (bilgisayarda shizuku_baslat.bat)");
+					sonDurum = "5555 kapalı: telefonu bilgisayara bağlayıp shizuku_baslat.bat'ı çalıştır.";
 					return;
 				}
 				String k = "p=$(pm path moe.shizuku.privileged.api | head -1 | cut -d: -f2); $(dirname $p)/lib/arm64/libshizuku.so";
+				sonDurum = "Shizuku başlatılıyor…";
 				String o = calistir(app, k, 15000);
 				String son = o.trim();
 				if (son.length() > 160) son = son.substring(son.length() - 160);
 				android.util.Log.w("AracTani", "shizuku yeniden (" + neden + "): " + son.replace('\n', ' '));
 				for (int i = 0; (i < 10) && !"hazir".equals(AracKilit.shizukuDurum(app)); i++) Thread.sleep(1000);
 				android.util.Log.w("AracTani", "shizuku yeniden sonuc: " + AracKilit.shizukuDurum(app));
+				sonDurum = "hazir".equals(AracKilit.shizukuDurum(app)) ? "Shizuku yeniden başladı ✓" : "Shizuku başlamadı: " + son;
 			} catch (Throwable err) {
 				android.util.Log.w("AracTani", "shizuku yeniden hata (" + neden + "): " + err);
+				sonDurum = "Olmadı: " + err.getMessage();
 			} finally {
 				basliyor = false;
 			}

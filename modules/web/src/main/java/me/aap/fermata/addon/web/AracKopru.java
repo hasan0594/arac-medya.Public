@@ -698,8 +698,13 @@ class AracKopru {
 	@JavascriptInterface
 	public String shizukuYeniden() {
 		boolean acik = me.aap.fermata.auto.AdbYerel.acikMi();
-		if (acik) me.aap.fermata.auto.AdbYerel.shizukuBaslat(ctx, "dugme");
+		if (acik) me.aap.fermata.auto.AdbYerel.dene(ctx);
 		return "{\"port\":" + acik + "}";
+	}
+
+	@JavascriptInterface
+	public String adbDurum() {
+		return me.aap.fermata.auto.AdbYerel.sonDurum;
 	}
 
 	@JavascriptInterface
