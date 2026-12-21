@@ -457,7 +457,8 @@ class AracKopru {
 	public String arabaGorunurluk() {
 		try {
 			return new org.json.JSONObject().put("kurucu", me.aap.fermata.auto.AracKilit.kurucu(ctx))
-					.put("magaza", me.aap.fermata.auto.AracKilit.magazadanMi(ctx)).toString();
+					.put("magaza", me.aap.fermata.auto.AracKilit.magazadanMi(ctx))
+					.put("test", me.aap.fermata.auto.AracKilit.gorunurlukTesti(ctx)).toString();
 		} catch (Exception e) {
 			return "{}";
 		}

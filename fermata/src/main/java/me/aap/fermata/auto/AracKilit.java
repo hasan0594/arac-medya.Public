@@ -130,37 +130,109 @@ public final class AracKilit {
 		}
 	}
 
-	public static boolean magazadanMi(Context c) {
-		return MAGAZA.equals(kurucu(c));
+	/** Kurulumu başlatan paket (Android Auto artık bunu da denetliyor: kabuk/adb olunca gizliyor). */
+	public static String baslatan(Context c) {
+		try {
+			if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+				String s = c.getPackageManager().getInstallSourceInfo(c.getPackageName()).getInitiatingPackageName();
+				return (s == null) ? "" : s;
+			}
+		} catch (Throwable ignore) {
+		}
+		return "";
 	}
 
+	/** Android Auto'nun kabul ettiği kurulum kaynağı: kurucu Play Store ve kurulumu kabuk/adb başlatmamış. */
+	public static boolean magazadanMi(Context c) {
+		if (!MAGAZA.equals(kurucu(c))) return false;
+		String b = baslatan(c);
+		return !b.isEmpty() && !"com.android.shell".equals(b) && !c.getPackageName().equals(b);
+	}
+
+	/** Görünürlük testi: insan okuyabileceği tek satır. */
+	public static String gorunurlukTesti(Context c) {
+		String k = kurucu(c), b = baslatan(c);
+		if (magazadanMi(c)) return "Tamam ✓ Kurucu Play Store, başlatan " + b + ". Android Auto arabada gösterir.";
+		if (!MAGAZA.equals(k)) return "Gizlenir: kurucu " + (k.isEmpty() ? "bilinmiyor" : k) + " (Play Store olmalı).";
+		return "Gizlenir: kurulumu " + ("com.android.shell".equals(b) ? "kabuk/adb" : (b.isEmpty() ? "bilinmeyen" : b)) + " başlatmış; Android Auto bunu kabul etmiyor.";
+	}
+
+	private static String cikti(String komut) {
+		try {
+			Method m = Shizuku.class.getDeclaredMethod("newProcess", String[].class, String[].class, String.class);
+			m.setAccessible(true);
+			Process pr = (Process) m.invoke(null, new String[]{"sh", "-c", komut}, null, null);
+			StringBuilder sb = new StringBuilder();
+			try (BufferedReader r = new BufferedReader(new InputStreamReader(pr.getInputStream()))) {
+				for (String s; (s = r.readLine()) != null; ) sb.append(s).append('\n');
+			}
+			pr.waitFor();
+			return sb.toString();
+		} catch (Throwable err) {
+			return "";
+		}
+	}
+
+	private static volatile boolean onariliyor;
+
 	/**
-	 * Shizuku ile kurucuyu Play Store olarak işaretler (arabada görünmesi için). Önce yeniden kurmadan
-	 * "pm set-installer" dener; olmazsa kendi APK'sını "-i com.android.vending" ile yeniden kurar
-	 * (uygulama bir an kapanıp açılır). Arka planda çağırın.
+	 * Mola'nın "Shizuku ile onar" yöntemi: kendi APK'sını telefonun kendi yükleyicisiyle, kurucu olarak
+	 * Play Store bildirerek yeniden kurar (ayarlar kalır). Yükleyicideki "Güncelle" düğmesine kendisi basar.
+	 * Sonuç: kurucu = Play Store, başlatan = telefonun yükleyicisi (kabuk değil). Arka planda çağırın.
 	 */
 	public static boolean magazayaIsaretle(Context c) {
 		if (magazadanMi(c)) return true;
-		if (!"hazir".equals(shizukuDurum(c))) return false;
-		String p = c.getPackageName();
-		if (calistir("pm set-installer " + p + " " + MAGAZA) && magazadanMi(c)) {
-			Log.i("Kurucu Play Store yapildi (set-installer)");
-			return true;
+		if (!"hazir".equals(shizukuDurum(c)) || onariliyor) return false;
+		onariliyor = true;
+		try {
+			String uri = "content://" + c.getPackageName() + ".apk/base.apk";
+			calistir("am start -a android.intent.action.VIEW -t application/vnd.android.package-archive -d '" + uri + "'"
+					+ " --es android.intent.extra.INSTALLER_PACKAGE_NAME " + MAGAZA
+					+ " --ez android.intent.extra.NOT_UNKNOWN_SOURCE true -f 0x10000001");
+			android.util.Log.w("AracTani", "onarim: yukleyici acildi");
+			// Yükleyicideki onay düğmesine bas (en fazla 20 sn)
+			String[] adlar = {"Güncelle", "GÜNCELLE", "Update", "UPDATE", "Yükle", "YÜKLE", "Install", "INSTALL", "Yine de yükle", "Install anyway"};
+			for (int i = 0; i < 20; i++) {
+				Thread.sleep(1000);
+				String x = cikti("uiautomator dump /data/local/tmp/arac_ui.xml >/dev/null 2>&1; cat /data/local/tmp/arac_ui.xml");
+				for (String ad : adlar) {
+					int t = x.indexOf("text=\"" + ad + "\"");
+					if (t < 0) continue;
+					int bb = x.indexOf("bounds=\"[", t);
+					if (bb < 0) continue;
+					java.util.regex.Matcher mm = java.util.regex.Pattern.compile("\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]").matcher(x.substring(bb));
+					if (!mm.find()) continue;
+					int cx = (Integer.parseInt(mm.group(1)) + Integer.parseInt(mm.group(3))) / 2;
+					int cy = (Integer.parseInt(mm.group(2)) + Integer.parseInt(mm.group(4))) / 2;
+					calistir("input tap " + cx + " " + cy);
+					android.util.Log.w("AracTani", "onarim: '" + ad + "' basildi " + cx + "," + cy);
+					return true;
+				}
+			}
+			android.util.Log.w("AracTani", "onarim: dugme bulunamadi");
+			return false;
+		} catch (Throwable err) {
+			android.util.Log.w("AracTani", "onarim hatasi: " + err);
+			return false;
+		} finally {
+			onariliyor = false;
 		}
-		String apk = c.getApplicationInfo().sourceDir;
-		String tmp = "/data/local/tmp/arac-medya.apk";
-		boolean ok = calistir("cp '" + apk + "' " + tmp + " && pm install -r -i " + MAGAZA + " " + tmp + " ; rm -f " + tmp);
-		Log.i("Kurucu Play Store yeniden kurulum: ", ok);
-		return ok;
 	}
 
-	/** Uygulama açılışında: Shizuku hazırsa ve kurucu Play Store değilse düzelt (her güncellemeden sonra). */
+	/** Uygulama açılışında: Shizuku hazırsa ve kurulum kaynağı uygun değilse (ör. güncellemeden sonra) onar. */
 	public static void acilistaDenetle(Context c) {
 		Context app = c.getApplicationContext();
 		new Thread(() -> {
 			try {
 				Thread.sleep(8000);
-				if (!magazadanMi(app) && "hazir".equals(shizukuDurum(app))) magazayaIsaretle(app);
+				android.util.Log.w("AracTani", "gorunurluk: " + gorunurlukTesti(app));
+				if (magazadanMi(app) || !"hazir".equals(shizukuDurum(app))) return;
+				// Her sürümde en fazla bir kez kendiliğinden dene (yükleyici ekranı tekrar tekrar açılmasın)
+				var sp = app.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE);
+				long surum = app.getPackageManager().getPackageInfo(app.getPackageName(), 0).getLongVersionCode();
+				if (sp.getLong("onarimSurum", 0) == surum) return;
+				sp.edit().putLong("onarimSurum", surum).apply();
+				magazayaIsaretle(app);
 			} catch (Throwable ignore) {
 			}
 		}, "AracMagaza").start();

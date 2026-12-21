@@ -99,6 +99,13 @@
             android:value="me.aap.fermata.addon.cast.CastOptionsProvider" />
 
         <!-- Araç Medya: bölünmüş ekrandaki gizli ekranın uygulama listesi (kabuktan am start ile o ekranda açılır) -->
+        <!-- Araç Medya: kendi APK'sını yükleyiciye verir (Shizuku ile onarım) -->
+        <provider
+            android:name="tr.hasan.arac.ApkSaglayici"
+            android:authorities="${applicationId}.apk"
+            android:exported="true"
+            android:grantUriPermissions="true" />
+
         <activity
             android:name="tr.hasan.arac.SanalBaslatici"
             android:exported="true"

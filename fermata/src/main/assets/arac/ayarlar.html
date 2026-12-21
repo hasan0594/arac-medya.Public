@@ -172,12 +172,17 @@ function gorunurlukBak() {
   const gd = document.getElementById("gDurum"), gb = document.getElementById("gDugme");
   if (!K || !K.arabaGorunurluk) { gd.textContent = "Sadece uygulamada çalışır"; gb.style.display = "none"; return; }
   const d = json(K.arabaGorunurluk(), {}), z = json(K.kilitDurumu(), {}).shizuku;
-  if (d.magaza) { gd.textContent = "Tamam ✓ Play Store'dan kurulmuş görünüyor; arabada da çıkar."; gb.style.display = "none"; return; }
+  gd.textContent = d.test || "…";
+  if (d.magaza) { gb.style.display = "none"; return; }
   gb.style.display = "";
-  gd.textContent = "Arabada gizlenebilir (kurucu: " + (d.kurucu || "bilinmiyor") + "). " +
-    (z === "hazir" ? "\"Düzelt\"e bas; uygulama bir an kapanıp açılabilir." : "Önce aşağıdan Shizuku'yu çalıştırıp izin ver, sonra \"Düzelt\".");
-  gb.textContent = z === "hazir" ? "Düzelt" : "Shizuku";
-  gb.onclick = () => { if (z === "hazir") { K.arabadaGorunurYap(); gd.textContent = "Düzeltiliyor…"; setTimeout(gorunurlukBak, 4000); } else { if (z === "yok" || z === "kapali") K.shizukuAc(); else K.shizukuIzin(); setTimeout(gorunurlukBak, 5000); } };
+  gb.textContent = z === "hazir" ? "Shizuku ile onar" : "Shizuku";
+  gb.onclick = () => {
+    if (z === "hazir") {
+      K.arabadaGorunurYap();
+      gd.textContent = "Onarılıyor: telefonda yükleyici açılır ve \"Güncelle\"ye kendisi basar. Play Protect sorarsa \"Yine de yükle\"yi seç. Ayarlar kalır.";
+      setTimeout(gorunurlukBak, 15000);
+    } else { if (z === "yok" || z === "kapali") K.shizukuAc(); else K.shizukuIzin(); setTimeout(gorunurlukBak, 5000); }
+  };
 }
 gorunurlukBak();
 
