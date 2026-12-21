@@ -163,6 +163,7 @@ public class SanalEkranServisi extends Binder {
 	 * Telefonun kendi ekran panelini kapatır/açar (0 = kapalı, 2 = normal). Ekran "açık" sayılmaya devam eder,
 	 * yani yansıtma ve video sürer; sadece telefonun ışığı söner. (scrcpy --turn-screen-off yöntemi, Apache 2.0.)
 	 */
+	@android.annotation.SuppressLint({"BlockedPrivateApi", "DiscouragedPrivateApi", "PrivateApi", "SoonBlockedPrivateApi"})
 	private String panel(int mod) {
 		try {
 			Class<?> sc = Class.forName("android.view.SurfaceControl");
