@@ -95,21 +95,40 @@ public class SanalBaslatici extends Activity {
 		});
 		g.setOnItemClickListener((a, v, n, id) -> {
 			ResolveInfo r = liste.get(n);
-			getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE).edit().putString("sonUyg", r.activityInfo.packageName).apply();
-			Intent ac = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-					.setClassName(r.activityInfo.packageName, r.activityInfo.name)
-					.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-			try {
-				// Aynı (sanal) ekranda aç
-				android.app.ActivityOptions o = android.app.ActivityOptions.makeBasic();
-				if ((android.os.Build.VERSION.SDK_INT >= 30) && (getDisplay() != null)) o.setLaunchDisplayId(getDisplay().getDisplayId());
-				startActivity(ac, o.toBundle());
-			} catch (Exception e) {
-				startActivity(ac);
-			}
+			ac(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+					.setClassName(r.activityInfo.packageName, r.activityInfo.name), r.activityInfo.packageName);
 		});
 		kok.addView(g, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 		setContentView(kok);
+		istenen(getIntent());
+	}
+
+	@Override
+	protected void onNewIntent(Intent i) {
+		super.onNewIntent(i);
+		istenen(i);
+	}
+
+	/** Araç Medya'dan istenen uygulamayı (ör. son kullanılan) bu ekranda aç. */
+	private void istenen(Intent i) {
+		String p = (i == null) ? null : i.getStringExtra("paket");
+		if (p == null) return;
+		i.removeExtra("paket");
+		Intent ac = getPackageManager().getLaunchIntentForPackage(p);
+		if (ac != null) getWindow().getDecorView().postDelayed(() -> ac(ac, p), 300);
+	}
+
+	private void ac(Intent ac, String paket) {
+		getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE).edit().putString("sonUyg", paket).apply();
+		ac.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+		try {
+			// Aynı (sanal) ekranda aç
+			android.app.ActivityOptions o = android.app.ActivityOptions.makeBasic();
+			if ((android.os.Build.VERSION.SDK_INT >= 30) && (getDisplay() != null)) o.setLaunchDisplayId(getDisplay().getDisplayId());
+			startActivity(ac, o.toBundle());
+		} catch (Exception e) {
+			startActivity(ac);
+		}
 	}
 
 	private int dp(int d) {

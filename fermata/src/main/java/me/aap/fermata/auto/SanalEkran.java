@@ -143,7 +143,9 @@ public final class SanalEkran {
 		if (ekranId < 0) return false;
 		Intent i = c.getPackageManager().getLaunchIntentForPackage(paket);
 		if ((i == null) || (i.getComponent() == null)) return false;
-		String bilesen = i.getComponent().flattenToShortString();
+		// Uygulama kabuktan doğrudan değil, gizli ekrandaki kendi listemiz üzerinden açılır: Google Haritalar
+		// kabuktan açılınca Android Auto tüm araba ekranını kendi Haritalar'ına geçiriyordu.
+		String bilesen = c.getPackageName() + "/tr.hasan.arac.SanalBaslatici|" + paket;
 		new Thread(() -> gonder(SanalEkranServisi.BASLAT, p -> p.writeString(bilesen), true), "AracSanalAc").start();
 		return true;
 	}
