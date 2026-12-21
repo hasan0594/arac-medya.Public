@@ -255,9 +255,12 @@ public final class AracKilit {
 			// Yükleyicideki onay düğmesine bas (en fazla 20 sn)
 			String[] adlar = {"Güncelle", "GÜNCELLE", "Update", "UPDATE", "Yükle", "YÜKLE", "Install", "INSTALL",
 					"Yine de yükle", "Install anyway", "Yine de güncelle", "Update anyway", "Taramadan yükle", "Install without scanning"};
-			for (int i = 0; i < 40; i++) {
-				Thread.sleep(1000);
-				String x = cikti("uiautomator dump /data/local/tmp/arac_ui.xml >/dev/null 2>&1; cat /data/local/tmp/arac_ui.xml");
+			for (int i = 0; i < 30; i++) {
+				Thread.sleep(1500);
+				// Ekranı sadece yükleyici öndeyken tara (uiautomator ağırdır, telefonu dondurmasın)
+				String odak = cikti("dumpsys window | grep -m1 mCurrentFocus");
+				if (!odak.contains("packageinstaller")) continue;
+				String x = cikti("uiautomator dump --compressed /data/local/tmp/arac_ui.xml >/dev/null 2>&1; cat /data/local/tmp/arac_ui.xml");
 				for (String ad : adlar) {
 					int t = x.indexOf("text=\"" + ad + "\"");
 					if (t < 0) continue;
