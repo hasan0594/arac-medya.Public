@@ -261,8 +261,16 @@ public final class AracKilit {
 			try {
 				Thread.sleep(8000);
 				android.util.Log.w("AracTani", "gorunurluk: " + gorunurlukTesti(app));
-				if ("hazir".equals(shizukuDurum(app))) kisitliAyarlar(app);
-				if (magazadanMi(app) || !"hazir".equals(shizukuDurum(app))) return;
+				// Güncellemeden sonra Shizuku bağlantısı geç gelebilir: 2 dakikaya kadar bekle
+				String z = shizukuDurum(app);
+				for (int i = 0; (i < 40) && !"hazir".equals(z); i++) {
+					Thread.sleep(3000);
+					z = shizukuDurum(app);
+				}
+				android.util.Log.w("AracTani", "shizuku: " + z);
+				if (!"hazir".equals(z)) return;
+				kisitliAyarlar(app);
+				if (magazadanMi(app)) return;
 				if (kurucuDuzelt(app)) {
 					android.util.Log.w("AracTani", "gorunurluk: " + gorunurlukTesti(app));
 					return;
