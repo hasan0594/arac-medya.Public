@@ -37,7 +37,7 @@ public class ProjectionActivity extends ActivityBase {
 		});
 		try {
 			var app = FermataApplication.get();
-			var intent = new Intent(app, ProjectionActivity.class);
+			var intent = new Intent(app, tr.hasan.arac.AracProjeksiyon.class);
 			intent.setFlags(FLAG_ACTIVITY_NEW_TASK);
 			app.startActivity(intent);
 		} catch (Exception err) {
@@ -150,7 +150,7 @@ public class ProjectionActivity extends ActivityBase {
 	}
 
 	private boolean isAccessibilityEnabled() {
-		var cn = new ComponentName(this, AccessibilityEventDispatcherService.class);
+		var cn = new ComponentName(this, tr.hasan.arac.AracErisim.class);
 		var enabledServices =
 				Settings.Secure.getString(getContentResolver(), ENABLED_ACCESSIBILITY_SERVICES);
 		if (enabledServices == null) return false;

@@ -41,7 +41,7 @@ public class ProjectionService extends Service {
 				try {
 					Log.i("Starting ProjectionService");
 					var ctx = FermataApplication.get();
-					var intent = new Intent(ctx, ProjectionService.class);
+					var intent = new Intent(ctx, tr.hasan.arac.AracProjeksiyonServisi.class);
 					var extras = new Bundle();
 					extras.putParcelable(CAPTURE_INTENT, i);
 					intent.putExtras(extras);
@@ -68,7 +68,7 @@ public class ProjectionService extends Service {
 		try {
 			Log.i("Stopping ProjectionService");
 			var ctx = FermataApplication.get();
-			ctx.stopService(new Intent(ctx, ProjectionService.class));
+			ctx.stopService(new Intent(ctx, tr.hasan.arac.AracProjeksiyonServisi.class));
 		} catch (Exception err) {
 			Log.d(err, "Failed to stop ProjectionService");
 		}

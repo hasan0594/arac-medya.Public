@@ -335,7 +335,7 @@ public class MirrorDisplay {
 		}
 
 		try {
-			app.startService(new Intent(app, XposedEventDispatcherService.class));
+			app.startService(new Intent(app, tr.hasan.arac.AracXposed.class));
 		} catch (Exception err) {
 			Log.e(err, "Failed to start XposedEventDispatcherService");
 		}
@@ -367,7 +367,7 @@ public class MirrorDisplay {
 		ProjectionService.stop();
 
 		try {
-			app.stopService(new Intent(app, XposedEventDispatcherService.class));
+			app.stopService(new Intent(app, tr.hasan.arac.AracXposed.class));
 		} catch (Exception err) {
 			Log.d(err, "Failed to stop XposedEventDispatcherService");
 		}
@@ -519,7 +519,7 @@ public class MirrorDisplay {
 		intent.setFlags(FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TOP);
 		app.startActivity(intent);
 
-		intent = new Intent(app, LauncherActivity.class);
+		intent = new Intent(app, tr.hasan.arac.AracAynaBaslatici.class);
 		intent.setFlags(FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TASK);
 		if (mode == 0) intent.setAction(MainActivityDelegate.INTENT_ACTION_FINISH);
 		app.startActivity(intent);

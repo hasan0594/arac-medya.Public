@@ -57,7 +57,7 @@ public class Xposed implements IXposedHookLoadPackage {
 	private static final String EV_SRV_CON_FIELD = "__fermata_event_dispatcher_service__";
 	private static final String PKG_MGR_CLASS = "android.content.pm.IPackageManager.Stub.Proxy";
 	private static final String DISPATCHER_CLASS_NAME =
-			"me.aap.fermata.auto.XposedEventDispatcherService";
+			"tr.hasan.arac.AracXposed";
 
 	@Override
 	public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) {

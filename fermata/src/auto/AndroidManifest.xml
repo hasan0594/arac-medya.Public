@@ -87,7 +87,7 @@
         </service>
 
         <activity
-            android:name="me.aap.fermata.auto.ProjectionActivity"
+            android:name="tr.hasan.arac.AracProjeksiyon"
             android:excludeFromRecents="true"
             android:exported="true"
             android:launchMode="singleInstance">
@@ -95,19 +95,19 @@
         </activity>
 
         <activity
-            android:name="me.aap.fermata.auto.LauncherActivity"
+            android:name="tr.hasan.arac.AracAynaBaslatici"
             android:configChanges="colorMode|keyboard|keyboardHidden|locale|mcc|mnc|navigation|orientation|screenLayout|screenSize|smallestScreenSize|touchscreen|uiMode"
             android:excludeFromRecents="true"
             android:exported="true"
             android:launchMode="singleInstance" />
 
         <service
-            android:name="me.aap.fermata.auto.ProjectionService"
+            android:name="tr.hasan.arac.AracProjeksiyonServisi"
             android:exported="false"
             android:foregroundServiceType="mediaProjection" />
 
         <service
-            android:name="me.aap.fermata.auto.AccessibilityEventDispatcherService"
+            android:name="tr.hasan.arac.AracErisim"
             android:exported="true"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
@@ -119,7 +119,7 @@
         </service>
 
         <service
-            android:name="me.aap.fermata.auto.XposedEventDispatcherService"
+            android:name="tr.hasan.arac.AracXposed"
             android:exported="true"
             tools:ignore="ExportedService" />
 
@@ -135,7 +135,7 @@
 
         <!-- Auto start MediaService when connected to bluetooth (AA?) -->
         <receiver
-            android:name="me.aap.fermata.auto.MediaServiceStarter"
+            android:name="tr.hasan.arac.AracMedyaBaslatici"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
@@ -143,7 +143,7 @@
         </receiver>
         <!-- Araç Medya: otomatik güncelleme sonucu -->
         <receiver
-            android:name="me.aap.fermata.auto.OtoGuncelleme"
+            android:name="tr.hasan.arac.AracGuncelleme"
             android:exported="false" />
     </application>
 </manifest>

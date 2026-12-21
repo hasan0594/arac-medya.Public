@@ -134,7 +134,7 @@ public class MirrorActivity extends CarActivity implements SurfaceHolder.Callbac
 
 	private static void startLauncher() {
 		var ctx = FermataApplication.get();
-		Intent intent = new Intent(ctx, LauncherActivity.class);
+		Intent intent = new Intent(ctx, tr.hasan.arac.AracAynaBaslatici.class);
 		intent.setFlags(FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_SINGLE_TOP);
 		ctx.startActivity(intent);
 	}

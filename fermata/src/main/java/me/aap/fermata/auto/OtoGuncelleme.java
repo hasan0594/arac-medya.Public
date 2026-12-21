@@ -43,7 +43,7 @@ import me.aap.utils.collection.NaturalOrderComparator;
  * Sürüş sırasında müzik kesilmesin diye kurulum yalnızca telefonda uygulama açıldığında
  * ya da araba bağlantısı bittikten sonra yapılır; araba bağlıyken sadece indirilir.
  */
-public final class OtoGuncelleme extends BroadcastReceiver {
+public class OtoGuncelleme extends BroadcastReceiver {
 	private static final String API = "https://api.github.com/repos/hasan0594/arac-medya.Public/releases/latest";
 	private static final String KANAL = "arac_medya_guncelleme";
 	private static final String ISLEM = "me.aap.fermata.auto.GUNCELLEME_SONUCU";
@@ -421,7 +421,7 @@ public final class OtoGuncelleme extends BroadcastReceiver {
 				s.fsync(out);
 			}
 			Intent cb = new Intent(ISLEM).setPackage(ctx.getPackageName());
-			cb.setClass(ctx, OtoGuncelleme.class);
+			cb.setClass(ctx, tr.hasan.arac.AracGuncelleme.class);
 			int flags = PendingIntent.FLAG_UPDATE_CURRENT;
 			if (SDK_INT >= Build.VERSION_CODES.S) flags |= PendingIntent.FLAG_MUTABLE;
 			PendingIntent sonuc = PendingIntent.getBroadcast(ctx, id, cb, flags);
