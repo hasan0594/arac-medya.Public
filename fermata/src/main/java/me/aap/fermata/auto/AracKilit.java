@@ -89,9 +89,29 @@ public final class AracKilit {
 		calistir("appops set " + p + " SYSTEM_ALERT_WINDOW allow");
 		calistir("appops set " + p + " WRITE_SETTINGS allow");
 		calistir("pm grant " + p + " android.permission.WRITE_SECURE_SETTINGS");
+		kisitliAyarlar(c);
 		magazayaIsaretle(c);
 		c.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).edit().putBoolean("izinler", tamam).apply();
 		Log.i("Shizuku izinleri verildi: ", tamam);
+	}
+
+	/**
+	 * Telefonun yükleyicisiyle kurulunca Android "kısıtlı ayar" koyar: erişilebilirlik hizmeti kapanır
+	 * ("Uygulamanın erişimi reddedildi"). Kısıtı kaldırır, hizmeti yeniden açar, yansıtma iznini tazeler.
+	 */
+	static void kisitliAyarlar(Context c) {
+		String p = c.getPackageName();
+		calistir("appops set " + p + " ACCESS_RESTRICTED_SETTINGS allow");
+		calistir("appops set " + p + " PROJECT_MEDIA allow");
+		String hiz = p + "/tr.hasan.arac.AracErisim";
+		String mevcut = cikti("settings get secure enabled_accessibility_services").trim();
+		if ("null".equals(mevcut)) mevcut = "";
+		if (!mevcut.contains(hiz)) {
+			String yeni = mevcut.isEmpty() ? hiz : mevcut + ":" + hiz;
+			calistir("settings put secure enabled_accessibility_services '" + yeni + "'");
+			calistir("settings put secure accessibility_enabled 1");
+			android.util.Log.w("AracTani", "erisilebilirlik yeniden acildi");
+		}
 	}
 
 	/** Shizuku ile kabuk komutu çalıştırır (Shizuku.newProcess, 13.x'te gizli olduğu için yansıma ile). */
@@ -241,6 +261,7 @@ public final class AracKilit {
 			try {
 				Thread.sleep(8000);
 				android.util.Log.w("AracTani", "gorunurluk: " + gorunurlukTesti(app));
+				if ("hazir".equals(shizukuDurum(app))) kisitliAyarlar(app);
 				if (magazadanMi(app) || !"hazir".equals(shizukuDurum(app))) return;
 				if (kurucuDuzelt(app)) {
 					android.util.Log.w("AracTani", "gorunurluk: " + gorunurlukTesti(app));
