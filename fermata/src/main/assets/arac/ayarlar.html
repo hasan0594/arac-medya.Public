@@ -28,6 +28,15 @@
 .anahtar[aria-checked="true"] span{background:var(--vurguYazi)}
 @media (max-width:900px){.ikili{grid-template-columns:1fr}}
 @media (max-width:700px){.satir{flex-wrap:wrap}.satir .b{font-size:17px}}
+[hidden]{display:none!important}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
+.grup{display:flex;align-items:center;gap:16px;background:var(--kart);border:0;border-radius:20px;padding:16px 18px;min-height:92px;text-align:left;color:var(--yazi);width:100%}
+.grup i{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-style:normal;font-size:26px;flex:none}
+.grup .y{flex:1;min-width:0}.grup b{font-size:20px;display:block}.grup small{font-size:14px;color:var(--soluk);display:block;margin-top:3px}
+.grup:after{content:"›";font-size:30px;color:var(--soluk)}
+.grupSayfa{display:flex;flex-direction:column;gap:12px}
+.geri{align-self:flex-start;white-space:nowrap;flex:none;height:52px;border:0;border-radius:14px;background:var(--kart2);color:var(--yazi);padding:0 20px;font-size:17px;font-weight:700}
+@media (max-width:900px){.menu{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="kokpit.css">
 </head>
@@ -57,6 +66,7 @@
       <div class="satir"><div class="y"><p class="b">Bilgisayarla onar</p><p class="a">Shizuku yoksa: USB hata ayıklamayı aç, telefonu bilgisayara bağla, komutu terminale yapıştır, telefonda "Güncelle"ye dokun. Ayarlar korunur.</p></div><button class="dg" type="button" id="vKomut">Komutu kopyala</button></div>
       <div class="satir"><div class="y"><p class="b">Shizuku (kilitliyken çalışma)</p><p class="a" id="zDurum">…</p></div><button class="dg" type="button" id="zDugme">Aç</button></div>
       <div class="satir" id="sanalSatir" hidden><div class="y"><p class="b">Bölünmüş ekranda gizli ekran</p><p class="a">Uygulamalar telefonun görünmeyen ikinci ekranında açılır, telefon kilitli kalabilir</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Gizli ekran" id="sanalAnahtar"><span></span></button></div>
+      <div class="satir"><div class="y"><p class="b">Telefon ekranını karart</p><p class="a">Arabaya bağlıyken telefonun ekran ışığı tamamen söner, yansıtma sürer (Shizuku gerekir). Telefona dokununca geçici yanar.</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Telefon ekranını karart" id="panelAnahtar"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Ekran yansıtma</p><p class="a">Android Auto'da "Araç Medya Ayna"yı aç</p></div></div>
     </div>
     <div class="sutun">
@@ -94,7 +104,7 @@ function selamGoster() {
   document.querySelectorAll(".anahtar[data-y]").forEach((b) => b.setAttribute("aria-checked", depoOku(b.dataset.y, "acik") === "kapali" ? "false" : "true"));
   document.querySelectorAll(".anahtar[data-v]").forEach((b) => b.setAttribute("aria-checked", (K && K.videoArka && !K.videoArka()) ? "false" : "true"));
 }
-document.querySelectorAll(".anahtar:not(#sAnahtar):not(#sanalAnahtar)").forEach((b) => b.addEventListener("click", () => {
+document.querySelectorAll(".anahtar:not(#sAnahtar):not(#sanalAnahtar):not(#panelAnahtar)").forEach((b) => b.addEventListener("click", () => {
   const v = b.getAttribute("aria-checked") !== "true";
   b.setAttribute("aria-checked", v ? "true" : "false");
   if (b.dataset.v) { if (K && K.videoArkaAyarla) K.videoArkaAyarla(v); }
@@ -241,6 +251,51 @@ document.getElementById("yYukle").onclick = () => {
   };
   K.yedekYukle("yedekYukleSonuc");
 };
+
+/* Mola gibi: ayarlar kategorilere ayrılır */
+(function () {
+  const GRUPLAR = [
+    ["Görünüm", "Tema, açılış animasyonu ve karşılama", "🎨", "#4f7cff", ["Görünüm", "Gece teması", "Açılış animasyonu", "Açılış sesi", "Sabah selamı"]],
+    ["Ses ve video", "Önizleme, park sineması, kaldığı yerden", "🎬", "#8a5cf6", ["Canlı önizleme", "Park sineması", "Kaldığı yerden başlat", "Gelişmiş ayarlar"]],
+    ["Ana ekran", "Kartlar, favoriler, TV ve radyo listeleri", "🏠", "#f0a020", ["Kartları kullanıma göre sırala", "Favoriler", "IPTV listem", "Türk Radyoları"]],
+    ["Asistan", "Sesli komut ve internetsiz ses tanıma", "🎤", "#e0564a", ["Sesli komut", "İnternetsiz ses tanıma"]],
+    ["Android Auto", "Gizli ekran, telefon karartma, kilit ve izinler", "🚗", "#20b07a", ["Bölünmüş ekranda gizli ekran", "Telefon ekranını karart", "Ekran yansıtma", "Shizuku (kilitliyken çalışma)", "Telefon kilidi", "Konum izni"]],
+    ["Sistem", "Güncelleme, yedek ve tanılama", "⚙️", "#6b7280", ["Güncelleme", "Yedekle", "Tanılama raporu"]],
+    ["Onarma ekranı", "Uygulama arabada görünmüyorsa", "🛠️", "#14a3c7", ["Arabada görünürlük", "Görünürlüğü test et", "Bilgisayarla onar"]],
+  ];
+  const ikili = document.querySelector(".ikili");
+  const satirlar = {};
+  ikili.querySelectorAll(".satir").forEach((r) => { const b = r.querySelector(".b"); if (b) satirlar[b.textContent.trim()] = r; });
+  const menu = document.createElement("div"); menu.className = "menu";
+  const sayfalar = [];
+  GRUPLAR.forEach(([ad, alt, ikon, renk, l]) => {
+    const g = document.createElement("button"); g.type = "button"; g.className = "grup";
+    g.innerHTML = '<i style="background:' + renk + '33;color:' + renk + '">' + ikon + '</i><span class="y"><b></b><small></small></span>';
+    g.querySelector("b").textContent = ad; g.querySelector("small").textContent = alt;
+    const sf = document.createElement("div"); sf.className = "grupSayfa"; sf.hidden = true;
+    const geri = document.createElement("button"); geri.type = "button"; geri.className = "geri"; geri.textContent = "‹ " + ad;
+    sf.appendChild(geri);
+    l.forEach((t) => { if (satirlar[t]) { sf.appendChild(satirlar[t]); delete satirlar[t]; } });
+    g.onclick = () => { menu.hidden = true; sf.hidden = false; try { sessionStorage.setItem("ayarGrup", ad); } catch (e) {} document.querySelector(".sayfa").scrollTop = 0; };
+    geri.onclick = () => { sf.hidden = true; menu.hidden = false; try { sessionStorage.removeItem("ayarGrup"); } catch (e) {} };
+    menu.appendChild(g); sayfalar.push([ad, sf]);
+  });
+  // Gruba girmeyen satır kalırsa Sistem'e ekle
+  const sis = sayfalar.find((x) => x[0] === "Sistem")[1];
+  Object.values(satirlar).forEach((r) => sis.appendChild(r));
+  ikili.replaceWith(menu);
+  sayfalar.forEach(([, sf]) => menu.after(sf));
+  let acik = null; try { acik = sessionStorage.getItem("ayarGrup"); } catch (e) {}
+  const s = sayfalar.find((x) => x[0] === acik); if (s) { menu.hidden = true; s[1].hidden = false; }
+})();
+
+/* Telefon ekranını karart */
+(function () {
+  const a = document.getElementById("panelAnahtar");
+  if (!K || !K.kilitAyar) { a.closest(".satir").hidden = true; return; }
+  a.setAttribute("aria-checked", K.kilitAyar("panelKapat", true) ? "true" : "false");
+  a.onclick = (e) => { e.stopImmediatePropagation(); const v = a.getAttribute("aria-checked") !== "true"; K.kilitAyarla("panelKapat", v); a.setAttribute("aria-checked", v ? "true" : "false"); };
+})();
 </script>
 </body>
 </html>

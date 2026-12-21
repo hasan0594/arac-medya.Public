@@ -659,6 +659,16 @@ class AracKopru {
 	}
 
 	@JavascriptInterface
+	public boolean kilitAyar(String ad, boolean varsayilan) {
+		return ctx.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).getBoolean(ad, varsayilan);
+	}
+
+	@JavascriptInterface
+	public void kilitAyarla(String ad, boolean v) {
+		ctx.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).edit().putBoolean(ad, v).apply();
+	}
+
+	@JavascriptInterface
 	public void sanalEkranAyarla(boolean acik) {
 		me.aap.fermata.auto.SanalEkran.ayarla(ctx, acik);
 	}
