@@ -125,6 +125,11 @@ public class SanalBaslatici extends Activity {
 			// Aynı (sanal) ekranda aç
 			android.app.ActivityOptions o = android.app.ActivityOptions.makeBasic();
 			if ((android.os.Build.VERSION.SDK_INT >= 30) && (getDisplay() != null)) o.setLaunchDisplayId(getDisplay().getDisplayId());
+			// Samsung sanal ekranda uygulamayı küçük açılır pencere (freeform) yapıyordu: tam ekran iste
+			try {
+				android.app.ActivityOptions.class.getMethod("setLaunchWindowingMode", int.class).invoke(o, 1);
+			} catch (Throwable ignore) {
+			}
 			startActivity(ac, o.toBundle());
 		} catch (Exception e) {
 			startActivity(ac);

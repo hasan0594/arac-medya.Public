@@ -169,10 +169,10 @@ public class SanalEkranServisi extends Binder {
 		int bol = bilesen.indexOf('|');
 		if (bol > 0) { ek = bilesen.substring(bol + 1); bilesen = bilesen.substring(0, bol); }
 		String[] k = (ek != null)
-				? new String[]{"am", "start", "--display", String.valueOf(ekranId), "-f", "0x10000000", "-n", bilesen, "--es", "paket", ek}
+				? new String[]{"am", "start", "--display", String.valueOf(ekranId), "--windowingMode", "1", "-f", "0x10000000", "-n", bilesen, "--es", "paket", ek}
 				: bilesen.contains("/")
-				? new String[]{"am", "start", "--display", String.valueOf(ekranId), "-f", "0x10000000", "-n", bilesen}
-				: new String[]{"am", "start", "--display", String.valueOf(ekranId), "-f", "0x10000000",
+				? new String[]{"am", "start", "--display", String.valueOf(ekranId), "--windowingMode", "1", "-f", "0x10000000", "-n", bilesen}
+				: new String[]{"am", "start", "--display", String.valueOf(ekranId), "--windowingMode", "1", "-f", "0x10000000",
 				"-a", "android.intent.action.MAIN", "-c", bilesen};
 		int kod = calistir(k);
 		return (kod == 0) && !sonCikti.contains("Error") && !sonCikti.contains("Exception");
