@@ -695,6 +695,17 @@ class AracKopru {
 	}
 
 	@JavascriptInterface
+	public int sanalTur() {
+		return ctx.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).getInt("sanalTur", 0);
+	}
+
+	@JavascriptInterface
+	public void sanalTurAyarla(int t) {
+		ctx.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).edit().putInt("sanalTur", t).apply();
+		me.aap.fermata.auto.SanalEkran.kapat();
+	}
+
+	@JavascriptInterface
 	public void kilitAyarla(String ad, boolean v) {
 		ctx.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).edit().putBoolean(ad, v).apply();
 	}

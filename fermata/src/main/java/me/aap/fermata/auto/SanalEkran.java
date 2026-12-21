@@ -103,6 +103,7 @@ public final class SanalEkran {
 				d.writeInt(w);
 				d.writeInt(h);
 				d.writeInt(dpi);
+				d.writeInt(c.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).getInt("sanalTur", 0));
 				servis.transact(SanalEkranServisi.OLUSTUR, d, r, 0);
 				r.readException();
 				id = r.readInt();

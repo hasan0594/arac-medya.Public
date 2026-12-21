@@ -62,9 +62,10 @@ public class SanalEkranServisi extends Binder {
 				case OLUSTUR -> {
 					Surface s = data.readParcelable(Surface.class.getClassLoader());
 					int w = data.readInt(), h = data.readInt(), dpi = data.readInt();
+					int tur = (data.dataAvail() >= 4) ? data.readInt() : 0;
 					if (reply != null) {
 						reply.writeNoException();
-						reply.writeInt(olustur(s, w, h, dpi));
+						reply.writeInt(olustur(s, w, h, dpi, tur));
 					}
 				}
 				case BOYUT -> {
@@ -126,7 +127,12 @@ public class SanalEkranServisi extends Binder {
 		return true;
 	}
 
-	private int olustur(Surface s, int w, int h, int dpi) throws Exception {
+	/**
+	 * tur 0: güvenilir + kilitsiz + kendi ekran grubu (eski yöntem)
+	 * tur 1: scrcpy gibi: güvenilir + kilitsiz + kendi odak + kendi grup (cihaz grubu yok)
+	 * tur 2: sade: güvenilir değil, grup bayrağı yok (sıradan ikinci ekran gibi)
+	 */
+	private int olustur(Surface s, int w, int h, int dpi, int tur) throws Exception {
 		kapat();
 		int f = DisplayManager.VIRTUAL_DISPLAY_FLAG_PUBLIC
 				| DisplayManager.VIRTUAL_DISPLAY_FLAG_PRESENTATION
@@ -134,13 +140,14 @@ public class SanalEkranServisi extends Binder {
 				| (1 << 6)  // SUPPORTS_TOUCH
 				| (1 << 8); // DESTROY_CONTENT_ON_REMOVAL
 		if (Build.VERSION.SDK_INT >= 33) {
-			f |= (1 << 10)  // TRUSTED
-					| (1 << 11)  // OWN_DISPLAY_GROUP
-					| (1 << 12)  // ALWAYS_UNLOCKED: telefon kilitliyken de açık
-					| (1 << 13); // TOUCH_FEEDBACK_DISABLED
-			// OWN_FOCUS kullanılmaz: gizli ekrandaki uygulama odağı alınca Android Auto araba ekranını
-			// odaksız sayıp Araç Medya'yı kapatıp yeniden açıyordu (döngü, video duruyordu).
-			if (Build.VERSION.SDK_INT >= 34) f |= (1 << 15); // DEVICE_DISPLAY_GROUP
+			if (tur == 0) {
+				f |= (1 << 10) | (1 << 11) | (1 << 12) | (1 << 13);
+				if (Build.VERSION.SDK_INT >= 34) f |= (1 << 15);
+			} else if (tur == 1) {
+				f |= (1 << 10) | (1 << 11) | (1 << 12) | (1 << 13) | (1 << 14); // + OWN_FOCUS
+			} else {
+				f |= (1 << 13); // sadece dokunma titreşimi kapalı
+			}
 		}
 		Constructor<DisplayManager> c = DisplayManager.class.getDeclaredConstructor(Context.class);
 		c.setAccessible(true);

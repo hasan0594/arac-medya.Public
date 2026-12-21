@@ -66,6 +66,8 @@
       <div class="satir"><div class="y"><p class="b">Bilgisayarla onar</p><p class="a">Shizuku yoksa: USB hata ayıklamayı aç, telefonu bilgisayara bağla, komutu terminale yapıştır, telefonda "Güncelle"ye dokun. Ayarlar korunur.</p></div><button class="dg" type="button" id="vKomut">Komutu kopyala</button></div>
       <div class="satir"><div class="y"><p class="b">Shizuku (kilitliyken çalışma)</p><p class="a" id="zDurum">…</p></div><button class="dg" type="button" id="zDugme">Aç</button></div>
       <div class="satir" id="sanalSatir" hidden><div class="y"><p class="b">Bölünmüş ekranda gizli ekran</p><p class="a">Uygulamalar telefonun görünmeyen ikinci ekranında açılır, telefon kilitli kalabilir</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Gizli ekran" id="sanalAnahtar"><span></span></button></div>
+      <div class="satir"><div class="y"><p class="b">Gizli ekran türü</p><p class="a">Navigasyon başlayınca ekran Haritalar'a geçiyorsa diğer türleri dene (değiştirince bölünmüş ekranı kapatıp aç)</p></div>
+        <div class="seg" id="sanalTur"><button type="button" data-d="0">1</button><button type="button" data-d="1">2</button><button type="button" data-d="2">3</button></div></div>
       <div class="satir"><div class="y"><p class="b">Telefon ekranını karart</p><p class="a">Arabaya bağlıyken telefonun ekran ışığı tamamen söner, yansıtma sürer (Shizuku gerekir). Telefona dokununca geçici yanar.</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Telefon ekranını karart" id="panelAnahtar"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Ekran yansıtma</p><p class="a">Android Auto'da "Araç Medya Ayna"yı aç</p></div></div>
     </div>
@@ -270,7 +272,7 @@ document.getElementById("yYukle").onclick = () => {
     ["Ana ekran", "Kartlar, favoriler, TV ve radyo listeleri", "🏠", "#f0a020", ["Kartları kullanıma göre sırala", "Favoriler", "IPTV listem", "Türk Radyoları"]],
     ["Sürüş uyarıları", "Radar/EDS, yol çalışması, hız sınırı", "📡", "#22b8cf", ["Radar ve EDS uyarıları", "Yol çalışması uyarıları", "Hız sınırı uyarısı"]],
     ["Asistan", "Sesli komut ve internetsiz ses tanıma", "🎤", "#e0564a", ["Sesli komut", "İnternetsiz ses tanıma"]],
-    ["Android Auto", "Gizli ekran, telefon karartma, kilit ve izinler", "🚗", "#20b07a", ["Bölünmüş ekranda gizli ekran", "Telefon ekranını karart", "Ekran yansıtma", "Shizuku (kilitliyken çalışma)", "Telefon kilidi", "Konum izni"]],
+    ["Android Auto", "Gizli ekran, telefon karartma, kilit ve izinler", "🚗", "#20b07a", ["Bölünmüş ekranda gizli ekran", "Gizli ekran türü", "Telefon ekranını karart", "Ekran yansıtma", "Shizuku (kilitliyken çalışma)", "Telefon kilidi", "Konum izni"]],
     ["Sistem", "Güncelleme, yedek ve tanılama", "⚙️", "#6b7280", ["Güncelleme", "Yedekle", "Tanılama raporu"]],
     ["Onarma ekranı", "Uygulama arabada görünmüyorsa", "🛠️", "#14a3c7", ["Arabada görünürlük", "Görünürlüğü test et", "Bilgisayarla onar"]],
   ];
@@ -328,6 +330,15 @@ document.querySelectorAll(".anahtar[data-surus]").forEach((a) => {
   const a = document.getElementById("ytSonraki");
   a.setAttribute("aria-checked", d.sonraki === false ? "false" : "true");
   a.onclick = () => { const v = a.getAttribute("aria-checked") !== "true"; K.ytAyarla("sonraki", String(v)); a.setAttribute("aria-checked", v ? "true" : "false"); };
+})();
+
+/* Gizli ekran türü (deneme) */
+(function () {
+  const seg = document.getElementById("sanalTur");
+  if (!K || !K.sanalTur) { seg.closest(".satir").hidden = true; return; }
+  const isaretle = (x) => seg.querySelectorAll("button").forEach((b) => b.classList.toggle("secili", b.dataset.d === String(x)));
+  isaretle(K.sanalTur());
+  seg.querySelectorAll("button").forEach((b) => b.onclick = () => { K.sanalTurAyarla(parseInt(b.dataset.d)); isaretle(b.dataset.d); });
 })();
 </script>
 </body>
