@@ -76,6 +76,15 @@
         <div class="seg" id="gorunum"><button type="button" data-g="neon">Neon</button><button type="button" data-g="kokpit">Kokpit</button></div></div>
       <div class="satir"><div class="y"><p class="b">Gece teması</p><p class="a">Güneş: gün batımında · Araç: farlar yanınca · Işık: ortam ışığına göre</p></div>
         <div class="seg" id="tema"><button type="button" data-t="oto">Güneş</button><button type="button" data-t="arac">Araç</button><button type="button" data-t="isik">Işık</button><button type="button" data-t="acik">Açık</button><button type="button" data-t="koyu">Koyu</button></div></div>
+      <div class="satir"><div class="y"><p class="b">Video kalitesi</p><p class="a">En yüksek çözünürlük; düşük kalite mobil veriden tasarruf eder</p></div>
+        <div class="seg" id="ytKalite"><button type="button" data-d="360">360p</button><button type="button" data-d="480">480p</button><button type="button" data-d="720">720p</button><button type="button" data-d="1080">1080p</button></div></div>
+      <div class="satir"><div class="y"><p class="b">Oynatma hızı</p><p class="a">YouTube videoları bu hızda başlar</p></div>
+        <div class="seg" id="ytHiz"><button type="button" data-d="75">0.75x</button><button type="button" data-d="100">1x</button><button type="button" data-d="125">1.25x</button><button type="button" data-d="150">1.5x</button></div></div>
+      <div class="satir"><div class="y"><p class="b">Bitince sonraki video</p><p class="a">Video bitince ilgili bir video kendiliğinden başlar (kapalıysa durur)</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Bitince sonraki video" id="ytSonraki"><span></span></button></div>
+      <div class="satir"><div class="y"><p class="b">Reklamsız oynatma</p><p class="a">Videolar doğrudan oynatılır, YouTube reklamları hiç gelmez ✓</p></div></div>
+      <div class="satir"><div class="y"><p class="b">Radar ve EDS uyarıları</p><p class="a">Önündeki hız kamerası ve EDS noktalarını sesle söyler (OpenStreetMap verisi)</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Radar ve EDS uyarıları" data-surus="radarUyari"><span></span></button></div>
+      <div class="satir"><div class="y"><p class="b">Yol çalışması uyarıları</p><p class="a">İlerideki yol yapım ve çalışma alanlarını sesle söyler</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Yol çalışması uyarıları" data-surus="calismaUyari"><span></span></button></div>
+      <div class="satir"><div class="y"><p class="b">Hız sınırı uyarısı</p><p class="a">Sınırı 5 km/s aşınca sınırı söyler</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Hız sınırı uyarısı" data-surus="sinirSesli"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Sesli komut</p><p class="a">"Power FM aç", "eve götür", "Abant'a götür", "en yakın benzinlik"</p></div><button class="dg" type="button" data-h="ses">Dene</button></div>
       <div class="satir"><div class="y"><p class="b">İnternetsiz ses tanıma</p><p class="a" id="sDurum">Türkçe ses paketi (35 MB) bir kez iner, sonra çekmeyen yerde de çalışır</p></div><button class="dg" type="button" id="sDugme">İndir</button><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="İnternetsiz ses tanıma" id="sAnahtar" style="display:none"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Gelişmiş ayarlar</p><p class="a">Oynatıcı, ses, altyazı ve diğerleri</p></div><button class="dg" type="button" data-h="gelismis">Aç</button></div>
@@ -104,7 +113,7 @@ function selamGoster() {
   document.querySelectorAll(".anahtar[data-y]").forEach((b) => b.setAttribute("aria-checked", depoOku(b.dataset.y, "acik") === "kapali" ? "false" : "true"));
   document.querySelectorAll(".anahtar[data-v]").forEach((b) => b.setAttribute("aria-checked", (K && K.videoArka && !K.videoArka()) ? "false" : "true"));
 }
-document.querySelectorAll(".anahtar:not(#sAnahtar):not(#sanalAnahtar):not(#panelAnahtar)").forEach((b) => b.addEventListener("click", () => {
+document.querySelectorAll(".anahtar:not(#sAnahtar):not(#sanalAnahtar):not(#panelAnahtar):not([data-surus]):not(#ytSonraki)").forEach((b) => b.addEventListener("click", () => {
   const v = b.getAttribute("aria-checked") !== "true";
   b.setAttribute("aria-checked", v ? "true" : "false");
   if (b.dataset.v) { if (K && K.videoArkaAyarla) K.videoArkaAyarla(v); }
@@ -257,7 +266,9 @@ document.getElementById("yYukle").onclick = () => {
   const GRUPLAR = [
     ["Görünüm", "Tema, açılış animasyonu ve karşılama", "🎨", "#4f7cff", ["Görünüm", "Gece teması", "Açılış animasyonu", "Açılış sesi", "Sabah selamı"]],
     ["Ses ve video", "Önizleme, park sineması, kaldığı yerden", "🎬", "#8a5cf6", ["Canlı önizleme", "Park sineması", "Kaldığı yerden başlat", "Gelişmiş ayarlar"]],
+    ["YouTube", "Kalite, hız, sonraki video, reklamsız", "▶️", "#ff3b3b", ["Video kalitesi", "Oynatma hızı", "Bitince sonraki video", "Reklamsız oynatma"]],
     ["Ana ekran", "Kartlar, favoriler, TV ve radyo listeleri", "🏠", "#f0a020", ["Kartları kullanıma göre sırala", "Favoriler", "IPTV listem", "Türk Radyoları"]],
+    ["Sürüş uyarıları", "Radar/EDS, yol çalışması, hız sınırı", "📡", "#22b8cf", ["Radar ve EDS uyarıları", "Yol çalışması uyarıları", "Hız sınırı uyarısı"]],
     ["Asistan", "Sesli komut ve internetsiz ses tanıma", "🎤", "#e0564a", ["Sesli komut", "İnternetsiz ses tanıma"]],
     ["Android Auto", "Gizli ekran, telefon karartma, kilit ve izinler", "🚗", "#20b07a", ["Bölünmüş ekranda gizli ekran", "Telefon ekranını karart", "Ekran yansıtma", "Shizuku (kilitliyken çalışma)", "Telefon kilidi", "Konum izni"]],
     ["Sistem", "Güncelleme, yedek ve tanılama", "⚙️", "#6b7280", ["Güncelleme", "Yedekle", "Tanılama raporu"]],
@@ -295,6 +306,28 @@ document.getElementById("yYukle").onclick = () => {
   if (!K || !K.kilitAyar) { a.closest(".satir").hidden = true; return; }
   a.setAttribute("aria-checked", K.kilitAyar("panelKapat", true) ? "true" : "false");
   a.onclick = (e) => { e.stopImmediatePropagation(); const v = a.getAttribute("aria-checked") !== "true"; K.kilitAyarla("panelKapat", v); a.setAttribute("aria-checked", v ? "true" : "false"); };
+})();
+
+/* Sürüş uyarıları anahtarları */
+document.querySelectorAll(".anahtar[data-surus]").forEach((a) => {
+  if (!K || !K.surusAyar) return;
+  a.setAttribute("aria-checked", K.surusAyar(a.dataset.surus) ? "true" : "false");
+  a.onclick = () => { const v = a.getAttribute("aria-checked") !== "true"; K.surusAyarla(a.dataset.surus, v); a.setAttribute("aria-checked", v ? "true" : "false"); };
+});
+
+/* YouTube ayarları */
+(function () {
+  if (!K || !K.ytAyar) return;
+  const d = json(K.ytAyar(), {});
+  [["ytKalite", "kalite", d.kalite || 720], ["ytHiz", "hiz", d.hiz || 100]].forEach(([id, ad, v]) => {
+    const seg = document.getElementById(id);
+    const isaretle = (x) => seg.querySelectorAll("button").forEach((b) => b.classList.toggle("secili", b.dataset.d === String(x)));
+    isaretle(v);
+    seg.querySelectorAll("button").forEach((b) => b.onclick = () => { K.ytAyarla(ad, b.dataset.d); isaretle(b.dataset.d); });
+  });
+  const a = document.getElementById("ytSonraki");
+  a.setAttribute("aria-checked", d.sonraki === false ? "false" : "true");
+  a.onclick = () => { const v = a.getAttribute("aria-checked") !== "true"; K.ytAyarla("sonraki", String(v)); a.setAttribute("aria-checked", v ? "true" : "false"); };
 })();
 </script>
 </body>

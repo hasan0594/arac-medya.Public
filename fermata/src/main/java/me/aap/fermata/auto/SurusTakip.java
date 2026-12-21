@@ -144,6 +144,7 @@ public final class SurusTakip implements LocationListener {
 			molaBak(simdi);
 			geceBak(simdi, hiz);
 			sinirBak(k);
+			radarBak(k);
 			if (simdi - sp.getLong("kayit", 0) > 15000) kaydet();
 		} catch (Exception e) {
 			Log.e(e, "Surus takibi");
@@ -212,6 +213,123 @@ public final class SurusTakip implements LocationListener {
 			sinirUyari = System.currentTimeMillis();
 			soyle("Hız sınırı " + sinir);
 		}
+	}
+
+	/* ---------------- radar / EDS ve yol çalışması ---------------- */
+
+	/** Yakındaki noktalar: {lat, lon, tür (0 = hız kamerası/EDS, 1 = yol çalışması)} */
+	private volatile double[][] radarlar = new double[0][];
+	private Location radarYer;
+	private long radarZaman;
+	private volatile boolean radarSorgu;
+	private final java.util.Map<String, Long> uyarilan = new java.util.HashMap<>();
+
+	private void radarBak(Location k) {
+		boolean kamera = sp.getBoolean("radarUyari", true), calisma = sp.getBoolean("calismaUyari", true);
+		if ((!kamera && !calisma) || (hizKmh < 15)) return;
+		long simdi = System.currentTimeMillis();
+		boolean taze = (radarYer != null) && (radarYer.distanceTo(k) < 3000) && (simdi - radarZaman < 10 * 60000);
+		if (!taze && !radarSorgu) {
+			radarSorgu = true;
+			double lat = k.getLatitude(), lon = k.getLongitude();
+			new Thread(() -> {
+				try {
+					radarlar = radarSorgula(lat, lon);
+					Location l = new Location("r");
+					l.setLatitude(lat);
+					l.setLongitude(lon);
+					radarYer = l;
+					radarZaman = System.currentTimeMillis();
+					android.util.Log.w("AracTani", "radar: " + radarlar.length + " nokta");
+				} catch (Exception e) {
+					Log.d("Radar alinamadi: ", e);
+				} finally {
+					radarSorgu = false;
+				}
+			}, "AracRadar").start();
+		}
+		if (yon < 0) return;
+		// Hıza göre uyarı mesafesi: 50 km/s'de ~350 m, 120 km/s'de ~800 m
+		double menzil = Math.max(300, Math.min(900, hizKmh * 7));
+		for (double[] r : radarlar) {
+			int tur = (int) r[2];
+			if ((tur == 0) && !kamera) continue;
+			if ((tur == 1) && !calisma) continue;
+			Location n = new Location("n");
+			n.setLatitude(r[0]);
+			n.setLongitude(r[1]);
+			float d = k.distanceTo(n);
+			if (d > menzil) continue;
+			double fark = Math.abs(((k.bearingTo(n) - yon) + 540) % 360 - 180);
+			if (fark > 35) continue; // önümüzde değil
+			String anahtar = r[0] + "," + r[1];
+			Long once = uyarilan.get(anahtar);
+			if ((once != null) && (simdi - once < 20 * 60000)) continue;
+			uyarilan.put(anahtar, simdi);
+			int m = (int) (Math.round(d / 50.0) * 50);
+			if (tur == 0) {
+				String s = m + " metre ileride hız kamerası.";
+				if (sinir > 0) s += " Sınır " + sinir + ".";
+				soyle(s);
+			} else soyle(m + " metre ileride yol çalışması, dikkatli ol.");
+			break;
+		}
+	}
+
+	private static double[][] radarSorgula(double lat, double lon) throws Exception {
+		String q = "[out:json][timeout:15];("
+				+ "node(around:6000," + lat + "," + lon + ")[highway=speed_camera];"
+				+ "node(around:6000," + lat + "," + lon + ")[enforcement~\"maxspeed|average_speed\"];"
+				+ "node(around:6000," + lat + "," + lon + ")[\"camera:type\"][\"surveillance:type\"=ALPR];"
+				+ "way(around:4000," + lat + "," + lon + ")[highway=construction];"
+				+ "way(around:4000," + lat + "," + lon + ")[construction][highway];"
+				+ "node(around:4000," + lat + "," + lon + ")[hazard=roadworks];"
+				+ ");out center 200;";
+		String yanit = overpass(q);
+		JSONArray l = new JSONObject(yanit).optJSONArray("elements");
+		if (l == null) return new double[0][];
+		java.util.List<double[]> son = new java.util.ArrayList<>();
+		for (int i = 0; i < l.length(); i++) {
+			JSONObject e = l.getJSONObject(i);
+			JSONObject t = e.optJSONObject("tags");
+			double la, lo;
+			if (e.has("lat")) {
+				la = e.getDouble("lat");
+				lo = e.getDouble("lon");
+			} else {
+				JSONObject c = e.optJSONObject("center");
+				if (c == null) continue;
+				la = c.getDouble("lat");
+				lo = c.getDouble("lon");
+			}
+			boolean calisma = (t != null) && ("construction".equals(t.optString("highway"))
+					|| t.has("construction") || "roadworks".equals(t.optString("hazard")));
+			son.add(new double[]{la, lo, calisma ? 1 : 0});
+		}
+		return son.toArray(new double[0][]);
+	}
+
+	private static String overpass(String q) throws Exception {
+		Exception son = null;
+		for (String sunucu : new String[]{"https://overpass-api.de/api/interpreter",
+				"https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.private.coffee/api/interpreter",
+				"https://overpass.kumi.systems/api/interpreter"}) {
+			try {
+				HttpURLConnection c = (HttpURLConnection) new URL(sunucu + "?data=" + URLEncoder.encode(q, "UTF-8")).openConnection();
+				c.setConnectTimeout(6000);
+				c.setReadTimeout(15000);
+				c.setRequestProperty("User-Agent", "AracMedya");
+				ByteArrayOutputStream t = new ByteArrayOutputStream();
+				try (InputStream in = c.getInputStream()) {
+					byte[] buf = new byte[8192];
+					for (int n; (n = in.read(buf)) > 0; ) t.write(buf, 0, n);
+				}
+				return t.toString("UTF-8");
+			} catch (Exception e) {
+				son = e;
+			}
+		}
+		throw (son != null) ? son : new java.io.IOException("sunucu yok");
 	}
 
 	private static int sinirSorgula(double lat, double lon) throws Exception {
@@ -363,6 +481,14 @@ public final class SurusTakip implements LocationListener {
 
 	public static String gecmis(Context c) {
 		return c.getSharedPreferences("arac_surus", Context.MODE_PRIVATE).getString("gecmis", "[]");
+	}
+
+	public static boolean ayar(Context c, String ad) {
+		return c.getSharedPreferences("arac_surus", Context.MODE_PRIVATE).getBoolean(ad, true);
+	}
+
+	public static void ayarla(Context c, String ad, boolean v) {
+		c.getSharedPreferences("arac_surus", Context.MODE_PRIVATE).edit().putBoolean(ad, v).apply();
 	}
 
 	public static void molaDkAyarla(Context c, int dk) {

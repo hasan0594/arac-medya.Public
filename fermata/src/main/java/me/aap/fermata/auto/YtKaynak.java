@@ -100,8 +100,53 @@ public final class YtKaynak {
 	}
 
 	/** Oynatılabilir adres (arabaya uygun en iyi sesli+görüntülü yayın; canlıysa HLS). Arka planda çağrılmalı. */
+	/** YouTube ayarları (arac_yt): kalite (en yüksek satır sayısı), hiz (x100), sonraki (bitince ilgili video). */
+	public static android.content.SharedPreferences ayarlar(Context c) {
+		return c.getSharedPreferences("arac_yt", Context.MODE_PRIVATE);
+	}
+
+	private static int kaliteSiniri() {
+		try {
+			return ayarlar(me.aap.fermata.FermataApplication.get()).getInt("kalite", 720);
+		} catch (Throwable e) {
+			return 720;
+		}
+	}
+
+	/** Bitince oynatılacak ilgili video: [{id, ad, ...}] içinden geçmişte son izlenenlerde olmayan ilki. */
+	@Nullable
+	public static JSONObject sonraki(Context c, String id) {
+		try {
+			baslat();
+			StreamInfo info = StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=" + id);
+			JSONArray g = gecmis(c);
+			java.util.Set<String> izlenen = new java.util.HashSet<>();
+			for (int i = 0; i < Math.min(15, g.length()); i++) izlenen.add(g.optJSONObject(i).optString("id"));
+			for (InfoItem i : info.getRelatedItems()) {
+				if (!(i instanceof StreamInfoItem s)) continue;
+				if (s.isShortFormContent() || (s.getStreamType() == StreamType.LIVE_STREAM)) continue;
+				String vid = videoId(s.getUrl());
+				if ((vid == null) || izlenen.contains(vid)) continue;
+				JSONObject o = new JSONObject();
+				o.put("id", vid);
+				o.put("ad", s.getName());
+				o.put("kanal", s.getUploaderName());
+				o.put("sure", s.getDuration());
+				o.put("resim", resim(s.getThumbnails(), vid));
+				return o;
+			}
+		} catch (Throwable err) {
+			Log.d(err, "Sonraki video bulunamadi");
+		}
+		return null;
+	}
+
+	/** Bitince sonraki videoyu oynatan köprü (web eklentisi ayarlar). */
+	public static volatile java.util.function.Consumer<JSONObject> oynatici;
+
 	public static String cozumle(String id) throws Exception {
-		Object[] c = adresler.get(id);
+		int sinir = kaliteSiniri();
+		Object[] c = adresler.get(id + "|" + sinir);
 		if ((c != null) && (System.currentTimeMillis() - (long) c[1] < ADRES_OMRU)) return (String) c[0];
 		baslat();
 		StreamInfo info = StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=" + id);
@@ -109,19 +154,19 @@ public final class YtKaynak {
 		boolean canli = (info.getStreamType() == StreamType.LIVE_STREAM) || (info.getStreamType() == StreamType.AUDIO_LIVE_STREAM);
 		if (canli && (info.getHlsUrl() != null) && !info.getHlsUrl().isEmpty()) adres = info.getHlsUrl();
 		if (adres == null) {
-			// Ses ve görüntüsü tek dosyada olan yayınlar: araba ekranı için 720p'ye kadar, mp4 öncelikli
+			// Ses ve görüntüsü tek dosyada olan yayınlar: ayardaki kaliteye kadar, mp4 öncelikli
 			VideoStream en = null;
 			for (VideoStream v : info.getVideoStreams()) {
 				if (v.isVideoOnly() || !v.isUrl()) continue;
 				int h = v.getHeight();
-				if (h > 720) continue;
+				if (h > sinir) continue;
 				if ((en == null) || (h > en.getHeight()) || ((h == en.getHeight()) && "mp4".equalsIgnoreCase(String.valueOf(v.getFormat())))) en = v;
 			}
 			if (en != null) adres = en.getContent();
 		}
 		if ((adres == null) && (info.getHlsUrl() != null) && !info.getHlsUrl().isEmpty()) adres = info.getHlsUrl();
 		if (adres == null) throw new Exception("Bu video oynatılamıyor");
-		adresler.put(id, new Object[]{adres, System.currentTimeMillis()});
+		adresler.put(id + "|" + sinir, new Object[]{adres, System.currentTimeMillis()});
 		return adres;
 	}
 
@@ -130,7 +175,7 @@ public final class YtKaynak {
 	public static Uri konum(Uri sahte) {
 		String id = sahteId(sahte);
 		if (id == null) return null;
-		Object[] c = adresler.get(id);
+		Object[] c = adresler.get(id + "|" + kaliteSiniri());
 		if ((c == null) || (System.currentTimeMillis() - (long) c[1] >= ADRES_OMRU)) {
 			// Ana iş parçacığında değilsek (ör. kaldığı yerden başlarken) hemen çözmeyi dene
 			if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {

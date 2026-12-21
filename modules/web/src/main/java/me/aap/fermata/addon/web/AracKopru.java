@@ -40,6 +40,7 @@ class AracKopru {
 	private final WebView web;
 
 	AracKopru(Context ctx, WebView web) {
+		me.aap.fermata.auto.YtKaynak.oynatici = (v) -> ytCal(v.toString(), null);
 		this.ctx = ctx;
 		this.web = web;
 	}
@@ -656,6 +657,36 @@ class AracKopru {
 	@JavascriptInterface
 	public boolean sanalEkran() {
 		return ctx.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).getBoolean("sanal", true);
+	}
+
+	/** YouTube ayarları: {"kalite":720,"hiz":100,"sonraki":true} */
+	@JavascriptInterface
+	public String ytAyar() {
+		var p = me.aap.fermata.auto.YtKaynak.ayarlar(ctx);
+		try {
+			return new JSONObject().put("kalite", p.getInt("kalite", 720)).put("hiz", p.getInt("hiz", 100))
+					.put("sonraki", p.getBoolean("sonraki", true)).toString();
+		} catch (Exception e) {
+			return "{}";
+		}
+	}
+
+	@JavascriptInterface
+	public void ytAyarla(String ad, String deger) {
+		var e = me.aap.fermata.auto.YtKaynak.ayarlar(ctx).edit();
+		if ("sonraki".equals(ad)) e.putBoolean(ad, Boolean.parseBoolean(deger));
+		else if ("kalite".equals(ad) || "hiz".equals(ad)) e.putInt(ad, Integer.parseInt(deger));
+		e.apply();
+	}
+
+	@JavascriptInterface
+	public boolean surusAyar(String ad) {
+		return me.aap.fermata.auto.SurusTakip.ayar(ctx, ad);
+	}
+
+	@JavascriptInterface
+	public void surusAyarla(String ad, boolean v) {
+		me.aap.fermata.auto.SurusTakip.ayarla(ctx, ad, v);
 	}
 
 	@JavascriptInterface

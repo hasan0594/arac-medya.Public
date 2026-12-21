@@ -1070,6 +1070,15 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 
 	@Override
 	public void onEngineStarted(MediaEngine engine) {
+		// Araç Medya: YouTube oynatma hızı ayarı
+		try {
+			PlayableItem yi = engine.getSource();
+			if ((yi != null) && me.aap.fermata.auto.YtKaynak.ytMi(yi)) {
+				int h = me.aap.fermata.auto.YtKaynak.ayarlar(me.aap.fermata.FermataApplication.get()).getInt("hiz", 100);
+				if (h != 100) engine.setSpeed(h / 100f);
+			}
+		} catch (Throwable ignore) {
+		}
 		engine.getPosition().and(engine.getSpeed()).main()
 				.onSuccess(h -> setPlayingState(engine, true, h.value1, h.value2));
 	}
@@ -1186,6 +1195,27 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 			}
 
 			if (i.isVideo()) i.getPrefs().setWatchedPref(true);
+
+			// Araç Medya: YouTube videosu bitince ayara göre ilgili videoya geç ya da dur
+			if (me.aap.fermata.auto.YtKaynak.ytMi(i)) {
+				var c = me.aap.fermata.FermataApplication.get();
+				if (me.aap.fermata.auto.YtKaynak.ayarlar(c).getBoolean("sonraki", true)
+						&& (me.aap.fermata.auto.YtKaynak.oynatici != null)) {
+					String id = me.aap.fermata.auto.YtKaynak.sahteId(i.getResource().getRid().toAndroidUri());
+					if (id != null) {
+						new Thread(() -> {
+							org.json.JSONObject v = me.aap.fermata.auto.YtKaynak.sonraki(c, id);
+							var o = me.aap.fermata.auto.YtKaynak.oynatici;
+							android.util.Log.w("AracTani", "yt sonraki: " + ((v == null) ? "yok" : v.optString("ad")));
+							if ((v != null) && (o != null)) o.accept(v);
+							else me.aap.utils.app.App.get().run(() -> onStop(false));
+						}, "AracYtSonraki").start();
+						return completedVoid();
+					}
+				}
+				onStop(false);
+				return completedVoid();
+			}
 
 			if (!i.getParent().getPrefs().getPlayNextPref()) {
 				onStop(true);
