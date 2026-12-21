@@ -696,7 +696,7 @@ class AracKopru {
 
 	@JavascriptInterface
 	public int sanalTur() {
-		return ctx.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).getInt("sanalTur", 0);
+		return ctx.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).getInt("sanalTur", 2);
 	}
 
 	@JavascriptInterface

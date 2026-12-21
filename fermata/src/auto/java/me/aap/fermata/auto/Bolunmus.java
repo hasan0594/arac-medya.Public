@@ -147,7 +147,7 @@ final class Bolunmus {
 			sanalAciliyor = false;
 			if (id >= 0) {
 				Log.i("Sanal ekran acildi: ", id);
-				android.util.Log.w("AracTani", "sanal ekran acildi id=" + id + " " + w + "x" + h + " dpi=" + dpi + " tur=" + ctx.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).getInt("sanalTur", 0));
+				android.util.Log.w("AracTani", "sanal ekran acildi id=" + id + " " + w + "x" + h + " dpi=" + dpi + " tur=" + ctx.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).getInt("sanalTur", 2));
 				String son = ctx.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE).getString("sonUyg", null);
 				// Son kullanılan uygulama yoksa ya da açılamazsa kendi uygulama listemizi göster (Samsung ana ekranı burada boş kalır)
 				if ((son == null) || !SanalEkran.uygulamaAc(ctx, son)) SanalEkran.baslatici(ctx);
