@@ -171,6 +171,29 @@ public final class SanalEkran {
 		new Thread(() -> gonder(SanalEkranServisi.BASLAT, p -> p.writeString("android.intent.category.HOME"), true), "AracSanalAna").start();
 	}
 
+	/** Telefonun ekran ışığını kapatır (kapali=true) ya da geri açar. Shizuku gerekir; ayar "panelKapat". */
+	public static void panel(Context c, boolean kapali) {
+		if (!"hazir".equals(AracKilit.shizukuDurum(c))) return;
+		if (kapali && !c.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).getBoolean("panelKapat", true)) return;
+		bagla(c.getApplicationContext(), () -> new Thread(() -> {
+			IBinder b = servis;
+			if (b == null) return;
+			Parcel d = Parcel.obtain(), r = Parcel.obtain();
+			try {
+				d.writeInterfaceToken(SanalEkranServisi.TANIM);
+				d.writeInt(kapali ? 0 : 2);
+				b.transact(SanalEkranServisi.PANEL, d, r, 0);
+				r.readException();
+				android.util.Log.w("AracTani", "telefon ekrani " + (kapali ? "kapat" : "ac") + ": " + r.readString());
+			} catch (Throwable err) {
+				android.util.Log.w("AracTani", "telefon ekrani hatasi: " + err);
+			} finally {
+				d.recycle();
+				r.recycle();
+			}
+		}, "AracPanel").start());
+	}
+
 	private interface Yazici {
 		void yaz(Parcel p);
 	}

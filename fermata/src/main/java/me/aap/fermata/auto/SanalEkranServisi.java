@@ -27,7 +27,7 @@ import java.lang.reflect.Method;
  */
 public class SanalEkranServisi extends Binder {
 	static final String TANIM = "me.aap.fermata.auto.SanalEkran";
-	static final int OLUSTUR = 1, BOYUT = 2, YUZEY = 3, DOKUN = 4, TUS = 5, BASLAT = 6, KAPAT = 7, KOMUT = 8;
+	static final int OLUSTUR = 1, BOYUT = 2, YUZEY = 3, DOKUN = 4, TUS = 5, BASLAT = 6, KAPAT = 7, KOMUT = 8, PANEL = 9;
 	private static final int YOK_ET = 16777115; // Shizuku'nun "servisi kapat" kodu
 	private static final String KABUK = "com.android.shell";
 
@@ -49,7 +49,7 @@ public class SanalEkranServisi extends Binder {
 			System.exit(0);
 			return true;
 		}
-		if (code < OLUSTUR || code > KOMUT) {
+		if (code < OLUSTUR || code > PANEL) {
 			try {
 				return super.onTransact(code, data, reply, flags);
 			} catch (Exception e) {
@@ -99,6 +99,14 @@ public class SanalEkranServisi extends Binder {
 						reply.writeString(sonCikti);
 					}
 				}
+				case PANEL -> {
+					int mod = data.readInt();
+					String sonuc = panel(mod);
+					if (reply != null) {
+						reply.writeNoException();
+						reply.writeString(sonuc);
+					}
+				}
 				case KAPAT -> {
 					kapat();
 					if (reply != null) reply.writeNoException();
@@ -124,7 +132,6 @@ public class SanalEkranServisi extends Binder {
 				| DisplayManager.VIRTUAL_DISPLAY_FLAG_PRESENTATION
 				| DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY
 				| (1 << 6)  // SUPPORTS_TOUCH
-				| (1 << 7)  // ROTATES_WITH_CONTENT
 				| (1 << 8); // DESTROY_CONTENT_ON_REMOVAL
 		if (Build.VERSION.SDK_INT >= 33) {
 			f |= (1 << 10)  // TRUSTED
@@ -150,6 +157,50 @@ public class SanalEkranServisi extends Binder {
 		} catch (Throwable ignore) {
 		}
 		return ekranId;
+	}
+
+	/**
+	 * Telefonun kendi ekran panelini kapatır/açar (0 = kapalı, 2 = normal). Ekran "açık" sayılmaya devam eder,
+	 * yani yansıtma ve video sürer; sadece telefonun ışığı söner. (scrcpy --turn-screen-off yöntemi, Apache 2.0.)
+	 */
+	private String panel(int mod) {
+		try {
+			Class<?> sc = Class.forName("android.view.SurfaceControl");
+			Method guc = sc.getMethod("setDisplayPowerMode", android.os.IBinder.class, int.class);
+			java.util.List<android.os.IBinder> jetonlar = new java.util.ArrayList<>();
+			if (Build.VERSION.SDK_INT >= 34) {
+				Class<?> f = Class.forName("com.android.internal.os.ClassLoaderFactory");
+				Method m = f.getDeclaredMethod("createClassLoader", ClassLoader.class, String.class, String.class,
+						ClassLoader.class, int.class, boolean.class, String.class);
+				ClassLoader cl = (ClassLoader) m.invoke(null, ClassLoader.getSystemClassLoader(),
+						"/system/framework/services.jar", null, null, 0, true, null);
+				Class<?> dc = cl.loadClass("com.android.server.display.DisplayControl");
+				Method yukle = Runtime.class.getDeclaredMethod("loadLibrary0", Class.class, String.class);
+				yukle.setAccessible(true);
+				yukle.invoke(Runtime.getRuntime(), dc, "android_servers");
+				long[] idler = (long[]) dc.getMethod("getPhysicalDisplayIds").invoke(null);
+				Method jeton = dc.getMethod("getPhysicalDisplayToken", long.class);
+				for (long id : idler) jetonlar.add((android.os.IBinder) jeton.invoke(null, id));
+			} else {
+				try {
+					long[] idler = (long[]) sc.getMethod("getPhysicalDisplayIds").invoke(null);
+					Method jeton = sc.getMethod("getPhysicalDisplayToken", long.class);
+					for (long id : idler) jetonlar.add((android.os.IBinder) jeton.invoke(null, id));
+				} catch (NoSuchMethodException e) {
+					jetonlar.add((android.os.IBinder) sc.getMethod("getInternalDisplayToken").invoke(null));
+				}
+			}
+			int n = 0;
+			for (android.os.IBinder t : jetonlar) {
+				if (t == null) continue;
+				guc.invoke(null, t, mod);
+				n++;
+			}
+			return "tamam panel=" + mod + " ekran=" + n;
+		} catch (Throwable err) {
+			Throwable c = (err instanceof java.lang.reflect.InvocationTargetException) ? err.getCause() : err;
+			return "hata " + c;
+		}
 	}
 
 	private void kapat() {

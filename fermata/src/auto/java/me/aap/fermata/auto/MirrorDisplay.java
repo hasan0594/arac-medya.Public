@@ -284,10 +284,13 @@ public class MirrorDisplay {
 		}
 		setBrightness(ctx, 1);
 		if (!Build.MANUFACTURER.equalsIgnoreCase("Xiaomi")) setBrightness(ctx, 0);
+		// Araç Medya: Shizuku varsa telefonun ekran ışığını tamamen söndür (yansıtma sürer)
+		SanalEkran.panel(ctx, true);
 	}
 
 	private void restoreBrightness(Context ctx) {
 		if (brightness > 0) setBrightness(ctx, brightness);
+		SanalEkran.panel(ctx, false);
 	}
 
 	@Override
