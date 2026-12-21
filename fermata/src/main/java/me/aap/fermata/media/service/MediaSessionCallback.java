@@ -1637,6 +1637,30 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 	private FutureSupplier<PlayableItem> prepareItem(PlayableItem i) {
 		if (i == null) return completedNull();
 
+		// Araç Medya: YouTube adresi henüz çözülmediyse (ör. uygulama yeni açıldı) önce arka planda çöz
+		if (me.aap.fermata.auto.YtKaynak.ytMi(i)) {
+			String id = me.aap.fermata.auto.YtKaynak.sahteId(i.getResource().getRid().toAndroidUri());
+			if ((id != null) && !me.aap.fermata.auto.YtKaynak.hazir(id)) {
+				me.aap.utils.async.Promise<PlayableItem> p = new me.aap.utils.async.Promise<>();
+				new Thread(() -> {
+					try {
+						me.aap.fermata.auto.YtKaynak.cozumle(id);
+					} catch (Throwable err) {
+						android.util.Log.w("AracTani", "yt cozulemedi: " + err);
+					}
+					me.aap.utils.app.App.get().run(() -> prepareItem2(i).onCompletion((v, e) -> {
+						if (e != null) p.completeExceptionally(e);
+						else p.complete(v);
+					}));
+				}, "AracYtCoz").start();
+				return p;
+			}
+		}
+		return prepareItem2(i);
+	}
+
+	private FutureSupplier<PlayableItem> prepareItem2(PlayableItem i) {
+
 		// Make sure metadata is loaded
 		FutureSupplier<Long> getDur = i.getDuration();
 

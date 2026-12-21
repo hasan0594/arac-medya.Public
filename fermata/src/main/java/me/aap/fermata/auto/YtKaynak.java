@@ -144,6 +144,12 @@ public final class YtKaynak {
 	/** Bitince sonraki videoyu oynatan köprü (web eklentisi ayarlar). */
 	public static volatile java.util.function.Consumer<JSONObject> oynatici;
 
+	/** Adres önbellekte ve taze mi? */
+	public static boolean hazir(String id) {
+		Object[] c = adresler.get(id + "|" + kaliteSiniri());
+		return (c != null) && (System.currentTimeMillis() - (long) c[1] < ADRES_OMRU);
+	}
+
 	public static String cozumle(String id) throws Exception {
 		int sinir = kaliteSiniri();
 		Object[] c = adresler.get(id + "|" + sinir);
