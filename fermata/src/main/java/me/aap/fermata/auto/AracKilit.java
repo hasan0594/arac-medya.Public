@@ -176,6 +176,20 @@ public final class AracKilit {
 	private static volatile boolean onariliyor;
 
 	/**
+	 * İkinci adım (Mola'daki gibi): kurulumu telefonun yükleyicisi başlatmışsa yalnızca kurucuyu
+	 * Play Store yapar. Başlatan değişmez, yeniden kurulum gerekmez, sessizdir.
+	 */
+	static boolean kurucuDuzelt(Context c) {
+		String b = baslatan(c);
+		if (b.isEmpty() || "com.android.shell".equals(b) || c.getPackageName().equals(b)) return false;
+		if (MAGAZA.equals(kurucu(c))) return true;
+		String o = cikti("pm set-installer " + c.getPackageName() + " " + MAGAZA + " 2>&1");
+		boolean ok = MAGAZA.equals(kurucu(c));
+		android.util.Log.w("AracTani", "onarim: kurucu duzeltme " + (ok ? "tamam" : "olmadi") + " " + o.trim());
+		return ok;
+	}
+
+	/**
 	 * Mola'nın "Shizuku ile onar" yöntemi: kendi APK'sını telefonun kendi yükleyicisiyle, kurucu olarak
 	 * Play Store bildirerek yeniden kurar (ayarlar kalır). Yükleyicideki "Güncelle" düğmesine kendisi basar.
 	 * Sonuç: kurucu = Play Store, başlatan = telefonun yükleyicisi (kabuk değil). Arka planda çağırın.
@@ -183,6 +197,7 @@ public final class AracKilit {
 	public static boolean magazayaIsaretle(Context c) {
 		if (magazadanMi(c)) return true;
 		if (!"hazir".equals(shizukuDurum(c)) || onariliyor) return false;
+		if (kurucuDuzelt(c)) return true;
 		onariliyor = true;
 		try {
 			String uri = "content://" + c.getPackageName() + ".apk/base.apk";
@@ -227,6 +242,10 @@ public final class AracKilit {
 				Thread.sleep(8000);
 				android.util.Log.w("AracTani", "gorunurluk: " + gorunurlukTesti(app));
 				if (magazadanMi(app) || !"hazir".equals(shizukuDurum(app))) return;
+				if (kurucuDuzelt(app)) {
+					android.util.Log.w("AracTani", "gorunurluk: " + gorunurlukTesti(app));
+					return;
+				}
 				// Her sürümde en fazla bir kez kendiliğinden dene (yükleyici ekranı tekrar tekrar açılmasın)
 				var sp = app.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE);
 				long surum = app.getPackageManager().getPackageInfo(app.getPackageName(), 0).getLongVersionCode();
