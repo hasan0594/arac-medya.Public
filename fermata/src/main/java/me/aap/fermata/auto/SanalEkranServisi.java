@@ -171,10 +171,16 @@ public class SanalEkranServisi extends Binder {
 			java.util.List<android.os.IBinder> jetonlar = new java.util.ArrayList<>();
 			if (Build.VERSION.SDK_INT >= 34) {
 				Class<?> f = Class.forName("com.android.internal.os.ClassLoaderFactory");
-				Method m = f.getDeclaredMethod("createClassLoader", ClassLoader.class, String.class, String.class,
-						ClassLoader.class, int.class, boolean.class, String.class);
-				ClassLoader cl = (ClassLoader) m.invoke(null, ClassLoader.getSystemClassLoader(),
-						"/system/framework/services.jar", null, null, 0, true, null);
+				ClassLoader cl;
+				try {
+					// Android 14/15: createClassLoader(dexPath, libSearchPath, libPermittedPath, parent, sdk, shared, name)
+					Method m = f.getDeclaredMethod("createClassLoader", String.class, String.class, String.class,
+							ClassLoader.class, int.class, boolean.class, String.class);
+					cl = (ClassLoader) m.invoke(null, "/system/framework/services.jar", null, null,
+							ClassLoader.getSystemClassLoader(), 0, true, null);
+				} catch (NoSuchMethodException e) {
+					cl = new dalvik.system.PathClassLoader("/system/framework/services.jar", ClassLoader.getSystemClassLoader());
+				}
 				Class<?> dc = cl.loadClass("com.android.server.display.DisplayControl");
 				Method yukle = Runtime.class.getDeclaredMethod("loadLibrary0", Class.class, String.class);
 				yukle.setAccessible(true);
