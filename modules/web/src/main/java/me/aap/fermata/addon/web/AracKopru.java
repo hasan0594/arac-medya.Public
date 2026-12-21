@@ -457,6 +457,7 @@ class AracKopru {
 	public String arabaGorunurluk() {
 		try {
 			return new org.json.JSONObject().put("kurucu", me.aap.fermata.auto.AracKilit.kurucu(ctx))
+					.put("baslatan", me.aap.fermata.auto.AracKilit.baslatan(ctx))
 					.put("magaza", me.aap.fermata.auto.AracKilit.magazadanMi(ctx))
 					.put("test", me.aap.fermata.auto.AracKilit.gorunurlukTesti(ctx)).toString();
 		} catch (Exception e) {
@@ -465,6 +466,19 @@ class AracKopru {
 	}
 
 	/** Shizuku ile kurucuyu Play Store yap (arka planda). */
+	@JavascriptInterface
+	public String onarKomutu() {
+		String p = ctx.getPackageName();
+		String k = "adb shell am start -a android.intent.action.VIEW -t application/vnd.android.package-archive -d content://"
+				+ p + ".apk/base.apk --es android.intent.extra.INSTALLER_PACKAGE_NAME com.android.vending"
+				+ " --ez android.intent.extra.NOT_UNKNOWN_SOURCE true -f 0x10000001";
+		try {
+			var cm = (android.content.ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
+			cm.setPrimaryClip(android.content.ClipData.newPlainText("Araç Medya onarım", k));
+		} catch (Throwable ignore) {}
+		return k;
+	}
+
 	@JavascriptInterface
 	public void arabadaGorunurYap() {
 		Context app = ctx.getApplicationContext();

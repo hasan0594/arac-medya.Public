@@ -52,7 +52,9 @@
       <div class="satir"><div class="y"><p class="b">Tanılama raporu</p><p class="a" id="tDurum">Sorun olursa kopyala, Claude'a yapıştır</p></div><button class="dg" type="button" id="tKopyala">Kopyala</button></div>
       <div class="satir"><div class="y"><p class="b">Telefon kilidi</p><p class="a" id="kDurum">…</p></div><button class="dg" type="button" id="kDugme">Ayarlar</button></div>
       <div class="satir"><div class="y"><p class="b">Konum izni</p><p class="a" id="lDurum">…</p></div><button class="dg" type="button" id="lDugme">Her zaman</button></div>
-      <div class="satir"><div class="y"><p class="b">Arabada görünürlük</p><p class="a" id="gDurum">…</p></div><button class="dg" type="button" id="gDugme">Düzelt</button></div>
+      <div class="satir"><div class="y"><p class="b">Arabada görünürlük</p><p class="a" id="vDurum">…</p><p class="a" id="vKaynak" style="opacity:.7;font-size:.85em"></p></div><button class="dg vurgu" type="button" id="vDugme">Shizuku ile onar</button></div>
+      <div class="satir"><div class="y"><p class="b">Görünürlüğü test et</p><p class="a">Android Auto'nun uygulamayı gösterip göstermeyeceğini yeniden denetler</p></div><button class="dg" type="button" id="vTest">Test et</button></div>
+      <div class="satir"><div class="y"><p class="b">Bilgisayarla onar</p><p class="a">Shizuku yoksa: USB hata ayıklamayı aç, telefonu bilgisayara bağla, komutu terminale yapıştır, telefonda "Güncelle"ye dokun. Ayarlar korunur.</p></div><button class="dg" type="button" id="vKomut">Komutu kopyala</button></div>
       <div class="satir"><div class="y"><p class="b">Shizuku (kilitliyken çalışma)</p><p class="a" id="zDurum">…</p></div><button class="dg" type="button" id="zDugme">Aç</button></div>
       <div class="satir" id="sanalSatir" hidden><div class="y"><p class="b">Bölünmüş ekranda gizli ekran</p><p class="a">Uygulamalar telefonun görünmeyen ikinci ekranında açılır, telefon kilitli kalabilir</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Gizli ekran" id="sanalAnahtar"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Ekran yansıtma</p><p class="a">Android Auto'da "Araç Medya Ayna"yı aç</p></div></div>
@@ -169,21 +171,24 @@ kilitBak();
 
 /* Arabada görünürlük: Android Auto, Play Store dışından kurulan video uygulamalarını gerçek arabada gizler */
 function gorunurlukBak() {
-  const gd = document.getElementById("gDurum"), gb = document.getElementById("gDugme");
+  const gd = document.getElementById("vDurum"), gb = document.getElementById("vDugme"), gk = document.getElementById("vKaynak");
   if (!K || !K.arabaGorunurluk) { gd.textContent = "Sadece uygulamada çalışır"; gb.style.display = "none"; return; }
   const d = json(K.arabaGorunurluk(), {}), z = json(K.kilitDurumu(), {}).shizuku;
   gd.textContent = d.test || "…";
-  if (d.magaza) { gb.style.display = "none"; return; }
-  gb.style.display = "";
-  gb.textContent = z === "hazir" ? "Shizuku ile onar" : "Shizuku";
+  gd.style.color = d.magaza ? "#6c6" : "#e9a23b";
+  gk.textContent = "Kuran: " + (d.kurucu || "?") + " | İsteyen: " + (d.baslatan || "?");
+  gb.textContent = z === "hazir" ? (d.magaza ? "Yine de onar" : "Shizuku ile onar") : "Shizuku'yu aç";
   gb.onclick = () => {
     if (z === "hazir") {
       K.arabadaGorunurYap();
-      gd.textContent = "Onarılıyor: telefonda yükleyici açılır ve \"Güncelle\"ye kendisi basar. Play Protect sorarsa \"Yine de yükle\"yi seç. Ayarlar kalır.";
-      setTimeout(gorunurlukBak, 15000);
+      gd.style.color = "";
+      gd.textContent = "Onarılıyor: telefonda yükleyici açılır ve \"Güncelle\"ye kendisi basar. Play Protect sorarsa \"Diğer ayrıntılar → Yine de yükle\". Ayarlar korunur.";
+      setTimeout(gorunurlukBak, 20000);
     } else { if (z === "yok" || z === "kapali") K.shizukuAc(); else K.shizukuIzin(); setTimeout(gorunurlukBak, 5000); }
   };
 }
+document.getElementById("vTest").onclick = () => { document.getElementById("vDurum").textContent = "Denetleniyor…"; setTimeout(gorunurlukBak, 300); };
+document.getElementById("vKomut").onclick = () => { if (K && K.onarKomutu) { K.onarKomutu(); document.getElementById("vDurum").textContent = "Komut panoya kopyalandı."; } };
 gorunurlukBak();
 
 /* Konum: arka planda sürüş ölçümü için "Her zaman" gerekir */
