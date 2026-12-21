@@ -203,7 +203,7 @@ public final class AracKilit {
 			String uri = "content://" + c.getPackageName() + ".apk/base.apk";
 			calistir("am start -a android.intent.action.VIEW -t application/vnd.android.package-archive -d '" + uri + "'"
 					+ " --es android.intent.extra.INSTALLER_PACKAGE_NAME " + MAGAZA
-					+ " --ez android.intent.extra.NOT_UNKNOWN_SOURCE true -f 0x10000001");
+					+ " --ez android.intent.extra.NOT_UNKNOWN_SOURCE true -f 0x10000001 -p com.google.android.packageinstaller");
 			android.util.Log.w("AracTani", "onarim: yukleyici acildi");
 			// Yükleyicideki onay düğmesine bas (en fazla 20 sn)
 			String[] adlar = {"Güncelle", "GÜNCELLE", "Update", "UPDATE", "Yükle", "YÜKLE", "Install", "INSTALL", "Yine de yükle", "Install anyway"};
