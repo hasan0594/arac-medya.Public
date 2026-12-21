@@ -859,7 +859,7 @@ class AracKopru {
 					String kurucu = "?";
 					try {
 						kurucu = (android.os.Build.VERSION.SDK_INT >= 30)
-								? String.valueOf(pm.getInstallSourceInfo(si.packageName).getInstallingPackageName())
+								? pm.getInstallSourceInfo(si.packageName).getInstallingPackageName() + " (başlatan=" + pm.getInstallSourceInfo(si.packageName).getInitiatingPackageName() + ")"
 								: String.valueOf(pm.getInstallerPackageName(si.packageName));
 					} catch (Throwable ignore) {}
 					liste.put(si.packageName + "/" + si.name.substring(si.name.lastIndexOf('.') + 1) + " " + adlar[t],
