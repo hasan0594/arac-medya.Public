@@ -402,6 +402,16 @@ public class OtoGuncelleme extends BroadcastReceiver {
 	}
 
 	private static void yukle(Context ctx, File apk) throws IOException {
+		// Araç Medya: Shizuku hazırsa telefonun yükleyicisiyle Play Store kaynaklı kur (arabada görünürlük bozulmaz)
+		if ("hazir".equals(AracKilit.shizukuDurum(ctx))) {
+			tr.hasan.arac.ApkSaglayici.guncel = apk;
+			Context app = ctx.getApplicationContext();
+			new Thread(() -> {
+				boolean ok = AracKilit.yukleyiciIleKur(app, "guncel.apk");
+				android.util.Log.w("AracTani", "guncelleme yukleyiciyle: " + ok);
+			}, "AracGuncelleKur").start();
+			return;
+		}
 		PackageInstaller pi = ctx.getPackageManager().getPackageInstaller();
 		PackageInstaller.SessionParams p =
 				new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);

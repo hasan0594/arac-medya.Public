@@ -224,16 +224,20 @@ public final class AracKilit {
 	public static boolean magazayaIsaretle(Context c) {
 		if (magazadanMi(c)) return true;
 		if (!"hazir".equals(shizukuDurum(c)) || onariliyor) return false;
-		// Başlatan zaten telefonun yükleyicisiyse yeniden kurmaya gerek yok: sadece kurucu düzeltilir
-		String bs = baslatan(c);
-		if (!bs.isEmpty() && !"com.android.shell".equals(bs) && !c.getPackageName().equals(bs)) {
-			boolean ok = kurucuDuzelt(c);
-			android.util.Log.w("AracTani", "onarim: yeniden kurulmadan kurucu duzeltildi=" + ok);
-			return ok;
-		}
+		// Önce sessiz yolu dene (bazı telefonlarda izin verilmiyor, o zaman yükleyiciyle yeniden kurulur)
+		if (kurucuDuzelt(c)) return true;
+		return yukleyiciIleKur(c, "base.apk");
+	}
+
+	/**
+	 * APK'yı (base.apk = kendisi, guncel.apk = indirilen güncelleme) telefonun Paket yükleyicisiyle,
+	 * kurucu Play Store olarak kurar ve "Güncelle"ye kendisi basar. Böylece güncelleme görünürlüğü bozmaz.
+	 */
+	public static boolean yukleyiciIleKur(Context c, String dosya) {
+		if (!"hazir".equals(shizukuDurum(c)) || onariliyor) return false;
 		onariliyor = true;
 		try {
-			String uri = "content://" + c.getPackageName() + ".apk/base.apk";
+			String uri = "content://" + c.getPackageName() + ".apk/" + dosya;
 			calistir("am start -a android.intent.action.VIEW -t application/vnd.android.package-archive -d '" + uri + "'"
 					+ " --es android.intent.extra.INSTALLER_PACKAGE_NAME " + MAGAZA
 					+ " --ez android.intent.extra.NOT_UNKNOWN_SOURCE true -f 0x10000001 -p com.google.android.packageinstaller");
