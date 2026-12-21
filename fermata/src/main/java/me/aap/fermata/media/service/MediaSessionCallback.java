@@ -360,21 +360,27 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 	}
 
 	public void addVideoView(VideoView view, int priority) {
-		if (this.videoView == null) {
-			videoView = new PriorityQueue<>(2);
-		} else {
-			for (Prioritized<VideoView> s : videoView) {
-				if (s.obj == view) return;
-			}
-		}
-
-		videoView.add(new Prioritized<>(view, priority));
+		if (this.videoView == null) videoView = new PriorityQueue<>(2);
+		if (!containsView(view)) videoView.add(new Prioritized<>(view, priority));
 		MediaEngine eng = getEngine();
 
 		if (eng != null) {
 			PlayableItem i = eng.getSource();
-			if (i.isVideo()) eng.setVideoView(getVideoView());
+			if ((i != null) && i.isVideo()) {
+				// Araç Medya: araba ekranı başka uygulamaya geçip geri gelince yüzey yenilenir;
+				// motoru yeni yüzeye zorla yeniden bağla (yoksa ses gelir, görüntü gelmez).
+				VideoView v = getVideoView();
+				if (v == view) eng.setVideoView(null);
+				eng.setVideoView(v);
+				android.util.Log.w("AracTani", "video yuzeye baglandi oncelik=" + priority);
+			}
 		}
+	}
+
+	private boolean containsView(VideoView view) {
+		if (videoView == null) return false;
+		for (Prioritized<VideoView> s : videoView) if (s.obj == view) return true;
+		return false;
 	}
 
 	public void removeVideoView(VideoView view) {
