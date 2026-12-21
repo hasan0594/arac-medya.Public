@@ -62,8 +62,16 @@ public final class SurusTakip implements LocationListener {
 
 	/** Araba bağlandı (true) ya da ayrıldı (false). */
 	public static synchronized void araba(Context c, boolean bagli) {
+		boolean degisti = araba != bagli;
 		araba = bagli;
 		guncelle(c, bagli ? null : "araba");
+		// Araç Medya: arabaya bağlıyken telefonun ekran ışığını söndür (ayar: Telefon ekranını karart)
+		if (degisti) {
+			Context app = c.getApplicationContext();
+			new android.os.Handler(Looper.getMainLooper()).postDelayed(() -> {
+				if (araba == bagli) SanalEkran.panel(app, bagli);
+			}, bagli ? 6000 : 0);
+		}
 	}
 
 	/** Sürüş göstergesi sayfası açıldı/kapandı (arabasız telefonda ölçmek için). */
