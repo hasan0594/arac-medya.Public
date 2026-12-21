@@ -195,6 +195,13 @@ public final class AracKilit {
 
 	private static volatile boolean onariliyor;
 
+	private static String yazilar(String xml) {
+		StringBuilder sb = new StringBuilder();
+		java.util.regex.Matcher m = java.util.regex.Pattern.compile("text=\"([^\"]+)\"").matcher(xml);
+		while (m.find() && (sb.length() < 300)) sb.append(m.group(1)).append(" | ");
+		return sb.toString();
+	}
+
 	/**
 	 * İkinci adım (Mola'daki gibi): kurulumu telefonun yükleyicisi başlatmışsa yalnızca kurucuyu
 	 * Play Store yapar. Başlatan değişmez, yeniden kurulum gerekmez, sessizdir.
@@ -246,8 +253,9 @@ public final class AracKilit {
 					+ " --ez android.intent.extra.NOT_UNKNOWN_SOURCE true -f 0x10000001 -p com.google.android.packageinstaller");
 			android.util.Log.w("AracTani", "onarim: yukleyici acildi");
 			// Yükleyicideki onay düğmesine bas (en fazla 20 sn)
-			String[] adlar = {"Güncelle", "GÜNCELLE", "Update", "UPDATE", "Yükle", "YÜKLE", "Install", "INSTALL", "Yine de yükle", "Install anyway"};
-			for (int i = 0; i < 20; i++) {
+			String[] adlar = {"Güncelle", "GÜNCELLE", "Update", "UPDATE", "Yükle", "YÜKLE", "Install", "INSTALL",
+					"Yine de yükle", "Install anyway", "Yine de güncelle", "Update anyway", "Taramadan yükle", "Install without scanning"};
+			for (int i = 0; i < 40; i++) {
 				Thread.sleep(1000);
 				String x = cikti("uiautomator dump /data/local/tmp/arac_ui.xml >/dev/null 2>&1; cat /data/local/tmp/arac_ui.xml");
 				for (String ad : adlar) {
@@ -264,7 +272,7 @@ public final class AracKilit {
 					return true;
 				}
 			}
-			android.util.Log.w("AracTani", "onarim: dugme bulunamadi");
+			android.util.Log.w("AracTani", "onarim: dugme bulunamadi; ekrandaki yazilar: " + yazilar(cikti("uiautomator dump /data/local/tmp/arac_ui.xml >/dev/null 2>&1; cat /data/local/tmp/arac_ui.xml")));
 			return false;
 		} catch (Throwable err) {
 			android.util.Log.w("AracTani", "onarim hatasi: " + err);

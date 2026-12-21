@@ -141,6 +141,15 @@ public class OtoGuncelleme extends BroadcastReceiver {
 			simdiDenetle(ctx);
 			return;
 		}
+		// Shizuku hazırsa: yükleyiciyi kabuktan aç (ancak o zaman Play Store kaynağı kabul ediliyor)
+		if ("hazir".equals(AracKilit.shizukuDurum(ctx))) {
+			tr.hasan.arac.ApkSaglayici.guncel = apk;
+			new Thread(() -> {
+				boolean ok = AracKilit.yukleyiciIleKur(ctx, "guncel.apk");
+				android.util.Log.w("AracTani", "guncelleme yukleyiciyle (kur): " + ok);
+			}, "AracGuncelleKur").start();
+			return;
+		}
 		// Kullanıcı bastığı için Android'in kendi kurulum ekranını aç: "Güncelle"ye basılır.
 		// (Bilinmeyen kaynak izni gerekiyorsa bu ekran kendisi sorar.)
 		try {
