@@ -212,7 +212,10 @@ public final class AracKilit {
 			} catch (InterruptedException ignore) {
 			}
 		}
-		android.util.Log.w("AracTani", "onarim: kurucu duzeltme " + (ok ? "tamam" : "olmadi") + " " + o.trim());
+		String ilk = o.trim();
+		int nl = ilk.indexOf('\n');
+		if (nl > 0) ilk = ilk.substring(0, nl);
+		android.util.Log.w("AracTani", "onarim: kurucu duzeltme " + (ok ? "tamam" : "olmadi") + " " + ilk);
 		return ok;
 	}
 
