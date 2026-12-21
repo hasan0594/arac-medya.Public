@@ -71,6 +71,15 @@ public final class SurusTakip implements LocationListener {
 			new android.os.Handler(Looper.getMainLooper()).postDelayed(() -> {
 				if (araba == bagli) SanalEkran.panel(app, bagli);
 			}, bagli ? 6000 : 0);
+			// Arabaya bağlanınca kurulum kaynağını da denetle (güncellemeden sonra Shizuku geç başlamış olabilir)
+			if (bagli) new Thread(() -> {
+				try {
+					if (!"hazir".equals(AracKilit.shizukuDurum(app))) return;
+					if (!AracKilit.magazadanMi(app)) AracKilit.kurucuDuzelt(app);
+					AracKilit.kisitliAyarlar(app);
+				} catch (Throwable ignore) {
+				}
+			}, "AracKurucu").start();
 		}
 	}
 
