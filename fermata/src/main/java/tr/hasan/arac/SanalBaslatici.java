@@ -121,6 +121,8 @@ public class SanalBaslatici extends Activity {
 	private void ac(Intent ac, String paket) {
 		getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE).edit().putString("sonUyg", paket).apply();
 		ac.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+		// Tür 3: güvenilmeyen ekranda uygulamayı ancak kabuk açabilir (yoksa telefonda açılır)
+		if (me.aap.fermata.auto.SanalEkran.guvensizTur(this) && me.aap.fermata.auto.SanalEkran.dogrudanAc(this, paket)) return;
 		try {
 			// Aynı (sanal) ekranda aç
 			android.app.ActivityOptions o = android.app.ActivityOptions.makeBasic();

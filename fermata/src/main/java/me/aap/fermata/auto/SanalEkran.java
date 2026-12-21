@@ -153,6 +153,24 @@ public final class SanalEkran {
 
 	private static String paket;
 
+	/**
+	 * Uygulamayı kabuk yetkisiyle doğrudan sanal ekranda açar. Tür 3 (güvenilmeyen ekran) için gerekli:
+	 * orada yalnızca ekranın sahibi (kabuk) uygulama açabilir, yoksa uygulama telefon ekranında açılır.
+	 */
+	public static boolean dogrudanAc(Context c, String paket) {
+		if (ekranId < 0) return false;
+		Intent i = c.getPackageManager().getLaunchIntentForPackage(paket);
+		if ((i == null) || (i.getComponent() == null)) return false;
+		String bilesen = i.getComponent().flattenToShortString();
+		new Thread(() -> gonder(SanalEkranServisi.BASLAT, p -> p.writeString(bilesen), true), "AracSanalDogrudan").start();
+		return true;
+	}
+
+	/** Gizli ekran türü 3 mü (güvenilmeyen ekran)? */
+	public static boolean guvensizTur(Context c) {
+		return c.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).getInt("sanalTur", 2) == 2;
+	}
+
 	/** Kendi uygulama listemizi sanal ekranda açar. */
 	public static void baslatici(Context c) {
 		paket = c.getPackageName();
