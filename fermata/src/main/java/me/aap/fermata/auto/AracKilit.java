@@ -204,7 +204,14 @@ public final class AracKilit {
 		if (b.isEmpty() || "com.android.shell".equals(b) || c.getPackageName().equals(b)) return false;
 		if (MAGAZA.equals(kurucu(c))) return true;
 		String o = cikti("pm set-installer " + c.getPackageName() + " " + MAGAZA + " 2>&1");
-		boolean ok = MAGAZA.equals(kurucu(c));
+		boolean ok = false;
+		for (int i = 0; (i < 10) && !ok; i++) {
+			ok = MAGAZA.equals(kurucu(c));
+			if (!ok) try {
+				Thread.sleep(300);
+			} catch (InterruptedException ignore) {
+			}
+		}
 		android.util.Log.w("AracTani", "onarim: kurucu duzeltme " + (ok ? "tamam" : "olmadi") + " " + o.trim());
 		return ok;
 	}
@@ -217,7 +224,13 @@ public final class AracKilit {
 	public static boolean magazayaIsaretle(Context c) {
 		if (magazadanMi(c)) return true;
 		if (!"hazir".equals(shizukuDurum(c)) || onariliyor) return false;
-		if (kurucuDuzelt(c)) return true;
+		// Başlatan zaten telefonun yükleyicisiyse yeniden kurmaya gerek yok: sadece kurucu düzeltilir
+		String bs = baslatan(c);
+		if (!bs.isEmpty() && !"com.android.shell".equals(bs) && !c.getPackageName().equals(bs)) {
+			boolean ok = kurucuDuzelt(c);
+			android.util.Log.w("AracTani", "onarim: yeniden kurulmadan kurucu duzeltildi=" + ok);
+			return ok;
+		}
 		onariliyor = true;
 		try {
 			String uri = "content://" + c.getPackageName() + ".apk/base.apk";
