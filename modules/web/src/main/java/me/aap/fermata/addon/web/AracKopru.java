@@ -694,6 +694,14 @@ class AracKopru {
 		return ctx.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).getBoolean(ad, varsayilan);
 	}
 
+	/** Shizuku'yu 5555 üzerinden yeniden başlat; {"port":true/false} */
+	@JavascriptInterface
+	public String shizukuYeniden() {
+		boolean acik = me.aap.fermata.auto.AdbYerel.acikMi();
+		if (acik) me.aap.fermata.auto.AdbYerel.shizukuBaslat(ctx, "dugme");
+		return "{\"port\":" + acik + "}";
+	}
+
 	@JavascriptInterface
 	public int sanalTur() {
 		return ctx.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).getInt("sanalTur", 2);

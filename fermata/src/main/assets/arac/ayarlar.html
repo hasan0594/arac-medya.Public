@@ -66,6 +66,7 @@
       <div class="satir"><div class="y"><p class="b">Bilgisayarla onar</p><p class="a">Shizuku yoksa: USB hata ayıklamayı aç, telefonu bilgisayara bağla, komutu terminale yapıştır, telefonda "Güncelle"ye dokun. Ayarlar korunur.</p></div><button class="dg" type="button" id="vKomut">Komutu kopyala</button></div>
       <div class="satir"><div class="y"><p class="b">Shizuku (kilitliyken çalışma)</p><p class="a" id="zDurum">…</p></div><button class="dg" type="button" id="zDugme">Aç</button></div>
       <div class="satir" id="sanalSatir" hidden><div class="y"><p class="b">Bölünmüş ekranda gizli ekran</p><p class="a">Uygulamalar telefonun görünmeyen ikinci ekranında açılır, telefon kilitli kalabilir</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Gizli ekran" id="sanalAnahtar"><span></span></button></div>
+      <div class="satir"><div class="y"><p class="b">Shizuku'yu yeniden başlat</p><p class="a" id="syDurum">Arabada Shizuku durursa kendiliğinden yeniden başlar (Wi-Fi gerekmez). Önce bilgisayarda shizuku_baslat.bat bir kez çalışmalı. İlk seferde telefonda "Her zaman izin ver" de.</p></div><button class="dg" type="button" id="syDugme">Başlat</button></div>
       <div class="satir"><div class="y"><p class="b">Gizli ekran türü</p><p class="a">Navigasyon başlayınca ekran Haritalar'a geçiyorsa diğer türleri dene (değiştirince bölünmüş ekranı kapatıp aç)</p></div>
         <div class="seg" id="sanalTur"><button type="button" data-d="0">1</button><button type="button" data-d="1">2</button><button type="button" data-d="2">3</button></div></div>
       <div class="satir"><div class="y"><p class="b">Telefon ekranını karart</p><p class="a">Arabaya bağlıyken telefonun ekran ışığı tamamen söner, yansıtma sürer (Shizuku gerekir). Telefona dokununca geçici yanar.</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Telefon ekranını karart" id="panelAnahtar"><span></span></button></div>
@@ -272,7 +273,7 @@ document.getElementById("yYukle").onclick = () => {
     ["Ana ekran", "Kartlar, favoriler, TV ve radyo listeleri", "🏠", "#f0a020", ["Kartları kullanıma göre sırala", "Favoriler", "IPTV listem", "Türk Radyoları"]],
     ["Sürüş uyarıları", "Radar/EDS, yol çalışması, hız sınırı", "📡", "#22b8cf", ["Radar ve EDS uyarıları", "Yol çalışması uyarıları", "Hız sınırı uyarısı"]],
     ["Asistan", "Sesli komut ve internetsiz ses tanıma", "🎤", "#e0564a", ["Sesli komut", "İnternetsiz ses tanıma"]],
-    ["Android Auto", "Gizli ekran, telefon karartma, kilit ve izinler", "🚗", "#20b07a", ["Bölünmüş ekranda gizli ekran", "Gizli ekran türü", "Telefon ekranını karart", "Ekran yansıtma", "Shizuku (kilitliyken çalışma)", "Telefon kilidi", "Konum izni"]],
+    ["Android Auto", "Gizli ekran, telefon karartma, kilit ve izinler", "🚗", "#20b07a", ["Bölünmüş ekranda gizli ekran", "Shizuku'yu yeniden başlat", "Gizli ekran türü", "Telefon ekranını karart", "Ekran yansıtma", "Shizuku (kilitliyken çalışma)", "Telefon kilidi", "Konum izni"]],
     ["Sistem", "Güncelleme, yedek ve tanılama", "⚙️", "#6b7280", ["Güncelleme", "Yedekle", "Tanılama raporu"]],
     ["Onarma ekranı", "Uygulama arabada görünmüyorsa", "🛠️", "#14a3c7", ["Arabada görünürlük", "Görünürlüğü test et", "Bilgisayarla onar"]],
   ];
@@ -340,6 +341,15 @@ document.querySelectorAll(".anahtar[data-surus]").forEach((a) => {
   isaretle(K.sanalTur());
   seg.querySelectorAll("button").forEach((b) => b.onclick = () => { K.sanalTurAyarla(parseInt(b.dataset.d)); isaretle(b.dataset.d); });
 })();
+
+/* Shizuku'yu 5555 üzerinden yeniden başlat */
+document.getElementById("syDugme").onclick = () => {
+  const d = document.getElementById("syDurum");
+  if (!K || !K.shizukuYeniden) return;
+  const r = json(K.shizukuYeniden(), {});
+  d.textContent = r.port ? "Başlatılıyor… Telefonda izin sorulursa \"Her zaman izin ver\" de." : "5555 kapalı: telefonu bilgisayara bağlayıp shizuku_baslat.bat'ı çalıştır.";
+  setTimeout(() => { if (typeof kilitBak === "function") kilitBak(); }, 6000);
+};
 </script>
 </body>
 </html>

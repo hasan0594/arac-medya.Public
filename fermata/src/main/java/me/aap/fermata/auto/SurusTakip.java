@@ -71,6 +71,12 @@ public final class SurusTakip implements LocationListener {
 			new android.os.Handler(Looper.getMainLooper()).postDelayed(() -> {
 				if (araba == bagli) SanalEkran.panel(app, bagli);
 			}, bagli ? 6000 : 0);
+			// Arabada USB Android Auto moduna geçince Shizuku durabiliyor: 5555 üzerinden yeniden başlat
+			if (bagli) {
+				android.os.Handler h = new android.os.Handler(Looper.getMainLooper());
+				for (int sn : new int[]{5, 20, 45, 90})
+					h.postDelayed(() -> { if (araba) AdbYerel.shizukuBaslat(app, "araba"); }, sn * 1000L);
+			}
 			// Arabaya bağlanınca kurulum kaynağını da denetle (güncellemeden sonra Shizuku geç başlamış olabilir)
 			if (bagli) new Thread(() -> {
 				try {

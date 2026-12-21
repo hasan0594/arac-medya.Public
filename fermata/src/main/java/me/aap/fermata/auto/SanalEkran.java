@@ -198,6 +198,7 @@ public final class SanalEkran {
 	private static void panel(Context c, boolean kapali, int deneme) {
 		if (!"hazir".equals(AracKilit.shizukuDurum(c))) {
 			// Shizuku henüz bağlanmadıysa bir dakikaya kadar yeniden dene
+			if (deneme == 0) AdbYerel.shizukuBaslat(c, "panel");
 			if (kapali && (deneme < 12)) new android.os.Handler(android.os.Looper.getMainLooper())
 					.postDelayed(() -> panel(c, true, deneme + 1), 5000);
 			else android.util.Log.w("AracTani", "telefon ekrani: shizuku hazir degil");

@@ -299,7 +299,10 @@ public final class AracKilit {
 					z = shizukuDurum(app);
 				}
 				android.util.Log.w("AracTani", "shizuku: " + z);
-				if (!"hazir".equals(z)) return;
+				if (!"hazir".equals(z)) {
+					AdbYerel.shizukuBaslat(app, "acilis");
+					return;
+				}
 				kisitliAyarlar(app);
 				if (magazadanMi(app)) return;
 				if (kurucuDuzelt(app)) {
