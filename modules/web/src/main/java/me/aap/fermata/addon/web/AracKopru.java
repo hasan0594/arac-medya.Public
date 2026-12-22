@@ -43,10 +43,29 @@ class AracKopru {
 		me.aap.fermata.auto.YtKaynak.oynatici = (v) -> ytCal(v.toString(), null);
 		this.ctx = ctx;
 		this.web = web;
+		ArkaKoltuk.ayaraGore(ctx);
+	}
+
+	/** Arka koltuk ekranı: {"acik","adresler":[..],"kod"} */
+	@JavascriptInterface
+	public String arkaDurum() {
+		try {
+			return new JSONObject().put("acik", ArkaKoltuk.acik()).put("adresler", ArkaKoltuk.adresler())
+					.put("kod", ArkaKoltuk.kod(ctx)).toString();
+		} catch (Exception ex) {
+			return "{}";
+		}
+	}
+
+	@JavascriptInterface
+	public void arkaAyarla(boolean acik) {
+		ctx.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).edit().putBoolean("arkaKoltuk", acik).apply();
+		if (acik) ArkaKoltuk.baslat(ctx);
+		else ArkaKoltuk.durdur();
 	}
 
 	/** Ana iş parçacığında bir FutureSupplier başlatır ve sonucunu bekler (arka planda çağrılır). */
-	private static <T> T bekle(Callable<FutureSupplier<T>> c, int sn) throws Exception {
+	static <T> T bekle(Callable<FutureSupplier<T>> c, int sn) throws Exception {
 		FutureTask<FutureSupplier<T>> t = new FutureTask<>(c);
 		App.get().run(t);
 		FutureSupplier<T> f = t.get(10, TimeUnit.SECONDS);
@@ -67,38 +86,52 @@ class AracKopru {
 	@SuppressWarnings("unchecked")
 	@JavascriptInterface
 	public void liste(String kaynak, String cb) {
-		new Thread(() -> {
-			JSONArray out = new JSONArray();
-			try {
-				MainActivityDelegate a = bekle(() -> MainActivityDelegate.getActivityDelegate(ctx), 10);
-				MediaLib lib = a.getLib();
-				MediaLib.Favorites fav = lib.getFavorites();
-				List<MediaLib.Item> kokler = new ArrayList<>();
-				switch (kaynak) {
-					case "tv" -> {
-						MediaLib.Item k = bekle(() -> (FutureSupplier<MediaLib.Item>) lib.getItem("TV"), 20);
-						if (k != null) kokler.add(k);
-					}
-					case "fav" -> kokler.add(fav);
-					default -> {
-						List<MediaLib.Item> l = bekle(() -> lib.getFolders().<MediaLib.Item>getUnsortedChildren(), 20);
-						if (l != null) for (MediaLib.Item i : l) {
-							if (HazirListeler.TURK_RADYOLARI_ADI.equals(i.getName())) {
-								kokler.add(i);
-								break;
-							}
+		new Thread(() -> cevap(cb, listeAl(ctx, kaynak).toString()), "AracListe").start();
+	}
+
+	/** Kanal / radyo listesini hemen (bu iş parçacığında) döndürür. Arka koltuk ekranı da kullanır. */
+	@SuppressWarnings("unchecked")
+	static JSONArray listeAl(Context ctx, String kaynak) {
+		JSONArray out = new JSONArray();
+		try {
+			MainActivityDelegate a = bekle(() -> MainActivityDelegate.getActivityDelegate(ctx), 10);
+			MediaLib lib = a.getLib();
+			MediaLib.Favorites fav = lib.getFavorites();
+			List<MediaLib.Item> kokler = new ArrayList<>();
+			switch (kaynak) {
+				case "tv" -> {
+					MediaLib.Item k = bekle(() -> (FutureSupplier<MediaLib.Item>) lib.getItem("TV"), 20);
+					if (k != null) kokler.add(k);
+				}
+				case "fav" -> kokler.add(fav);
+				default -> {
+					List<MediaLib.Item> l = bekle(() -> lib.getFolders().<MediaLib.Item>getUnsortedChildren(), 20);
+					if (l != null) for (MediaLib.Item i : l) {
+						if (HazirListeler.TURK_RADYOLARI_ADI.equals(i.getName())) {
+							kokler.add(i);
+							break;
 						}
 					}
 				}
-				for (MediaLib.Item k : kokler) topla(k, null, fav, out, 0);
-			} catch (Exception ex) {
-				Log.e(ex, "Liste alinamadi: ", kaynak);
 			}
-			cevap(cb, out.toString());
-		}, "AracListe").start();
+			for (MediaLib.Item k : kokler) topla(k, null, fav, out, 0);
+		} catch (Exception ex) {
+			Log.e(ex, "Liste alinamadi: ", kaynak);
+		}
+		return out;
 	}
 
-	private void topla(MediaLib.Item i, String grup, MediaLib.Favorites fav, JSONArray out, int derinlik)
+	/** Öğenin yayın adresi (arka koltuk ekranı için). */
+	@SuppressWarnings("unchecked")
+	static String adresAl(Context ctx, String id) throws Exception {
+		MainActivityDelegate a = bekle(() -> MainActivityDelegate.getActivityDelegate(ctx), 10);
+		MediaLib.Item i = bekle(() -> (FutureSupplier<MediaLib.Item>) a.getLib().getItem(id), 20);
+		if (!(i instanceof MediaLib.PlayableItem p)) return null;
+		Uri u = p.getLocation();
+		return (u == null) ? null : u.toString();
+	}
+
+	private static void topla(MediaLib.Item i, String grup, MediaLib.Favorites fav, JSONArray out, int derinlik)
 			throws Exception {
 		if (out.length() >= 8000) return;
 		if (i instanceof MediaLib.PlayableItem p) {

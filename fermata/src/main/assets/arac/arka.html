@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arka Koltuk</title>
+<style>
+  :root { --bg:#0f1226; --kart:#1b2042; --ac:#2fd3a8; --yazi:#f3f5ff; --soluk:#9aa3c7; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--yazi); font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  header { position:sticky; top:0; z-index:5; background:var(--bg); padding:10px 12px 8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  h1 { font-size:20px; margin:0 8px 0 0; }
+  .sekme { border:0; border-radius:999px; padding:10px 18px; font-size:17px; font-weight:700; background:var(--kart); color:var(--yazi); }
+  .sekme[aria-selected="true"] { background:var(--ac); color:#06231b; }
+  main { padding:0 12px 24px; }
+  #oynatici { display:none; position:sticky; top:62px; z-index:4; background:#000; border-radius:14px; overflow:hidden; margin-bottom:12px; }
+  #oynatici.acik { display:block; }
+  video { width:100%; max-height:62vh; display:block; background:#000; }
+  #oBaslik { padding:8px 12px; font-weight:700; background:#000; display:flex; gap:8px; align-items:center; }
+  #oBaslik span { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .dg { border:0; border-radius:10px; padding:8px 14px; font-weight:700; background:var(--kart); color:var(--yazi); font-size:15px; }
+  .izgara { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px; }
+  .kart { background:var(--kart); border:0; border-radius:14px; padding:0; color:var(--yazi); text-align:left; overflow:hidden; cursor:pointer; }
+  .kart img { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; background:#2a3060; }
+  .kart .logo { object-fit:contain; padding:14px; background:#262c58; }
+  .kart p { margin:8px 10px 10px; font-weight:700; font-size:15px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .kart small { display:block; margin:-6px 10px 10px; color:var(--soluk); }
+  .ara { display:flex; gap:8px; margin:6px 0 12px; }
+  .ara input { flex:1; font-size:18px; padding:12px 14px; border-radius:12px; border:0; background:var(--kart); color:var(--yazi); }
+  .bos { color:var(--soluk); padding:24px 4px; text-align:center; }
+  #girisKutu { max-width:360px; margin:15vh auto; text-align:center; padding:0 16px; }
+  #girisKutu input { font-size:34px; letter-spacing:10px; width:200px; text-align:center; padding:10px; border-radius:14px; border:0; background:var(--kart); color:var(--yazi); }
+  h2 { font-size:17px; margin:14px 0 8px; color:var(--soluk); }
+</style>
+</head>
+<body>
+<div id="giris" hidden>
+  <div id="girisKutu">
+    <h1>Arka Koltuk 🍿</h1>
+    <p>Telefondaki Araç Medya → Ayarlar → Arka koltuk ekranı'nda yazan 4 haneli kodu gir.</p>
+    <input id="kodGir" inputmode="numeric" maxlength="4" autocomplete="off">
+    <p><button class="dg" id="kodTamam" type="button">Gir</button></p>
+    <p id="kodHata" style="color:#ff8080"></p>
+  </div>
+</div>
+
+<div id="uygulama" hidden>
+  <header>
+    <h1>🍿 Arka Koltuk</h1>
+    <button class="sekme" data-s="tv" aria-selected="true">📺 TV</button>
+    <button class="sekme" data-s="yt" aria-selected="false">▶️ YouTube</button>
+    <button class="sekme" data-s="fav" aria-selected="false">⭐ Favoriler</button>
+  </header>
+  <main>
+    <div id="oynatici">
+      <video id="video" controls playsinline></video>
+      <div id="oBaslik"><span id="oAd"></span><button class="dg" id="tam" type="button">⛶ Tam ekran</button><button class="dg" id="kapat" type="button">✕</button></div>
+    </div>
+    <section id="s-tv"><div class="izgara" id="tvListe"><p class="bos">Yükleniyor…</p></div></section>
+    <section id="s-yt" hidden>
+      <form class="ara" id="araForm"><input id="araq" type="search" placeholder="YouTube'da ara (çizgi film, şarkı…)" enterkeyhint="search"><button class="dg" type="submit">Ara</button></form>
+      <div id="ytSonuc"></div>
+    </section>
+    <section id="s-fav" hidden><div class="izgara" id="favListe"><p class="bos">Yükleniyor…</p></div></section>
+  </main>
+</div>
+
+<script>
+let kod = ""; try { kod = localStorage.getItem("arkaKod") || ""; } catch (e) {}
+const $ = (id) => document.getElementById(id);
+let hls = null;
+
+async function api(yol, ek) {
+  const u = "/api/" + yol + "?k=" + encodeURIComponent(kod) + (ek || "");
+  const r = await fetch(u, { cache: "no-store" });
+  const j = await r.json();
+  if (r.status === 403) { girisGoster("Kod yanlış"); throw new Error("kod"); }
+  if (!r.ok) throw new Error(j.hata || "Hata");
+  return j;
+}
+
+function girisGoster(hata) {
+  $("uygulama").hidden = true; $("giris").hidden = false; $("kodHata").textContent = hata || "";
+}
+
+async function kodDene() {
+  kod = $("kodGir").value.trim();
+  try { await api("kod"); try { localStorage.setItem("arkaKod", kod); } catch (e) {} baslat(); } catch (e) { if (e.message !== "kod") $("kodHata").textContent = "Telefona ulaşılamadı"; }
+}
+$("kodTamam").onclick = kodDene;
+$("kodGir").addEventListener("keydown", (e) => { if (e.key === "Enter") kodDene(); });
+
+function kart(baslik, alt, resim, logoMu, tikla) {
+  const b = document.createElement("button");
+  b.className = "kart"; b.type = "button";
+  const img = document.createElement("img");
+  img.loading = "lazy"; img.alt = "";
+  if (resim) img.src = resim; if (logoMu) img.className = "logo";
+  img.onerror = () => { img.removeAttribute("src"); };
+  const p = document.createElement("p"); p.textContent = baslik;
+  b.append(img, p);
+  if (alt) { const s = document.createElement("small"); s.textContent = alt; b.append(s); }
+  b.onclick = tikla;
+  return b;
+}
+
+function sure(sn) {
+  if (!sn || sn < 0) return "";
+  const d = Math.floor(sn / 60), s = sn % 60;
+  return d >= 60 ? Math.floor(d / 60) + " sa " + (d % 60) + " dk" : d + ":" + String(s).padStart(2, "0");
+}
+
+async function oynat(adres, ad) {
+  const v = $("video");
+  if (hls) { hls.destroy(); hls = null; }
+  $("oAd").textContent = ad; $("oynatici").classList.add("acik");
+  const m3u8 = /\.m3u8(\?|$)/i.test(adres) || /m3u8/i.test(adres);
+  if (m3u8 && !v.canPlayType("application/vnd.apple.mpegurl")) {
+    await hlsYukle();
+    if (window.Hls && Hls.isSupported()) { hls = new Hls(); hls.loadSource(adres); hls.attachMedia(v); v.play().catch(() => {}); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  }
+  v.src = adres; v.play().catch(() => {});
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function hlsYukle() {
+  if (window.Hls) return Promise.resolve();
+  return new Promise((ok) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"; s.onload = ok; s.onerror = ok; document.head.append(s); });
+}
+
+$("video").addEventListener("error", () => { $("oAd").textContent = "Bu yayın açılamadı, başka bir şey seç"; });
+$("kapat").onclick = () => { const v = $("video"); v.pause(); v.removeAttribute("src"); v.load(); if (hls) { hls.destroy(); hls = null; } $("oynatici").classList.remove("acik"); };
+$("tam").onclick = () => { const v = $("video"); if (v.requestFullscreen) v.requestFullscreen(); else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); };
+
+async function kanalCal(k) {
+  $("oAd").textContent = "Açılıyor…"; $("oynatici").classList.add("acik");
+  try { const j = await api("adres", "&id=" + encodeURIComponent(k.id)); oynat(j.adres, k.ad); } catch (e) { $("oAd").textContent = "Açılamadı: " + e.message; }
+}
+
+async function ytCal(v) {
+  $("oAd").textContent = "Açılıyor…"; $("oynatici").classList.add("acik");
+  try { const j = await api("yt", "&id=" + encodeURIComponent(v.id)); oynat(j.adres, v.ad); } catch (e) { $("oAd").textContent = "Açılamadı: " + e.message; }
+}
+
+async function liste(tur, kutu) {
+  try {
+    const l = (await api(tur)).filter((x) => x.video !== false);
+    kutu.textContent = "";
+    if (!l.length) { kutu.innerHTML = '<p class="bos">Liste boş</p>'; return; }
+    l.forEach((k) => kutu.append(kart(k.ad, k.grup, k.logo, true, () => kanalCal(k))));
+  } catch (e) { if (e.message !== "kod") kutu.innerHTML = '<p class="bos">Liste alınamadı. Telefonda Araç Medya açık mı?</p>'; }
+}
+
+function ytIzgara(baslik, l) {
+  const f = document.createDocumentFragment();
+  if (baslik) { const h = document.createElement("h2"); h.textContent = baslik; f.append(h); }
+  const g = document.createElement("div"); g.className = "izgara";
+  l.filter((v) => v && v.id).forEach((v) => g.append(kart(v.ad, [v.kanal, sure(v.sure)].filter(Boolean).join(" · "), v.resim || ("https://i.ytimg.com/vi/" + v.id + "/mqdefault.jpg"), false, () => ytCal(v))));
+  f.append(g); return f;
+}
+
+async function ytGecmis() {
+  const k = $("ytSonuc");
+  try { const l = await api("gecmis"); k.textContent = ""; if (l.length) k.append(ytIzgara("Son izlenenler", l.slice(0, 24))); else k.innerHTML = '<p class="bos">Yukarıdan arama yap</p>'; }
+  catch (e) { k.innerHTML = '<p class="bos">Yukarıdan arama yap</p>'; }
+}
+
+$("araForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const q = $("araq").value.trim(); if (!q) return;
+  $("araq").blur();
+  const k = $("ytSonuc"); k.innerHTML = '<p class="bos">Aranıyor…</p>';
+  try { const l = await api("ara", "&q=" + encodeURIComponent(q)); k.textContent = ""; k.append(ytIzgara("", l.filter((v) => !v.canli || true))); }
+  catch (er) { if (er.message !== "kod") k.innerHTML = '<p class="bos">Arama yapılamadı</p>'; }
+};
+
+let yuklendi = {};
+document.querySelectorAll(".sekme").forEach((b) => b.onclick = () => sekme(b.dataset.s));
+function sekme(s) {
+  document.querySelectorAll(".sekme").forEach((b) => b.setAttribute("aria-selected", b.dataset.s === s ? "true" : "false"));
+  ["tv", "yt", "fav"].forEach((x) => $("s-" + x).hidden = x !== s);
+  if (yuklendi[s]) return; yuklendi[s] = true;
+  if (s === "tv") liste("tv", $("tvListe"));
+  else if (s === "fav") liste("fav", $("favListe"));
+  else ytGecmis();
+}
+
+function baslat() { $("giris").hidden = true; $("uygulama").hidden = false; yuklendi = {}; sekme("tv"); }
+
+if (kod) api("kod").then(baslat).catch((e) => { if (e.message !== "kod") girisGoster("Telefona ulaşılamadı"); });
+else girisGoster("");
+</script>
+</body>
+</html>
