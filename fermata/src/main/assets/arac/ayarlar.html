@@ -69,6 +69,7 @@
       <div class="satir"><div class="y"><p class="b">Shizuku'yu yeniden başlat</p><p class="a" id="syDurum">Arabada Shizuku durursa kendiliğinden yeniden başlar (Wi-Fi gerekmez). Önce bilgisayarda shizuku_baslat.bat bir kez çalışmalı. İlk seferde telefonda "Her zaman izin ver" de.</p></div><button class="dg" type="button" id="syDugme">Başlat</button></div>
       <div class="satir"><div class="y"><p class="b">Gizli ekran türü</p><p class="a">Navigasyon başlayınca ekran Haritalar'a geçiyorsa diğer türleri dene (değiştirince bölünmüş ekranı kapatıp aç)</p></div>
         <div class="seg" id="sanalTur"><button type="button" data-d="0">1</button><button type="button" data-d="1">2</button><button type="button" data-d="2">3</button></div></div>
+      <div class="satir"><div class="y"><p class="b">Araca bağlanınca uygulamayı aç</p><p class="a">Android Auto bağlanınca Araç Medya araç ekranında kendiliğinden açılır (Erişilebilirlik açık olmalı).</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Araca bağlanınca uygulamayı aç" id="otoAcAnahtar"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Telefon ekranını karart</p><p class="a">Arabaya bağlıyken telefonun ekran ışığı tamamen söner, yansıtma sürer (Shizuku gerekir). Telefona dokununca geçici yanar.</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Telefon ekranını karart" id="panelAnahtar"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Ekran yansıtma</p><p class="a">Android Auto'da "Araç Medya Ayna"yı aç</p></div></div>
     </div>
@@ -116,7 +117,7 @@ function selamGoster() {
   document.querySelectorAll(".anahtar[data-y]").forEach((b) => b.setAttribute("aria-checked", depoOku(b.dataset.y, "acik") === "kapali" ? "false" : "true"));
   document.querySelectorAll(".anahtar[data-v]").forEach((b) => b.setAttribute("aria-checked", (K && K.videoArka && !K.videoArka()) ? "false" : "true"));
 }
-document.querySelectorAll(".anahtar:not(#sAnahtar):not(#sanalAnahtar):not(#panelAnahtar):not([data-surus]):not(#ytSonraki)").forEach((b) => b.addEventListener("click", () => {
+document.querySelectorAll(".anahtar:not(#sAnahtar):not(#sanalAnahtar):not(#panelAnahtar):not(#otoAcAnahtar):not([data-surus]):not(#ytSonraki)").forEach((b) => b.addEventListener("click", () => {
   const v = b.getAttribute("aria-checked") !== "true";
   b.setAttribute("aria-checked", v ? "true" : "false");
   if (b.dataset.v) { if (K && K.videoArkaAyarla) K.videoArkaAyarla(v); }
@@ -309,6 +310,14 @@ document.getElementById("yYukle").onclick = () => {
   if (!K || !K.kilitAyar) { a.closest(".satir").hidden = true; return; }
   a.setAttribute("aria-checked", K.kilitAyar("panelKapat", true) ? "true" : "false");
   a.onclick = (e) => { e.stopImmediatePropagation(); const v = a.getAttribute("aria-checked") !== "true"; K.kilitAyarla("panelKapat", v); a.setAttribute("aria-checked", v ? "true" : "false"); };
+})();
+
+/* Araca bağlanınca uygulamayı aç */
+(function () {
+  const a = document.getElementById("otoAcAnahtar");
+  if (!K || !K.kilitAyar) { a.closest(".satir").hidden = true; return; }
+  a.setAttribute("aria-checked", K.kilitAyar("otoAc", true) ? "true" : "false");
+  a.onclick = (e) => { e.stopImmediatePropagation(); const v = a.getAttribute("aria-checked") !== "true"; K.kilitAyarla("otoAc", v); a.setAttribute("aria-checked", v ? "true" : "false"); };
 })();
 
 /* Sürüş uyarıları anahtarları */

@@ -1,5 +1,227 @@
 package tr.hasan.arac;
 
-/** Araç Medya: Android Auto gerçek arabada me.aap.fermata.auto.* bileşenlerini gizliyor; kendi adımızla. */
+import android.accessibilityservice.GestureDescription;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.database.Cursor;
+import android.graphics.Path;
+import android.graphics.Rect;
+import android.hardware.display.DisplayManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
+import android.util.SparseArray;
+import android.view.Display;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.accessibility.AccessibilityWindowInfo;
+
+import androidx.core.content.ContextCompat;
+
+import java.util.ArrayDeque;
+import java.util.List;
+import java.util.regex.Pattern;
+
+/**
+ * Araç Medya: Android Auto gerçek arabada me.aap.fermata.auto.* bileşenlerini gizliyor; kendi adımızla.
+ * Ayrıca: araca bağlanınca Araç Medya'yı araç ekranında kendiliğinden aç (ayar arac_kilit/otoAc).
+ */
 public class AracErisim extends me.aap.fermata.auto.AccessibilityEventDispatcherService {
+	private static final String T = "AracTani";
+	private static final Pattern BASLATICI = Pattern.compile(
+			"(?i).*(uygulama başlatıcı|uygulama baslatici|tüm uygulamalar|uygulamalar|app launcher|all apps|launcher).*");
+
+	private final Handler h = new Handler(Looper.getMainLooper());
+	private BroadcastReceiver alici;
+	private DisplayManager.DisplayListener ekranDinle;
+	private int durum = -1;
+	private int deneme;
+	private boolean baslaticiAcildi;
+	private String ad = "Araç Medya";
+
+	@Override
+	protected void onServiceConnected() {
+		super.onServiceConnected();
+		try {
+			ad = String.valueOf(getApplicationInfo().loadLabel(getPackageManager()));
+		} catch (Throwable ignore) {
+		}
+		alici = new BroadcastReceiver() {
+			@Override
+			public void onReceive(Context c, Intent i) {
+				sorgula();
+			}
+		};
+		try {
+			ContextCompat.registerReceiver(this, alici,
+					new IntentFilter("androidx.car.app.connection.action.CAR_CONNECTION_UPDATED"),
+					ContextCompat.RECEIVER_EXPORTED);
+		} catch (Throwable ex) {
+			alici = null;
+		}
+		ekranDinle = new DisplayManager.DisplayListener() {
+			public void onDisplayAdded(int id) {
+				h.postDelayed(AracErisim.this::sorgula, 1500);
+			}
+
+			public void onDisplayRemoved(int id) {
+				h.postDelayed(AracErisim.this::sorgula, 1500);
+			}
+
+			public void onDisplayChanged(int id) {
+			}
+		};
+		try {
+			((DisplayManager) getSystemService(DISPLAY_SERVICE)).registerDisplayListener(ekranDinle, h);
+		} catch (Throwable ex) {
+			ekranDinle = null;
+		}
+		sorgula();
+	}
+
+	@Override
+	public void onDestroy() {
+		h.removeCallbacksAndMessages(null);
+		try {
+			if (alici != null) unregisterReceiver(alici);
+		} catch (Throwable ignore) {
+		}
+		try {
+			if (ekranDinle != null)
+				((DisplayManager) getSystemService(DISPLAY_SERVICE)).unregisterDisplayListener(ekranDinle);
+		} catch (Throwable ignore) {
+		}
+		super.onDestroy();
+	}
+
+	/** Android Auto bağlantı durumunu oku (0 yok, 2 Android Auto). */
+	private void sorgula() {
+		new Thread(() -> {
+			int d = 0;
+			try (Cursor c = getContentResolver().query(Uri.parse("content://androidx.car.app.connection"),
+					new String[]{"CarConnectionState"}, null, null, null)) {
+				if ((c != null) && c.moveToNext()) d = c.getInt(0);
+			} catch (Throwable ignore) {
+			}
+			int son = d;
+			h.post(() -> degisti(son));
+		}, "AracOtoAc").start();
+	}
+
+	private void degisti(int d) {
+		int once = durum;
+		durum = d;
+		if (d == once) return;
+		if (d != 2) {
+			h.removeCallbacks(dene);
+			return;
+		}
+		boolean acik = getSharedPreferences("arac_kilit", MODE_PRIVATE).getBoolean("otoAc", true);
+		Log.w(T, "oto ac: araca baglandi, ayar=" + acik);
+		if (!acik) return;
+		deneme = 0;
+		baslaticiAcildi = false;
+		h.removeCallbacks(dene);
+		h.postDelayed(dene, 5000);
+	}
+
+	private final Runnable dene = new Runnable() {
+		@Override
+		public void run() {
+			if (durum != 2) return;
+			deneme++;
+			if (me.aap.fermata.auto.SurusTakip.arabada()) {
+				Log.w(T, "oto ac: uygulama acik (deneme " + deneme + ")");
+				return;
+			}
+			if (Build.VERSION.SDK_INT < 30) {
+				Log.w(T, "oto ac: Android 11 alti desteklenmiyor");
+				return;
+			}
+			String sonuc;
+			try {
+				sonuc = tara30(deneme == 1 || deneme == 12);
+			} catch (Throwable ex) {
+				sonuc = "hata " + ex;
+			}
+			Log.w(T, "oto ac deneme " + deneme + ": " + sonuc);
+			if (sonuc.startsWith("tiklandi:" + ad)) {
+				h.postDelayed(() -> Log.w(T, "oto ac: sonuc acik=" + me.aap.fermata.auto.SurusTakip.arabada()), 4000);
+				return;
+			}
+			if (deneme < 12) h.postDelayed(this, 2500);
+		}
+	};
+
+	@androidx.annotation.RequiresApi(30)
+	/** Araç ekranlarını tara; Araç Medya simgesine (yoksa uygulama başlatıcıya) dokun. */
+	private String tara30(boolean kaydet) {
+		SparseArray<List<AccessibilityWindowInfo>> hepsi = getWindowsOnAllDisplays();
+		StringBuilder ozet = new StringBuilder();
+		AccessibilityNodeInfo bizim = null, baslatici = null;
+		int bizimEkran = -1, baslaticiEkran = -1;
+		for (int i = 0; i < hepsi.size(); i++) {
+			int ekran = hepsi.keyAt(i);
+			if (ekran == Display.DEFAULT_DISPLAY) continue;
+			for (AccessibilityWindowInfo w : hepsi.valueAt(i)) {
+				AccessibilityNodeInfo kok = w.getRoot();
+				String paket = (kok != null && kok.getPackageName() != null) ? kok.getPackageName().toString() : "?";
+				if (kaydet) ozet.append(" [ekran ").append(ekran).append(" tur ").append(w.getType())
+						.append(' ').append(paket).append(" '").append(w.getTitle()).append("']");
+				if ((kok == null) || paket.equals(getPackageName())) continue;
+				ArrayDeque<AccessibilityNodeInfo> q = new ArrayDeque<>();
+				q.add(kok);
+				int n = 0, yazili = 0;
+				while (!q.isEmpty() && n++ < 600) {
+					AccessibilityNodeInfo d = q.poll();
+					String y = metin(d);
+					if (!y.isEmpty()) {
+						if (kaydet && yazili++ < 25) ozet.append(" \"").append(y).append('"');
+						if ((bizim == null) && y.equalsIgnoreCase(ad)) {
+							bizim = d;
+							bizimEkran = ekran;
+						} else if ((baslatici == null) && BASLATICI.matcher(y).matches()) {
+							baslatici = d;
+							baslaticiEkran = ekran;
+						}
+					}
+					for (int k = 0; k < d.getChildCount(); k++) {
+						AccessibilityNodeInfo c = d.getChild(k);
+						if (c != null) q.add(c);
+					}
+				}
+			}
+		}
+		if (bizim != null) return "tiklandi:" + ad + " " + tikla(bizim, bizimEkran) + ozet;
+		if ((baslatici != null) && !baslaticiAcildi) {
+			baslaticiAcildi = true;
+			return "baslatici:" + metin(baslatici) + " " + tikla(baslatici, baslaticiEkran) + ozet;
+		}
+		return "bulunamadi" + ozet;
+	}
+
+	private static String metin(AccessibilityNodeInfo d) {
+		CharSequence t = d.getText();
+		if ((t == null) || (t.length() == 0)) t = d.getContentDescription();
+		return (t == null) ? "" : t.toString().trim();
+	}
+
+	private String tikla(AccessibilityNodeInfo d, int ekran) {
+		AccessibilityNodeInfo x = d;
+		for (int i = 0; (x != null) && (i < 5); i++, x = x.getParent()) {
+			if (x.isClickable() && x.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return "eylem";
+		}
+		Rect r = new Rect();
+		d.getBoundsInScreen(r);
+		if (r.isEmpty()) return "konum yok";
+		Path p = new Path();
+		p.moveTo(r.exactCenterX(), r.exactCenterY());
+		GestureDescription.Builder b = new GestureDescription.Builder()
+				.addStroke(new GestureDescription.StrokeDescription(p, 0, 60));
+		if (Build.VERSION.SDK_INT >= 30) b.setDisplayId(ekran);
+		return dispatchGesture(b.build(), null, null) ? "dokunus " + r.centerX() + "," + r.centerY() : "dokunus yok";
+	}
 }

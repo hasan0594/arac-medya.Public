@@ -60,6 +60,11 @@ public final class SurusTakip implements LocationListener {
 
 	/* ---------------- başlat / durdur ---------------- */
 
+	/** Araç Medya araç ekranında açık mı. */
+	public static boolean arabada() {
+		return araba;
+	}
+
 	/** Araba bağlandı (true) ya da ayrıldı (false). */
 	public static synchronized void araba(Context c, boolean bagli) {
 		boolean degisti = araba != bagli;
