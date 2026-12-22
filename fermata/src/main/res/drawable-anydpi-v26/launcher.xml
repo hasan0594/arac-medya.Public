@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Araç Medya: HK ikonu -->
+<!-- Araç Medya: açılıştaki metal HK logosu -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@drawable/hk_ikon_bg" />
-    <foreground android:drawable="@drawable/hk_ikon_fg" />
+    <background android:drawable="@android:color/black" />
+    <foreground android:drawable="@drawable/hk_ikon_logo" />
     <monochrome android:drawable="@drawable/hk_ikon_mono" />
 </adaptive-icon>

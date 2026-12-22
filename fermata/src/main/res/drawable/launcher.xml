@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Araç Medya: HK ikonu (Android 8 öncesi) -->
+<!-- Araç Medya: açılıştaki metal HK logosu (Android 8 öncesi) -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@drawable/hk_ikon_eski" />
+    <item android:drawable="@drawable/hk_ikon_logo_eski" />
 </layer-list>
