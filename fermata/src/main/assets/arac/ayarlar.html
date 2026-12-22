@@ -57,6 +57,10 @@
       <div class="satir"><div class="y"><p class="b">Açılış sesi</p><p class="a">Logo gelirken kısa efekt sesi</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Açılış sesi" data-y="acilisSes"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Kartları kullanıma göre sırala</p><p class="a">En çok açtığın kartlar ana ekranda başa gelir (elle düzenlersen senin sıran geçerli)</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Akıllı sıralama" data-y="akilliSira" id="akilliAnahtar"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Park sineması</p><p class="a">Araba giderken TV görüntüsü kapanır, ses devam eder</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Park sineması" data-y="parkSinema"><span></span></button></div>
+      <div class="satir"><div class="y"><p class="b">Sürüş ekranı</p><p class="a">Araba giderken "sadece ses" ekranında ne görünsün</p></div>
+        <div class="seg" id="surusEkran"><button type="button" data-d="gosterge">Gösterge</button><button type="button" data-d="sade">Sade</button></div></div>
+      <div class="satir"><div class="y"><p class="b">Görüntü geri gelsin</p><p class="a">Araba durduktan sonra görüntü kaç saniyede geri gelsin</p></div>
+        <div class="seg" id="geriGel"><button type="button" data-d="1">1 sn</button><button type="button" data-d="4">4 sn</button><button type="button" data-d="8">8 sn</button></div></div>
       <div class="satir"><div class="y"><p class="b">Yedekle</p><p class="a" id="yDurum">Favoriler, kısayollar, ev, ayarlar ve geçmiş tek dosyaya (İndirilenler/AracMedya)</p></div><button class="dg" type="button" id="yKaydet">Yedekle</button><button class="dg" type="button" id="yYukle">Geri yükle</button></div>
       <div class="satir"><div class="y"><p class="b">Tanılama raporu</p><p class="a" id="tDurum">Sorun olursa kopyala, Claude'a yapıştır</p></div><button class="dg" type="button" id="tKopyala">Kopyala</button></div>
       <div class="satir"><div class="y"><p class="b">Telefon kilidi</p><p class="a" id="kDurum">…</p></div><button class="dg" type="button" id="kDugme">Ayarlar</button></div>
@@ -110,6 +114,11 @@ temaSec();
 function gorunumSec() { const g = depoOku("gorunum", "neon"); document.querySelectorAll("#gorunum button").forEach((b) => b.classList.toggle("secili", b.dataset.g === g)); }
 document.querySelectorAll("#gorunum button").forEach((b) => b.addEventListener("click", () => { depoYaz("gorunum", b.dataset.g); gorunumSec(); temaGuncelle(); }));
 gorunumSec();
+[["surusEkran", "gosterge"], ["geriGel", "4"]].forEach(([id, vars]) => {
+  const sec = () => { const v = depoOku(id, vars); document.querySelectorAll("#" + id + " button").forEach((b) => b.classList.toggle("secili", b.dataset.d === v)); };
+  document.querySelectorAll("#" + id + " button").forEach((b) => b.addEventListener("click", () => { depoYaz(id, b.dataset.d); sec(); }));
+  sec();
+});
 
 /* Sabah selamı ve kaldığı yerden başlat */
 function selamGoster() {
@@ -270,7 +279,7 @@ document.getElementById("yYukle").onclick = () => {
 (function () {
   const GRUPLAR = [
     ["Görünüm", "Tema, açılış animasyonu ve karşılama", "🎨", "#4f7cff", ["Görünüm", "Gece teması", "Açılış animasyonu", "Açılış sesi", "Sabah selamı"]],
-    ["Ses ve video", "Önizleme, park sineması, arka koltuk", "🎬", "#8a5cf6", ["Canlı önizleme", "Park sineması", "Arka koltuk ekranı", "Kaldığı yerden başlat", "Gelişmiş ayarlar"]],
+    ["Ses ve video", "Önizleme, park sineması, arka koltuk", "🎬", "#8a5cf6", ["Canlı önizleme", "Park sineması", "Sürüş ekranı", "Görüntü geri gelsin", "Arka koltuk ekranı", "Kaldığı yerden başlat", "Gelişmiş ayarlar"]],
     ["YouTube", "Kalite, hız, sonraki video, reklamsız", "▶️", "#ff3b3b", ["Video kalitesi", "Oynatma hızı", "Bitince sonraki video", "Reklamsız oynatma"]],
     ["Ana ekran", "Kartlar, favoriler, TV ve radyo listeleri", "🏠", "#f0a020", ["Kartları kullanıma göre sırala", "Favoriler", "IPTV listem", "Türk Radyoları"]],
     ["Sürüş uyarıları", "Radar/EDS, yol çalışması, hız sınırı", "📡", "#22b8cf", ["Radar ve EDS uyarıları", "Yol çalışması uyarıları", "Hız sınırı uyarısı"]],
