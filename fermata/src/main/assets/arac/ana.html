@@ -201,6 +201,7 @@ body.gece .kart,body.gece .son{background:linear-gradient(155deg,rgba(255,255,25
 }
 </style>
 <link rel="stylesheet" href="kokpit.css">
+<link rel="stylesheet" href="metal.css">
 </head>
 <body>
 <div class="ekran">
@@ -578,7 +579,7 @@ aktifKart(); setInterval(aktifKart, 2500);
       const h = Math.max(2, d[i] * H), seg = Math.max(2, Math.round(H / 10));
       for (let y = 0; y < h; y += seg) {
         const o = y / H;
-        g.fillStyle = o > 0.75 ? "#FF5A4E" : o > 0.5 ? "#F2C14E" : "#3DDB8A";
+        g.fillStyle = document.body.classList.contains("metal") ? (o > 0.75 ? "#FF2A2A" : o > 0.45 ? "#F2C96A" : "#C9CED8") : (o > 0.75 ? "#FF5A4E" : o > 0.5 ? "#F2C14E" : "#3DDB8A");
         g.fillRect(i * w + w * 0.15, H - y - seg + 1, w * 0.7, seg - 1);
       }
     }

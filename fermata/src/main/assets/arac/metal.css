@@ -1,0 +1,54 @@
+/* Araç Medya: "Metal" görünümü (Ayarlar › Görünüm). Logodaki gümüş H, altın K ve kırmızı halkadan. body.metal ile açılır. */
+body.metal{--bg:#060608;--ray:#030304;--kart:#121217;--kart2:#1A1A21;--cizgi:#26262E;--yazi:#F3F1EC;--soluk:#9A98A3;--vurgu:#F2C96A;--vurguYazi:#1A1206;--kalp:#FF4040;
+  background:radial-gradient(110% 130% at 0% 0%,#1C1407 0%,#08080B 42%,#030304 100%) fixed}
+body.metal.gece{--vurgu:#D9A84A;--yazi:#DAD6CE;--kart:#0D0D11;--kart2:#14141A}
+
+/* Kırmızı-gümüş halka (logodaki gibi) */
+body.metal .ekran::before{content:"";position:fixed;left:-70px;top:-60px;width:500px;height:500px;border-radius:50%;pointer-events:none;padding:3px;
+  background:conic-gradient(from 200deg,#FF2A2A,rgba(255,42,42,0) 32%,#D5D9E2 58%,rgba(213,217,226,0) 78%,#FF2A2A);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.7;animation:mtDon 40s linear infinite}
+@keyframes mtDon{to{transform:rotate(360deg)}}
+body.metal .ekran{position:relative}
+body.metal .ekran>*{position:relative}
+
+/* Çalan (sol) */
+body.metal .son{background:linear-gradient(170deg,rgba(255,255,255,.035),rgba(255,255,255,0));border:0}
+body.metal .son::before{background:radial-gradient(circle at 50% 38%,#FF2A2A 0%,transparent 50%);opacity:.16}
+body.metal .son .gorsel .logo{border-radius:50%!important;box-shadow:0 0 0 7px #0B0B0F,0 0 0 9px rgba(242,201,106,.55),0 18px 46px rgba(255,42,42,.25)}
+body.metal .son .bos{border-radius:50%;border-color:rgba(242,201,106,.7);color:#F2C96A}
+body.metal #canli{box-shadow:0 0 0 2px rgba(242,201,106,.45),0 14px 36px rgba(255,42,42,.25)}
+body.metal .son .alt{color:#BBA97F}
+body.metal .rozet{background:rgba(255,42,42,.12);color:#FFD7D7}
+body.metal .son.caliyor .rozet i{background:#FF2A2A;box-shadow:0 0 10px #FF2A2A}
+body.metal .kalpd{background:rgba(255,255,255,.05);border:1px solid #2A2A33}
+body.metal .yd{background:#141419;border-color:#2C2C35;color:#E7E9EE}
+body.metal .yd.ana{background:linear-gradient(145deg,#FBE3A0,#D9A441 55%,#A8741F);color:#1A1206;box-shadow:0 8px 26px rgba(217,164,65,.38)}
+
+/* Üst sıra */
+body.metal .yuv{background:#111116;border-color:#2C2C35;color:#D5D9E2}
+body.metal .yuv.mik{border:2px solid rgba(255,64,64,.7);color:#FF8A8A;background:rgba(255,42,42,.1)}
+body.metal .saatkutu .saat{font-weight:300;letter-spacing:-0.03em;background:linear-gradient(180deg,#FFFFFF,#BFC4CE);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.metal #hava{color:#F2C96A;font-weight:700}
+body.metal #surum{background:#111116;border:1px solid #23232B}
+body.metal #surum.guncel{color:#F2C96A}
+body.metal #guncelle{background:linear-gradient(145deg,#FBE3A0,#D9A441);color:#1A1206}
+
+/* Kartlar */
+body.metal .kart{background:linear-gradient(160deg,#1B1B22,#0D0D12);border:1px solid #25252D}
+body.metal .kart::after{content:"";position:absolute;right:-34px;top:-34px;width:104px;height:104px;border-radius:50%;border:2px solid rgba(255,255,255,.06);pointer-events:none}
+body.metal .kart .ik{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06)}
+body.metal .kart .ok{background:#16161C;color:#BFC4CE}
+body.metal .kart .su{opacity:.045}
+body.metal .kart.aktifkart{background:linear-gradient(160deg,#3A0E0E,#140606);border-color:rgba(255,42,42,.55);box-shadow:0 0 22px rgba(255,42,42,.18)}
+body.metal .kart .oynuyor{background:#FF2A2A;color:#fff}
+body.metal .kart .oynuyor::before{background:#fff}
+body.metal .kart.ozel.aktif{border-color:#F2C96A;background:rgba(242,201,106,.1)}
+
+/* Diğer ekranlar */
+body.metal .cip{background:#141419;border:1px solid #25252D}
+body.metal .cip.secili{background:linear-gradient(145deg,#FBE3A0,#D9A441);color:#1A1206;border:0}
+body.metal .ara{background:#111116;border:1px solid #25252D}
+body.metal .geri{background:#141419;border:1px solid #25252D}
+body.metal #ray{background:#060608;border-right:1px solid rgba(242,201,106,.14)}
+body.metal .oge.caliyor{outline-color:#FF2A2A;box-shadow:inset 0 0 0 1px #FF2A2A,0 0 18px rgba(255,42,42,.2)}
+body.metal .anahtar[aria-checked="true"]{background:#D9A441}

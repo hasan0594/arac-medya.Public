@@ -39,6 +39,7 @@
 @media (max-width:900px){.menu{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="kokpit.css">
+<link rel="stylesheet" href="metal.css">
 </head>
 <body data-ray="ayarlar">
 <div class="sayfa">
@@ -82,7 +83,7 @@
       <div class="satir"><div class="y"><p class="b">Sabah selamı</p><p class="a">Arabaya bağlanınca selam, hava ve buzlanma uyarısı</p></div><button class="dg" type="button" id="selamDene">Dene</button><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Sabah selamı" data-s="acik"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Kaldığı yerden başlat</p><p class="a">Bağlanınca son dinlediğin yayın çalar</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Kaldığı yerden başlat" data-s="kaldigi"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Görünüm</p><p class="a">Neon ya da gösterge paneli havasında Kokpit</p></div>
-        <div class="seg" id="gorunum"><button type="button" data-g="neon">Neon</button><button type="button" data-g="kokpit">Kokpit</button></div></div>
+        <div class="seg" id="gorunum"><button type="button" data-g="metal">Metal</button><button type="button" data-g="neon">Neon</button><button type="button" data-g="kokpit">Kokpit</button></div></div>
       <div class="satir"><div class="y"><p class="b">Gece teması</p><p class="a">Güneş: gün batımında · Araç: farlar yanınca · Işık: ortam ışığına göre</p></div>
         <div class="seg" id="tema"><button type="button" data-t="oto">Güneş</button><button type="button" data-t="arac">Araç</button><button type="button" data-t="isik">Işık</button><button type="button" data-t="acik">Açık</button><button type="button" data-t="koyu">Koyu</button></div></div>
       <div class="satir"><div class="y"><p class="b">Video kalitesi</p><p class="a">En yüksek çözünürlük; düşük kalite mobil veriden tasarruf eder</p></div>
@@ -111,7 +112,7 @@ function temaSec() {
 }
 document.querySelectorAll("#tema button").forEach((b) => b.addEventListener("click", () => { depoYaz("tema", b.dataset.t); temaSec(); temaGuncelle(); }));
 temaSec();
-function gorunumSec() { const g = depoOku("gorunum", "neon"); document.querySelectorAll("#gorunum button").forEach((b) => b.classList.toggle("secili", b.dataset.g === g)); }
+function gorunumSec() { const g = depoOku("gorunum", "metal"); document.querySelectorAll("#gorunum button").forEach((b) => b.classList.toggle("secili", b.dataset.g === g)); }
 document.querySelectorAll("#gorunum button").forEach((b) => b.addEventListener("click", () => { depoYaz("gorunum", b.dataset.g); gorunumSec(); temaGuncelle(); }));
 gorunumSec();
 [["surusEkran", "gosterge"], ["geriGel", "4"]].forEach(([id, vars]) => {

@@ -97,7 +97,11 @@ function temaGuncelle() {
     else { const h = s.getHours(); gece = h >= 19 || h < 7; }
   }
   document.body.classList.toggle("gece", gece);
-  document.body.classList.toggle("kokpit", depoOku("gorunum", "neon") === "kokpit");
+  // 1.9.96: yeni Metal görünümü bir kez varsayılan yapılır (sonra Ayarlar'dan değiştirilebilir)
+  if (depoOku("metalGecis", "") !== "1") { depoYaz("gorunum", "metal"); depoYaz("metalGecis", "1"); }
+  const gor = depoOku("gorunum", "metal");
+  document.body.classList.toggle("kokpit", gor === "kokpit");
+  document.body.classList.toggle("metal", gor === "metal");
 }
 
 /* ---------- logolar ---------- */
