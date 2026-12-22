@@ -12,7 +12,7 @@ html,body{height:100%;overflow:hidden}
 body{background:radial-gradient(90% 120% at 50% 115%,#2A0707 0%,#050507 60%);color:#F3F1EC;font-family:Inter,system-ui,sans-serif}
 .g{height:100vh;display:flex;flex-direction:column;padding:12px 18px 12px;gap:10px;box-sizing:border-box}
 .ust{display:flex;align-items:center;gap:14px;flex:none}
-.ust .geri{width:44px;height:44px;border-radius:50%;border:1px solid #2C2C35;background:#111116;color:#fff;display:flex;align-items:center;justify-content:center}
+.ust .gezinti button{background:#111116;border-color:#2C2C35;color:#fff}
 .ust .saat{font-weight:800;font-size:22px}
 .ust .yon{font-size:13px;font-weight:700;letter-spacing:.08em;color:#9A98A3}
 .ust .gps{margin-left:auto;font-size:13px;color:#9A98A3;display:flex;align-items:center;gap:6px}
@@ -71,7 +71,7 @@ body{background:radial-gradient(90% 120% at 50% 115%,#2A0707 0%,#050507 60%);col
 <body>
 <div class="g">
   <div class="ust">
-    <button class="geri" id="geri" type="button" aria-label="Geri"></button>
+    <div class="gezinti"><button id="geri" type="button" aria-label="Geri"></button><button id="evDug" type="button" aria-label="Ana ekran"></button></div>
     <span class="saat">--:--</span>
     <span class="yon" id="yon">YÖN —</span>
     <span class="gps" id="gps"><i></i><span id="gpsYazi">Konum bekleniyor</span></span>
@@ -126,7 +126,8 @@ const OLCEK = 180, PARCA = 45;
 for (let i = 0; i < PARCA; i++) $("cubuk").appendChild(document.createElement("i"));
 for (let i = 0; i < 12; i++) $("molaBar").appendChild(document.createElement("i"));
 $("geri").innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
-$("geri").onclick = () => { if (history.length > 1) history.back(); else location.href = "ana.html"; };
+$("geri").onclick = geriGit;
+$("evDug").innerHTML = EV_SVG; $("evDug").onclick = () => sayfaGit("ana.html");
 
 /* ---------- yolculuk: sayfa kapanıp açılsa da sürer (30 dk duruş = yeni yolculuk) ---------- */
 let y = json(depoOku("gostergeYol", "null"), null);

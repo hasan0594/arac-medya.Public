@@ -456,13 +456,24 @@ public final class SurusTakip implements LocationListener {
 				yeni.put(o);
 				for (int i = 0; (i < eski.length()) && (yeni.length() < 40); i++) yeni.put(eski.get(i));
 				sp.edit().putString("gecmis", yeni.toString()).apply();
-				if (bildir) bildirim(ozet(o));
+				if (bildir) bildirim(baslik(o), ayrinti(o));
 			} catch (Exception e) {
 				Log.e(e);
 			}
 		}
 		y = yeniYol();
 		kaydet();
+	}
+
+	/** Bildirim başlığı: kilit ekranında küçük yazıyla da okunsun diye kısa. */
+	static String baslik(JSONObject o) {
+		long dk = o.optLong("dk");
+		String sure = (dk < 60) ? dk + " dk" : (dk / 60) + " sa " + (dk % 60) + " dk";
+		return String.format(Locale.forLanguageTag("tr"), "Yolculuk bitti: %.1f km, %s", o.optDouble("km"), sure);
+	}
+
+	static String ayrinti(JSONObject o) {
+		return "Ortalama " + o.optInt("ort") + " km/s · En yüksek " + o.optInt("max") + " km/s";
 	}
 
 	static String ozet(JSONObject o) {
@@ -472,7 +483,7 @@ public final class SurusTakip implements LocationListener {
 				o.optDouble("km"), sure, o.optInt("ort"), o.optInt("max"));
 	}
 
-	private void bildirim(String metin) {
+	private void bildirim(String baslik, String metin) {
 		if ((Build.VERSION.SDK_INT >= 33) && (ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED))
 			return;
 		NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
@@ -481,7 +492,7 @@ public final class SurusTakip implements LocationListener {
 			nm.createNotificationChannel(new NotificationChannel("arac_surus", "Yolculuk özeti", NotificationManager.IMPORTANCE_DEFAULT));
 		android.app.Notification.Builder b = (Build.VERSION.SDK_INT >= 26)
 				? new android.app.Notification.Builder(ctx, "arac_surus") : new android.app.Notification.Builder(ctx);
-		b.setSmallIcon(android.R.drawable.ic_menu_mylocation).setContentTitle("Yolculuk bitti").setContentText(metin)
+		b.setSmallIcon(android.R.drawable.ic_menu_mylocation).setContentTitle(baslik).setContentText(metin)
 				.setStyle(new android.app.Notification.BigTextStyle().bigText(metin)).setAutoCancel(true);
 		nm.notify(4242, b.build());
 	}

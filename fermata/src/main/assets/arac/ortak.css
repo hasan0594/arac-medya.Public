@@ -33,3 +33,10 @@ h1,h2,p{margin:0}
   .ara{width:150px}
   .saat{font-size:20px}
 }
+
+/* Geri ve Ana ekran düğmeleri (her sayfanın başlığında) */
+.gezinti{display:flex;gap:8px;flex:none}
+.gezinti button{height:52px;min-width:52px;border-radius:16px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;font-size:15px;font-weight:700}
+.gezinti button:active{transform:scale(.95)}
+@media (max-height:460px){.gezinti button{height:46px;min-width:46px;border-radius:14px}}
+.ust .ara{flex:0 1 280px;min-width:110px;width:auto}

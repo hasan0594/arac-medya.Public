@@ -63,6 +63,23 @@ function rayKur(aktif) {
   document.body.classList.add("rayli");
 }
 
+/* ---------- Geri ve Ana ekran düğmeleri ---------- */
+const GERI_SVG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+const EV_SVG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>';
+function geriGit() { if (history.length > 1) history.back(); else sayfaGit("ana.html"); }
+function gezintiDugmeleri() {
+  const d = document.createElement("div"); d.className = "gezinti";
+  const g = document.createElement("button"); g.type = "button"; g.setAttribute("aria-label", "Geri"); g.innerHTML = GERI_SVG; g.onclick = geriGit;
+  const e = document.createElement("button"); e.type = "button"; e.setAttribute("aria-label", "Ana ekran"); e.innerHTML = EV_SVG; e.onclick = () => sayfaGit("ana.html");
+  d.append(g, e); return d;
+}
+function gezintiKur() {
+  if (YAN || document.body.dataset.gezinti === "yok") return;
+  const u = document.querySelector("header.ust");
+  if (!u || u.querySelector(".gezinti, .geri, #geri")) return;
+  u.prepend(gezintiDugmeleri());
+}
+
 /* ---------- saat ---------- */
 function saatKur() {
   const f = () => {
@@ -154,6 +171,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Araç / ışık temasında birkaç saniyede bir yeniden bak
   setInterval(() => { const t = depoOku("tema", "oto"); if (t === "arac" || t === "isik") temaGuncelle(); }, 4000);
   if (a) rayKur(a);
+  gezintiKur();
   saatKur();
   temaGuncelle(); setInterval(temaGuncelle, 60000);
 });
