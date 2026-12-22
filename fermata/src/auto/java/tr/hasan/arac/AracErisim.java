@@ -129,6 +129,12 @@ public class AracErisim extends me.aap.fermata.auto.AccessibilityEventDispatcher
 		}
 		boolean acik = getSharedPreferences("arac_kilit", MODE_PRIVATE).getBoolean("otoAc", true);
 		Log.w(T, "oto ac: araca baglandi, ayar=" + acik);
+		// Arabanın USB'si Android Auto'ya geçince Shizuku düşebilir: hemen yeniden başlat
+		try {
+			if (!"hazir".equals(me.aap.fermata.auto.AracKilit.shizukuDurum(this)))
+				me.aap.fermata.auto.AdbYerel.shizukuBaslat(getApplicationContext(), "oto ac");
+		} catch (Throwable ignore) {
+		}
 		if (!acik) return;
 		deneme = 0;
 		baslaticiAcildi = false;
@@ -170,8 +176,13 @@ public class AracErisim extends me.aap.fermata.auto.AccessibilityEventDispatcher
 	private void kabukTani() {
 		new Thread(() -> {
 			try {
+				for (int i = 0; (i < 25) && !"hazir".equals(me.aap.fermata.auto.AracKilit.shizukuDurum(this)); i++) {
+					if (i == 0 || i == 10) me.aap.fermata.auto.AdbYerel.shizukuBaslat(getApplicationContext(), "oto ac tani");
+					Thread.sleep(2000);
+				}
 				if (!"hazir".equals(me.aap.fermata.auto.AracKilit.shizukuDurum(this))) {
-					getSharedPreferences("arac_kilit", MODE_PRIVATE).edit().putString("otoAcTani", "shizuku hazir degil").apply();
+					getSharedPreferences("arac_kilit", MODE_PRIVATE).edit().putString("otoAcTani",
+							"shizuku 50 sn icinde baslamadi: " + me.aap.fermata.auto.AdbYerel.sonDurum).apply();
 					return;
 				}
 				String k = me.aap.fermata.auto.AracKilit.cikti(
