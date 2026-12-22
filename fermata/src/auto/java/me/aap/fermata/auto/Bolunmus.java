@@ -118,6 +118,21 @@ final class Bolunmus {
 			}
 		});
 		panel.addView(s);
+		// Sürüşte video uygulaması açıksa sağ tarafı ört (ses sürer); araç durunca kalkar
+		android.widget.TextView ort = new android.widget.TextView(ctx);
+		ort.setText("Sürüş sırasında video gösterilmez\nAraç durunca görüntü geri gelir");
+		ort.setTextColor(0xFFF3F1EC);
+		ort.setTextSize(16);
+		ort.setGravity(android.view.Gravity.CENTER);
+		ort.setBackgroundColor(0xF2060608);
+		ort.setClickable(true);
+		ort.setVisibility(View.GONE);
+		FrameLayout.LayoutParams olp = new FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT);
+		olp.topMargin = serit;
+		ort.setLayoutParams(olp);
+		panel.addView(ort);
+		ortu = ort;
+		ortuDenetle(ctx, ort);
 		View seritArka = new View(ctx);
 		seritArka.setBackgroundColor(0xFF0E1428);
 		seritArka.setLayoutParams(new FrameLayout.LayoutParams(MATCH_PARENT, serit));
@@ -134,6 +149,30 @@ final class Bolunmus {
 	}
 
 	private static boolean sanal;
+	private static View ortu;
+	private static boolean ortuAcik;
+	private static long hizliBas, yavasBas;
+	private static final java.util.Set<String> VIDEO = new java.util.HashSet<>(java.util.Arrays.asList(
+			"com.netflix.mediaclient", "com.google.android.youtube", "com.google.android.apps.youtube.music",
+			"com.disney.disneyplus", "com.amazon.avod.thirdpartyclient", "com.exxen.android", "com.blutv",
+			"tv.tabii.app", "com.mubi", "tv.twitch.android.app", "com.zhiliaoapp.musically", "com.ss.android.ugc.trill",
+			"com.dmdigital.gain", "com.digiturk.ligtv", "com.dsmart.go", "tr.com.turkcell.tvplus", "com.hbo.hbonow",
+			"com.vimeo.android.videoapp", "org.videolan.vlc", "com.mxtech.videoplayer.ad", "com.instagram.android",
+			"com.facebook.katana", "com.google.android.apps.youtube.kids", "com.netflix.ninja"));
+
+	private static void ortuDenetle(Context ctx, View o) {
+		if ((o == null) || (o != ortu) || (panel == null)) return;
+		String son = ctx.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE).getString("sonUyg", "");
+		boolean video = (son != null) && VIDEO.contains(son);
+		double kmh = SurusTakip.anlikHiz();
+		long t = System.currentTimeMillis();
+		if (!video) { ortuAcik = false; hizliBas = yavasBas = 0; }
+		else if (kmh >= 15) { yavasBas = 0; if (hizliBas == 0) hizliBas = t; if (t - hizliBas >= 3000) ortuAcik = true; }
+		else if ((kmh >= 0) && (kmh <= 5)) { hizliBas = 0; if (yavasBas == 0) yavasBas = t; if (t - yavasBas >= 4000) ortuAcik = false; }
+		else if (kmh < 0) { hizliBas = 0; }
+		o.setVisibility(ortuAcik ? View.VISIBLE : View.GONE);
+		o.postDelayed(() -> ortuDenetle(ctx, o), 1000);
+	}
 
 	/** Sanal ekranı aç; olmazsa telefon ekranını yansıtmaya dön. */
 	private static volatile boolean sanalAciliyor;
@@ -178,6 +217,7 @@ final class Bolunmus {
 		if (panel != null) {
 			if (panel.getParent() instanceof ViewGroup g) g.removeView(panel);
 			panel = null;
+			ortu = null;
 		}
 		if (md != null) {
 			if (sc != null) md.releaseSurface(sc);

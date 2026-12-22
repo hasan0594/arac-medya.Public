@@ -79,7 +79,14 @@ public class AracErisim extends me.aap.fermata.auto.AccessibilityEventDispatcher
 		} catch (Throwable ex) {
 			ekranDinle = null;
 		}
+		durumYaz("erisim hazir");
 		sorgula();
+	}
+
+	private void durumYaz(String d) {
+		Log.w(T, "oto ac: " + d);
+		String z = new java.text.SimpleDateFormat("dd.MM HH:mm:ss", java.util.Locale.ROOT).format(new java.util.Date());
+		getSharedPreferences("arac_kilit", MODE_PRIVATE).edit().putString("otoAcDurum", z + " " + d).apply();
 	}
 
 	@Override
@@ -115,6 +122,7 @@ public class AracErisim extends me.aap.fermata.auto.AccessibilityEventDispatcher
 		int once = durum;
 		durum = d;
 		if (d == once) return;
+		durumYaz("baglanti " + once + " -> " + d);
 		if (d != 2) {
 			h.removeCallbacks(dene);
 			return;
@@ -147,7 +155,7 @@ public class AracErisim extends me.aap.fermata.auto.AccessibilityEventDispatcher
 			} catch (Throwable ex) {
 				sonuc = "hata " + ex;
 			}
-			Log.w(T, "oto ac deneme " + deneme + ": " + sonuc);
+			durumYaz("deneme " + deneme + ": " + (sonuc.length() > 900 ? sonuc.substring(0, 900) : sonuc));
 			if (sonuc.startsWith("tiklandi:" + ad)) {
 				h.postDelayed(() -> Log.w(T, "oto ac: sonuc acik=" + me.aap.fermata.auto.SurusTakip.arabada()), 4000);
 				return;

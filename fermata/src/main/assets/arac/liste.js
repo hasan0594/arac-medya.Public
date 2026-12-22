@@ -15,12 +15,39 @@
   let hepsi = [], grup = "Tümü", sorgu = "", gosterilen = 0, suzulmus = [];
   const PARCA = 120;
 
-  function grupAdi(x) { return (x.grup || "").split(",")[0].trim(); }
+  function hamGrup(x) { return (x.grup || "").split(",")[0].trim(); }
+  /* TV: kanal adına ve listedeki gruba bakarak düzenli kategoriler */
+  const KAT = [
+    ["Çocuk", /çocuk|cocuk|kids|cartoon|minika|disney|nick|baby|boomerang|düşyeri|cartoonito|jr\b|junior|zarok/],
+    ["Spor", /spor|sport|bein|eurosport|tjk|nba|nfl|ufc|fb tv|gs tv|bjk tv|futbol|football|lig\b|golf|tennis|motor/],
+    ["Haber", /haber|news|cnn|ntv|tele ?1|halk ?tv|sözcü|sozcu|ekol|bloomberg|ülke|ulke|tvnet|krt|flash|bbc|euronews|jazeera|tgrt|24\b|ulusal kanal|kanal ?b\b|benguturk|bengütürk|lider|szc|haberglobal|global|ekotürk|ekoturk/],
+    ["Belgesel", /belgesel|documentary|discovery|nat ?geo|national geographic|history|animal|da ?vinci|viasat|explore|yaban|wild|planet/],
+    ["Müzik", /müzik|muzik|music|kral|power ?(tv|türk|turk)?\b|number ?1|nr ?1|dream ?türk|dream ?turk|mtv|vh1|tatlıses|tatlises|hits|radyo/],
+    ["Dini", /diyanet|semerkand|lalegül|lalegul|hilal|mekke|medine|kuran|kur'an|dost ?tv|rehber|meltem|berat|vav ?tv/],
+    ["Film ve dizi", /film|sinema|movie|cinema|dizi|yeşilçam|yesilcam|series|aksiyon|komedi|drama|box ?office|fx\b|tlc|dmax|e2\b|cnbc-?e/],
+    ["Ulusal", /^now\b|trt ?1\b|^trt\b|atv\b|show ?(tv|türk|turk)?\b|star ?tv|kanal ?d\b|fox|now ?tv|tv ?8|kanal ?7|beyaz|360|teve ?2|tv ?100|trt ?(2|avaz|kurdi|arabi|world|türk|turk)|a2\b|tv4|kanal ?6|ulusal/]
+  ];
+  const tvMi = kaynak === "tv";
+  function grupAdi(x) {
+    if (!tvMi) return hamGrup(x);
+    if (x._kat) return x._kat;
+    const ad = (x.ad || "").toLocaleLowerCase("tr"), g = hamGrup(x).toLocaleLowerCase("tr");
+    let k = null;
+    for (const [n, r] of KAT) if (r.test(ad)) { k = n; break; }
+    if (!k) for (const [n, r] of KAT) if (r.test(g)) { k = n; break; }
+    if (!k) k = /yerel|local|bölge|bolge|şehir|sehir/.test(g) ? "Yerel" : (hamGrup(x) || "Diğer");
+    x._kat = k; return k;
+  }
+  const KAT_SIRA = ["Ulusal", "Haber", "Spor", "Film ve dizi", "Çocuk", "Belgesel", "Müzik", "Dini", "Yerel"];
 
   function ciplerKur() {
     const say = {};
     hepsi.forEach((x) => { const g = grupAdi(x); if (g) say[g] = (say[g] || 0) + 1; });
-    const gruplar = Object.keys(say).sort((a, b) => say[b] - say[a]).slice(0, 14);
+    const gruplar = Object.keys(say).sort((a, b) => {
+      const ia = KAT_SIRA.indexOf(a), ib = KAT_SIRA.indexOf(b);
+      if (tvMi && (ia >= 0 || ib >= 0)) return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+      return say[b] - say[a];
+    }).slice(0, 16);
     const liste = ["Tümü"];
     if (kaynak !== "fav") liste.push("Favoriler");
     gruplar.forEach((g) => liste.push(g));

@@ -60,6 +60,13 @@ public final class SurusTakip implements LocationListener {
 
 	/* ---------------- başlat / durdur ---------------- */
 
+	/** Taze GPS hızı (km/s); bilinmiyorsa -1. */
+	public static double anlikHiz() {
+		SurusTakip t = aktif;
+		if ((t == null) || (System.currentTimeMillis() - t.guncel > 6000)) return -1;
+		return t.hizKmh;
+	}
+
 	/** Araç Medya araç ekranında açık mı. */
 	public static boolean arabada() {
 		return araba;

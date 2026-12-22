@@ -959,6 +959,9 @@ class AracKopru {
 				sb.append(e).append(": ").append(l.isEmpty() ? "yok" : l.size() + " giriş").append('\n');
 			}
 			sb.append("Bölünmüş ekran açık: ").append(me.aap.fermata.auto.BolunmusEkran.acik).append('\n');
+			var ks = ctx.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE);
+			sb.append("Araca bağlanınca aç: ").append(ks.getBoolean("otoAc", true) ? "açık" : "kapalı")
+					.append(" · son durum: ").append(ks.getString("otoAcDurum", "hiç çalışmadı (Erişilebilirlik kapalı olabilir)")).append('\n');
 			// Telefondaki tüm araç uygulamaları (paket, tür, kurucu): neden bazıları arabada görünüp bazıları görünmüyor
 			sb.append("\n[Araç uygulamaları]\n");
 			java.util.TreeMap<String, String> liste = new java.util.TreeMap<>();
