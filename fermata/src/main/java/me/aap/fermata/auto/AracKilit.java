@@ -177,7 +177,7 @@ public final class AracKilit {
 		return "Gizlenir: kurulumu " + ("com.android.shell".equals(b) ? "kabuk/adb" : (b.isEmpty() ? "bilinmeyen" : b)) + " başlatmış; Android Auto bunu kabul etmiyor.";
 	}
 
-	private static String cikti(String komut) {
+	public static String cikti(String komut) {
 		try {
 			Method m = Shizuku.class.getDeclaredMethod("newProcess", String[].class, String[].class, String.class);
 			m.setAccessible(true);

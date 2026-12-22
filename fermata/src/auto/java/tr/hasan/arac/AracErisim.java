@@ -160,11 +160,34 @@ public class AracErisim extends me.aap.fermata.auto.AccessibilityEventDispatcher
 				h.postDelayed(() -> Log.w(T, "oto ac: sonuc acik=" + me.aap.fermata.auto.SurusTakip.arabada()), 4000);
 				return;
 			}
+			if ((deneme == 1) && sonuc.startsWith("bulunamadi")) kabukTani();
 			if (deneme < 12) h.postDelayed(this, 2500);
 		}
 	};
 
 	@androidx.annotation.RequiresApi(30)
+	/** Erişilebilirlik araç ekranını göremezse: Shizuku ile ekranları ve pencereleri kaydet (sonraki adım için). */
+	private void kabukTani() {
+		new Thread(() -> {
+			try {
+				if (!"hazir".equals(me.aap.fermata.auto.AracKilit.shizukuDurum(this))) {
+					getSharedPreferences("arac_kilit", MODE_PRIVATE).edit().putString("otoAcTani", "shizuku hazir degil").apply();
+					return;
+				}
+				String k = me.aap.fermata.auto.AracKilit.cikti(
+						"echo '--ekranlar'; dumpsys display | grep -oE 'DisplayInfo\\{\"[^\"]*\", displayId [0-9]+[^}]{0,400}' | cut -c1-420 | head -12;" +
+						"echo '--pencereler'; dumpsys window displays | grep -E 'Display: mDisplayId|mFocusedApp|mCurrentFocus|cur=' | cut -c1-200 | head -24;" +
+						"echo '--ui'; uiautomator dump --windows /data/local/tmp/aracmedya_aa.xml >/dev/null 2>&1 || uiautomator dump /data/local/tmp/aracmedya_aa.xml >/dev/null 2>&1;" +
+						"head -c 400 /data/local/tmp/aracmedya_aa.xml; echo; grep -oE '(text|content-desc)=\"[^\"]+\"' /data/local/tmp/aracmedya_aa.xml | head -40 | tr '\\n' ' '");
+				if (k.length() > 6000) k = k.substring(0, 6000);
+				getSharedPreferences("arac_kilit", MODE_PRIVATE).edit().putString("otoAcTani", k).apply();
+				Log.w(T, "oto ac kabuk tani alindi (" + k.length() + ")");
+			} catch (Throwable ex) {
+				getSharedPreferences("arac_kilit", MODE_PRIVATE).edit().putString("otoAcTani", "hata " + ex).apply();
+			}
+		}, "OtoAcTani").start();
+	}
+
 	/** Araç ekranlarını tara; Araç Medya simgesine (yoksa uygulama başlatıcıya) dokun. */
 	private String tara30(boolean kaydet) {
 		SparseArray<List<AccessibilityWindowInfo>> hepsi = getWindowsOnAllDisplays();

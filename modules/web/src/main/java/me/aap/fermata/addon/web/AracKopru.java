@@ -962,6 +962,8 @@ class AracKopru {
 			var ks = ctx.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE);
 			sb.append("Araca bağlanınca aç: ").append(ks.getBoolean("otoAc", true) ? "açık" : "kapalı")
 					.append(" · son durum: ").append(ks.getString("otoAcDurum", "hiç çalışmadı (Erişilebilirlik kapalı olabilir)")).append('\n');
+			String tani = ks.getString("otoAcTani", null);
+			if (tani != null) sb.append("[Araç ekranı tanısı]\n").append(tani).append('\n');
 			// Telefondaki tüm araç uygulamaları (paket, tür, kurucu): neden bazıları arabada görünüp bazıları görünmüyor
 			sb.append("\n[Araç uygulamaları]\n");
 			java.util.TreeMap<String, String> liste = new java.util.TreeMap<>();
