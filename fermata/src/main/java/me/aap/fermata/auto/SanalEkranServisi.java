@@ -177,21 +177,8 @@ public class SanalEkranServisi extends Binder {
 			Method guc = sc.getMethod("setDisplayPowerMode", android.os.IBinder.class, int.class);
 			java.util.List<android.os.IBinder> jetonlar = new java.util.ArrayList<>();
 			if (Build.VERSION.SDK_INT >= 34) {
-				Class<?> f = Class.forName("com.android.internal.os.ClassLoaderFactory");
-				ClassLoader cl;
-				try {
-					// Android 14/15: createClassLoader(dexPath, libSearchPath, libPermittedPath, parent, sdk, shared, name)
-					Method m = f.getDeclaredMethod("createClassLoader", String.class, String.class, String.class,
-							ClassLoader.class, int.class, boolean.class, String.class);
-					cl = (ClassLoader) m.invoke(null, "/system/framework/services.jar", null, null,
-							ClassLoader.getSystemClassLoader(), 0, true, null);
-				} catch (NoSuchMethodException e) {
-					cl = new dalvik.system.PathClassLoader("/system/framework/services.jar", ClassLoader.getSystemClassLoader());
-				}
-				Class<?> dc = cl.loadClass("com.android.server.display.DisplayControl");
-				Method yukle = Runtime.class.getDeclaredMethod("loadLibrary0", Class.class, String.class);
-				yukle.setAccessible(true);
-				yukle.invoke(Runtime.getRuntime(), dc, "android_servers");
+				if (gucDc == null) gucDc = displayControl();
+				Class<?> dc = gucDc;
 				long[] idler = (long[]) dc.getMethod("getPhysicalDisplayIds").invoke(null);
 				Method jeton = dc.getMethod("getPhysicalDisplayToken", long.class);
 				for (long id : idler) jetonlar.add((android.os.IBinder) jeton.invoke(null, id));
@@ -217,6 +204,33 @@ public class SanalEkranServisi extends Binder {
 		}
 	}
 
+	/** DisplayControl sınıfı bir kez yüklenir (yerel kütüphane ikinci kez yüklenemez). */
+	private static Class<?> gucDc;
+
+	@android.annotation.SuppressLint({"BlockedPrivateApi", "DiscouragedPrivateApi", "PrivateApi", "SoonBlockedPrivateApi"})
+	private static Class<?> displayControl() throws Exception {
+		{
+			{
+				Class<?> f = Class.forName("com.android.internal.os.ClassLoaderFactory");
+				ClassLoader cl;
+				try {
+					// Android 14/15: createClassLoader(dexPath, libSearchPath, libPermittedPath, parent, sdk, shared, name)
+					Method m = f.getDeclaredMethod("createClassLoader", String.class, String.class, String.class,
+							ClassLoader.class, int.class, boolean.class, String.class);
+					cl = (ClassLoader) m.invoke(null, "/system/framework/services.jar", null, null,
+							ClassLoader.getSystemClassLoader(), 0, true, null);
+				} catch (NoSuchMethodException e) {
+					cl = new dalvik.system.PathClassLoader("/system/framework/services.jar", ClassLoader.getSystemClassLoader());
+				}
+				Class<?> dc = cl.loadClass("com.android.server.display.DisplayControl");
+				Method yukle = Runtime.class.getDeclaredMethod("loadLibrary0", Class.class, String.class);
+				yukle.setAccessible(true);
+				yukle.invoke(Runtime.getRuntime(), dc, "android_servers");
+				return dc;
+			}
+		}
+	}
+
 	private void kapat() {
 		if (vd != null) {
 			try {
@@ -236,7 +250,7 @@ public class SanalEkranServisi extends Binder {
 		String[] k = (ek != null)
 				? new String[]{"am", "start", "--display", String.valueOf(ekranId), "--windowingMode", "1", "-f", "0x10000000", "-n", bilesen, "--es", "paket", ek}
 				: bilesen.contains("/")
-				? new String[]{"am", "start", "--display", String.valueOf(ekranId), "--windowingMode", "1", "-f", "0x10000000", "-n", bilesen}
+				? new String[]{"am", "start", "--display", String.valueOf(ekranId), "--windowingMode", "1", "-f", "0x10000000", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", bilesen}
 				: new String[]{"am", "start", "--display", String.valueOf(ekranId), "--windowingMode", "1", "-f", "0x10000000",
 				"-a", "android.intent.action.MAIN", "-c", bilesen};
 		int kod = calistir(k);
