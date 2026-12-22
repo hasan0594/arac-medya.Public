@@ -204,7 +204,7 @@ if (K && K.olcek) setTimeout(() => olcekGoster(K.olcek(false)), 800);
 $("kanallar").onclick = () => { if (K) K.geri(); };
 
 /* ---------- park sineması: giderken sadece ses ---------- */
-const HIZLI = 15, YAVAS = 5; // km/s
+const HIZLI = 150, YAVAS = 5; // km/s
 let surus = false, deneme = false, hizliBas = 0, yavasBas = 0, izle = null, onceki_k = null;
 function surusAyarla(v) {
   if (surus === v) return;
