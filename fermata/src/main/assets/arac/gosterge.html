@@ -9,62 +9,63 @@
 <link rel="stylesheet" href="metal.css">
 <style>
 html,body{height:100%;overflow:hidden}
-body{background:radial-gradient(120% 90% at 50% 0%,#14203C 0%,#070A14 60%);color:#EEF2FA}
-.g{height:100vh;display:flex;flex-direction:column;padding:12px 18px 10px;gap:10px;box-sizing:border-box}
+body{background:radial-gradient(90% 120% at 50% 115%,#2A0707 0%,#050507 60%);color:#F3F1EC;font-family:Inter,system-ui,sans-serif}
+.g{height:100vh;display:flex;flex-direction:column;padding:12px 18px 12px;gap:10px;box-sizing:border-box}
 .ust{display:flex;align-items:center;gap:14px;flex:none}
-.ust .geri{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#fff;display:flex;align-items:center;justify-content:center}
-.ust .saat{font-family:"Tektur",system-ui;font-weight:700;font-size:24px}
-.ust .yon{font-size:14px;font-weight:700;letter-spacing:.08em;color:#9FB0D0}
-.ust .gps{margin-left:auto;font-size:13px;color:#9FB0D0;display:flex;align-items:center;gap:6px}
+.ust .geri{width:44px;height:44px;border-radius:50%;border:1px solid #2C2C35;background:#111116;color:#fff;display:flex;align-items:center;justify-content:center}
+.ust .saat{font-weight:800;font-size:22px}
+.ust .yon{font-size:13px;font-weight:700;letter-spacing:.08em;color:#9A98A3}
+.ust .gps{margin-left:auto;font-size:13px;color:#9A98A3;display:flex;align-items:center;gap:6px}
 .ust .gps i{width:9px;height:9px;border-radius:50%;background:#F2B65A}
 .ust .gps.iyi i{background:#3DDB8A}
-.levha{margin-left:auto;width:46px;height:46px;border-radius:50%;background:#fff;border:6px solid #E53935;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
-.levha b{color:#111;font-family:"Tektur",system-ui;font-size:18px;font-weight:700}
+.olcek{display:none}
+.orta{flex:1;min-height:0;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:stretch}
+.yan{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(86px,auto);gap:10px;align-content:center;min-height:0}
+.kutu{background:linear-gradient(160deg,#1B1B22,#0D0D12);border:1px solid #25252D;border-radius:18px;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;min-height:0;min-width:0}
+.kutu.genis{grid-column:span 2}
+.kutu small{font-size:11px;font-weight:800;letter-spacing:.1em;color:#9A98A3}
+.kutu b{font-size:clamp(22px,5.6vh,34px);font-weight:800;line-height:1.1;white-space:nowrap}
+.kutu b em{font-style:normal;font-size:12px;color:#9A98A3;margin-left:4px;font-weight:600}
+.kadran{position:relative;width:min(42vw,calc(100vh - 86px));aspect-ratio:1;align-self:center}
+.kadran svg{width:100%;height:100%;display:block}
+#hiz{font-weight:900;transition:fill .3s}
+#hiz.asim{fill:#FF4A4A}
+#kYay{transition:stroke-dasharray .4s ease}
+#kIbre{transition:transform .4s ease}
+.levha{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);width:13%;aspect-ratio:1;border-radius:50%;background:#fff;border:solid #E53935;border-width:clamp(3px,1.4vh,6px);display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:34px}
+.levha[hidden]{display:none}
+.levha b{color:#111;font-size:clamp(12px,3.6vh,18px);font-weight:900}
 .levha.asim{animation:levhaYan .6s ease-in-out infinite alternate}
 @keyframes levhaYan{to{box-shadow:0 0 0 6px rgba(229,57,53,.45)}}
-.levha:not([hidden])+.gps{margin-left:10px}
-.olcek{flex:none}
-.cubuk{display:flex;gap:3px;height:16px}
-.cubuk i{flex:1;border-radius:3px;background:rgba(255,255,255,.08);transition:background .25s}
-.etiket{display:flex;justify-content:space-between;font-size:13px;color:#8C9AB8;margin-top:4px;font-family:"Tektur",system-ui}
-.orta{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:14px;align-items:stretch}
-.yan{display:flex;flex-direction:column;gap:12px}
-.kutu{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:10px 16px;display:flex;flex-direction:column;justify-content:center;min-height:0}
-.kutu small{font-size:13px;font-weight:700;letter-spacing:.08em;color:#9FB0D0}
-.kutu b{font-family:"Tektur",system-ui;font-size:clamp(28px,6vh,44px);font-weight:700;line-height:1.05}
-.kutu b em{font-style:normal;font-size:15px;color:#7FB2FF;margin-left:6px;font-family:Inter,system-ui;font-weight:600}
-.hiz{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
-#hiz{font-family:"Tektur",system-ui;font-weight:700;font-size:clamp(90px,30vh,170px);line-height:.9;letter-spacing:-.02em;transition:color .3s}
-#hiz.asim{color:#FF5A4E}
-.hiz .birim{font-size:18px;color:#7FB2FF;font-weight:600;margin-top:4px}
-.mola{width:100%;margin-top:12px;cursor:pointer}
-.mola .s{display:flex;justify-content:space-between;font-size:13px;font-weight:700;letter-spacing:.08em;color:#9FB0D0;margin-bottom:6px}
-.mola .s span:last-child{font-family:"Tektur",system-ui;font-size:16px;color:#EEF2FA;letter-spacing:0}
-.mola .b{display:flex;gap:4px;height:8px}
-.mola .b i{flex:1;border-radius:4px;background:#5AA2FF}
+.mola{cursor:pointer}
+.mola .s{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mola .s span:last-child{font-size:clamp(16px,4.4vh,24px);font-weight:800;color:#F3F1EC;white-space:nowrap}
+.mola .s span:first-child{font-size:11px;font-weight:800;letter-spacing:.1em;color:#9A98A3}
+.mola .b{display:flex;gap:3px;height:6px;margin-top:8px}
+.mola .b i{flex:1;border-radius:3px;background:linear-gradient(90deg,#C9CED8,#F2C96A)}
 .mola .b i.sonmus{background:rgba(255,255,255,.1)}
-.mola.zaman .b i{background:#FF5A4E}.mola.zaman .s{color:#FF8A80}
-.alt{flex:none;display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:8px 14px;min-height:58px}
-.alt .ad{min-width:120px;max-width:34%}
-.alt .ad b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.alt .ad small{font-size:12px;color:#9FB0D0;text-transform:uppercase;letter-spacing:.06em}
-.alt .oy{width:42px;height:42px;border-radius:50%;border:0;background:#5AA2FF;color:#071022;display:flex;align-items:center;justify-content:center;flex:none}
-#dalga{flex:1;height:38px;min-width:0}
-#gecmisPanel{position:fixed;inset:0;background:rgba(3,5,12,.75);display:flex;align-items:center;justify-content:center;z-index:30}
+.mola.zaman .b i{background:#FF4A4A}.mola.zaman .s span:first-child{color:#FF8A80}
+.alt{cursor:pointer}
+.alt .satir{display:flex;align-items:center;gap:10px;min-width:0}
+.alt .ad{min-width:0;flex:1}
+.alt .ad b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alt .ad small{font-size:10px}
+.alt .oy{width:40px;height:40px;border-radius:50%;border:0;background:linear-gradient(145deg,#FBE3A0,#D9A441);color:#1A1206;display:flex;align-items:center;justify-content:center;flex:none}
+#dalga{width:100%;height:18px;margin-top:6px}
+#gecmisPanel{position:fixed;inset:0;background:rgba(3,3,5,.78);display:flex;align-items:center;justify-content:center;z-index:30}
 #gecmisPanel[hidden]{display:none}
-.gp{width:min(560px,94vw);max-height:86vh;background:#121A33;border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.gp{width:min(560px,94vw);max-height:86vh;background:#121217;border:1px solid #2C2C35;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .gpb{display:flex;align-items:center;justify-content:space-between}.gpb b{font-size:20px}
 .gpb button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;font-size:18px}
 #gpListe{overflow-y:auto;display:flex;flex-direction:column;gap:8px}
 .gs{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.05);border-radius:14px;padding:10px 14px}
-.gs small{color:#9FB0D0;font-size:13px}.gs b{font-family:"Tektur",system-ui;font-size:18px}
+.gs small{color:#9A98A3;font-size:13px}.gs b{font-size:18px}
 #sureKutu{cursor:pointer}
 @media (max-width:700px) and (min-height:601px){
-  .orta{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;align-content:start}
-  .hiz{grid-column:1/-1;order:-1;padding:20px 0}
-  .kutu b{font-size:34px}
+  .orta{grid-template-columns:1fr;grid-template-rows:auto auto auto;align-content:start;overflow-y:auto}
+  .kadran{order:-1;width:min(86vw,46vh);height:auto;max-width:none;justify-self:center}
+  .kutu b{font-size:28px}
 }
-@media (max-height:420px){.mola{margin-top:6px}.kutu{padding:6px 12px}.alt{min-height:50px;padding:6px 12px}}
 </style>
 </head>
 <body>
@@ -73,34 +74,46 @@ body{background:radial-gradient(120% 90% at 50% 0%,#14203C 0%,#070A14 60%);color
     <button class="geri" id="geri" type="button" aria-label="Geri"></button>
     <span class="saat">--:--</span>
     <span class="yon" id="yon">YÖN —</span>
-    <span class="levha" id="levha" hidden title="Hız sınırı"><b id="levhaSayi">—</b></span>
     <span class="gps" id="gps"><i></i><span id="gpsYazi">Konum bekleniyor</span></span>
   </div>
-  <div class="olcek">
-    <div class="cubuk" id="cubuk"></div>
-    <div class="etiket"><span>0</span><span>60</span><span>120</span><span>180</span></div>
-  </div>
+  <div class="olcek"><div class="cubuk" id="cubuk"></div></div>
   <div class="orta">
     <div class="yan">
       <div class="kutu"><small>MESAFE</small><b id="mesafe">0<em>km</em></b></div>
-      <div class="kutu" id="sureKutu" role="button" aria-label="Son yolculuklar"><small>SÜRE · GEÇMİŞ ›</small><b id="sure">0<em>dk</em></b></div>
-    </div>
-    <div class="hiz">
-      <div id="hiz">0</div><div class="birim">km/s</div>
-      <div class="mola" id="mola" role="button" aria-label="Mola süresini değiştir">
+      <div class="kutu" id="sureKutu" role="button" aria-label="Son yolculuklar"><small>SÜRE ›</small><b id="sure">0<em>dk</em></b></div>
+      <div class="kutu genis mola" id="mola" role="button" aria-label="Mola süresini değiştir">
         <div class="s"><span id="molaYazi">MOLAYA</span><span id="molaKalan">2 sa</span></div>
         <div class="b" id="molaBar"></div>
       </div>
     </div>
+    <div class="kadran">
+      <svg viewBox="0 0 320 320" aria-hidden="true">
+        <defs>
+          <radialGradient id="kIc" cx="50%" cy="40%"><stop offset="0" stop-color="#1D1D24"/><stop offset="1" stop-color="#08080B"/></radialGradient>
+          <linearGradient id="kRenk" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#C9CED8"/><stop offset=".6" stop-color="#F2C96A"/><stop offset="1" stop-color="#FF2A2A"/></linearGradient>
+          <filter id="kIsik" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <circle cx="160" cy="160" r="152" fill="url(#kIc)" stroke="#2C2C35" stroke-width="2"/>
+        <g id="kCizgi"></g>
+        <circle cx="160" cy="160" r="128" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="10" stroke-linecap="round" stroke-dasharray="603.2 804.2" transform="rotate(135 160 160)"/>
+        <circle id="kYay" cx="160" cy="160" r="128" fill="none" stroke="url(#kRenk)" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 804.2" transform="rotate(135 160 160)" filter="url(#kIsik)"/>
+        <line id="kSinir" x1="160" y1="22" x2="160" y2="40" stroke="#FF2A2A" stroke-width="4" stroke-linecap="round" visibility="hidden"/>
+        <g id="kIbre" style="transform-origin:160px 160px;transform:rotate(-135deg)"><line x1="160" y1="160" x2="160" y2="44" stroke="#FF2A2A" stroke-width="4" stroke-linecap="round" filter="url(#kIsik)"/></g>
+        <circle cx="160" cy="160" r="70" fill="#060608" stroke="rgba(242,201,106,.35)" stroke-width="2"/>
+        <text id="hiz" x="160" y="176" text-anchor="middle" font-size="62" fill="#fff">0</text>
+        <text x="160" y="200" text-anchor="middle" font-size="12" font-weight="700" fill="#9A98A3">km/s</text>
+      </svg>
+      <span class="levha" id="levha" hidden title="Hız sınırı"><b id="levhaSayi">—</b></span>
+    </div>
     <div class="yan">
       <div class="kutu"><small>ORTALAMA</small><b id="ort">0<em>km/s</em></b></div>
       <div class="kutu"><small>EN YÜKSEK</small><b id="max">0<em>km/s</em></b></div>
+      <div class="kutu genis alt" id="alt">
+        <div class="satir"><button class="oy" id="oy" type="button" aria-label="Oynat / duraklat"></button>
+        <div class="ad"><small id="calAlt">ÇALIYOR</small><b id="calAd">Çalan yok</b></div></div>
+        <canvas id="dalga"></canvas>
+      </div>
     </div>
-  </div>
-  <div class="alt" id="alt">
-    <button class="oy" id="oy" type="button" aria-label="Oynat / duraklat"></button>
-    <div class="ad"><b id="calAd">Çalan yok</b><small id="calAlt"></small></div>
-    <canvas id="dalga"></canvas>
   </div>
 </div>
 <div id="gecmisPanel" hidden>
@@ -136,8 +149,33 @@ function yonHesap(a, b) {
 }
 const sayi1 = (x) => (x < 10 ? x.toFixed(1) : Math.round(x).toString()).replace(".", ",");
 
+/* ---------- kadran (0–180 km/s, 270 derece) ---------- */
+const YAY = 603.2, CEVRE = 804.2;
+(function () {
+  const g = $("kCizgi"); let h = "";
+  for (let v = 0; v <= 180; v += 10) {
+    const a = (135 + v / 180 * 270) * Math.PI / 180, buyuk = v % 30 === 0;
+    const r1 = buyuk ? 140 : 143, r2 = 149;
+    h += '<line x1="' + (160 + r1 * Math.cos(a)).toFixed(1) + '" y1="' + (160 + r1 * Math.sin(a)).toFixed(1) + '" x2="' + (160 + r2 * Math.cos(a)).toFixed(1) + '" y2="' + (160 + r2 * Math.sin(a)).toFixed(1) +
+      '" stroke="rgba(255,255,255,' + (buyuk ? ".45" : ".18") + ')" stroke-width="' + (buyuk ? 2.4 : 1.4) + '" stroke-linecap="round"/>';
+    if (buyuk) { const r = 117; h += '<text x="' + (160 + r * Math.cos(a)).toFixed(1) + '" y="' + (164 + r * Math.sin(a)).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="700" fill="rgba(255,255,255,.4)">' + v + "</text>"; }
+  }
+  g.innerHTML = h;
+})();
+function kadran(kmh) {
+  const o = Math.max(0, Math.min(kmh, 180)) / 180;
+  $("kYay").setAttribute("stroke-dasharray", (o * YAY).toFixed(1) + " " + CEVRE);
+  $("kIbre").style.transform = "rotate(" + (-135 + o * 270).toFixed(1) + "deg)";
+}
+function kadranSinir(v) {
+  const l = $("kSinir");
+  if (!v) { l.setAttribute("visibility", "hidden"); return; }
+  l.setAttribute("visibility", "visible");
+  l.setAttribute("transform", "rotate(" + (-135 + Math.min(v, 180) / 180 * 270) + " 160 160)");
+}
 function goster(kmh) {
   $("hiz").textContent = Math.round(kmh);
+  kadran(kmh);
   const n = Math.round(Math.min(kmh, OLCEK) / OLCEK * PARCA);
   [...$("cubuk").children].forEach((c, i) => {
     const oran = i / PARCA * OLCEK;
@@ -240,6 +278,7 @@ async function sinirBak(k, kmh) {
 }
 function sinirGoster(kmh) {
   $("levha").hidden = !sinir;
+  kadranSinir(sinir);
   if (!sinir) return;
   $("levhaSayi").textContent = sinir;
   const asim = kmh > sinir + 5;
@@ -267,7 +306,7 @@ function calanGuncelle() {
   const c = calanBilgi();
   caliyor = !!(c.var && c.caliyor);
   $("calAd").textContent = c.var ? temizAd(c.ad) : "Çalan yok";
-  $("calAlt").textContent = c.var ? ((c.alt && !/^https?:/i.test(c.alt) ? c.alt : "") || (c.video ? "TV" : "Radyo")) : "";
+  $("calAlt").textContent = c.var ? ((c.alt && !/^https?:/i.test(c.alt) ? c.alt : "") || (c.video ? "TV" : "Radyo")).toUpperCase() : "ÇALAN YOK";
   $("oy").innerHTML = caliyor ? DUR : OYNAT;
 }
 $("oy").onclick = () => { if (K) { K.kontrol(caliyor ? "duraklat" : "oynat"); setTimeout(calanGuncelle, 400); } };
@@ -292,7 +331,7 @@ function ciz(t) {
   g.clearRect(0, 0, W, H);
   for (let i = 0; i < n; i++) {
     const h = Math.max(2, degerler[i] * H);
-    g.fillStyle = "rgba(90,162,255," + (0.45 + degerler[i] * 0.55) + ")";
+    g.fillStyle = "rgba(242,201,106," + (0.35 + degerler[i] * 0.65) + ")";
     g.fillRect(i * w + w * 0.2, (H - h) / 2, w * 0.6, h);
   }
   requestAnimationFrame(ciz);

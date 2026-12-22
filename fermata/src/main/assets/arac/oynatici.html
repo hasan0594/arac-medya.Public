@@ -47,11 +47,10 @@ html,body{background:transparent!important;height:100%;overflow:hidden;user-sele
 .gYan small{display:block;font-size:12px;letter-spacing:.08em;color:var(--soluk);font-weight:700}
 .gYan span{font-size:28px;font-weight:800;color:#fff}
 .gYan em{font-style:normal;font-size:14px;color:var(--soluk);margin-left:3px}
-.gHizK{align-items:center;gap:18px;justify-content:center}
-#gHiz{font-size:108px;line-height:.9;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
-#gHiz.asim{color:#ff5a5a}
-.gBirim{font-size:16px;color:var(--soluk);font-weight:700;text-align:center}
-#gSinir{width:74px;height:74px;border-radius:50%;border:8px solid #e53935;background:#fff;color:#111;font-size:28px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.gKad{position:relative;height:min(58vh,300px);aspect-ratio:1;flex:none}
+.gKad svg{width:100%;height:100%;display:block}
+#gHiz.asim{fill:#FF4A4A}
+#gSinir{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);width:15%;aspect-ratio:1;min-width:30px;border-radius:50%;border:solid #e53935;border-width:clamp(3px,1.2vh,5px);background:#fff;color:#111;font-size:clamp(11px,3.2vh,16px);font-weight:900;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 #gSinir[hidden]{display:none}
 .gMola{width:100%;flex-direction:column;gap:6px}
 .gMolaUst{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--soluk);letter-spacing:.06em}
@@ -62,7 +61,7 @@ html,body{background:transparent!important;height:100%;overflow:hidden;user-sele
 #surus.gosterge .kont{margin-top:0;gap:22px;align-items:center}
 #surus.gosterge .kont .yuv{width:72px;height:72px}
 #surus.gosterge #s-oynat{padding:15px!important}
-@media (max-height:460px){#gHiz{font-size:84px}#surus.gosterge .kont .yuv{width:60px;height:60px}.gYan span{font-size:22px}}
+@media (max-height:460px){#surus.gosterge .kont .yuv{width:60px;height:60px}.gYan span{font-size:22px}}
 #surus .surusAc{display:none;height:56px;border:0;border-radius:999px;padding:0 26px;font-size:18px;font-weight:800;background:var(--kart);color:#fff}
 #surus.durdu .surusAc{display:block}
 #surus .kont{display:flex;gap:26px;margin-top:12px}
@@ -105,7 +104,19 @@ html,body{background:transparent!important;height:100%;overflow:hidden;user-sele
   <div class="gs gUst"><span>♪</span><b id="gAd"></b><span>Sadece ses · durunca görüntü gelir</span></div>
   <div class="gs gOrta">
     <div class="gs gYan"><div><small>MESAFE</small><span id="gMesafe">0</span><em>km</em></div><div><small>SÜRE</small><span id="gSure">0</span><em>dk</em></div></div>
-    <div class="gs gHizK"><div><div id="gHiz">0</div><div class="gBirim">km/s</div></div><div id="gSinir" hidden></div></div>
+    <div class="gs gKad"><svg viewBox="0 0 320 320" aria-hidden="true">
+      <defs><radialGradient id="oIc" cx="50%" cy="40%"><stop offset="0" stop-color="#1D1D24"/><stop offset="1" stop-color="#08080B"/></radialGradient>
+      <linearGradient id="oRenk" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#C9CED8"/><stop offset=".6" stop-color="#F2C96A"/><stop offset="1" stop-color="#FF2A2A"/></linearGradient></defs>
+      <circle cx="160" cy="160" r="152" fill="url(#oIc)" stroke="#2C2C35" stroke-width="2"/>
+      <g id="oCizgi"></g>
+      <circle cx="160" cy="160" r="128" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="10" stroke-linecap="round" stroke-dasharray="603.2 804.2" transform="rotate(135 160 160)"/>
+      <circle id="oYay" cx="160" cy="160" r="128" fill="none" stroke="url(#oRenk)" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 804.2" transform="rotate(135 160 160)" style="transition:stroke-dasharray .4s"/>
+      <line id="oSinirC" x1="160" y1="22" x2="160" y2="40" stroke="#FF2A2A" stroke-width="4" stroke-linecap="round" visibility="hidden"/>
+      <g id="oIbre" style="transform-origin:160px 160px;transform:rotate(-135deg);transition:transform .4s"><line x1="160" y1="160" x2="160" y2="44" stroke="#FF2A2A" stroke-width="4" stroke-linecap="round"/></g>
+      <circle cx="160" cy="160" r="70" fill="#060608" stroke="rgba(242,201,106,.35)" stroke-width="2"/>
+      <text id="gHiz" x="160" y="176" text-anchor="middle" font-size="62" font-weight="900" fill="#fff">0</text>
+      <text x="160" y="200" text-anchor="middle" font-size="12" font-weight="700" fill="#9A98A3">km/s</text>
+    </svg><div id="gSinir" hidden></div></div>
     <div class="gs gYan sag"><div><small>ORTALAMA</small><span id="gOrt">0</span><em>km/s</em></div><div><small>EN YÜKSEK</small><span id="gMax">0</span><em>km/s</em></div></div>
   </div>
   <div class="gs gMola"><div class="gMolaUst" id="gMolaUst"><span id="gMolaYazi">MOLAYA</span><span id="gMolaKalan"></span></div><div class="gCubuk"><i id="gMolaDolu" style="width:100%"></i></div></div>
@@ -241,11 +252,25 @@ function surusKarar() {
   else hizliBas = 0;
 }
 setInterval(surusKarar, 1000);
+(function () {
+  let h = "";
+  for (let v = 0; v <= 180; v += 10) {
+    const a = (135 + v / 180 * 270) * Math.PI / 180, b = v % 30 === 0, r1 = b ? 140 : 143;
+    h += '<line x1="' + (160 + r1 * Math.cos(a)).toFixed(1) + '" y1="' + (160 + r1 * Math.sin(a)).toFixed(1) + '" x2="' + (160 + 149 * Math.cos(a)).toFixed(1) + '" y2="' + (160 + 149 * Math.sin(a)).toFixed(1) + '" stroke="rgba(255,255,255,' + (b ? ".45" : ".18") + ')" stroke-width="' + (b ? 2.4 : 1.4) + '" stroke-linecap="round"/>';
+    if (b) h += '<text x="' + (160 + 117 * Math.cos(a)).toFixed(1) + '" y="' + (164 + 117 * Math.sin(a)).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="700" fill="rgba(255,255,255,.4)">' + v + "</text>";
+  }
+  $("oCizgi").innerHTML = h;
+})();
 // Mola tarzı sürüş göstergesi (sadece ses ekranında)
 function gostergeCiz(d, kmh) {
   $("gHiz").textContent = Math.round(kmh);
+  const o = Math.max(0, Math.min(kmh, 180)) / 180;
+  $("oYay").setAttribute("stroke-dasharray", (o * 603.2).toFixed(1) + " 804.2");
+  $("oIbre").style.transform = "rotate(" + (-135 + o * 270).toFixed(1) + "deg)";
   const sinir = d && d.sinir > 0 ? Math.round(d.sinir) : 0;
   $("gSinir").hidden = !sinir; if (sinir) $("gSinir").textContent = sinir;
+  $("oSinirC").setAttribute("visibility", sinir ? "visible" : "hidden");
+  if (sinir) $("oSinirC").setAttribute("transform", "rotate(" + (-135 + Math.min(sinir, 180) / 180 * 270) + " 160 160)");
   $("gHiz").classList.toggle("asim", !!sinir && kmh > sinir + 3);
   const y = (d && d.yol) || {};
   const km = (y.mesafe || 0) / 1000, sa = (y.hareket || 0) / 3600000;
