@@ -63,6 +63,7 @@
       <div class="satir"><div class="y"><p class="b">Görüntü geri gelsin</p><p class="a">Araba durduktan sonra görüntü kaç saniyede geri gelsin</p></div>
         <div class="seg" id="geriGel"><button type="button" data-d="1">1 sn</button><button type="button" data-d="4">4 sn</button><button type="button" data-d="8">8 sn</button></div></div>
       <div class="satir"><div class="y"><p class="b">Yedekle</p><p class="a" id="yDurum">Favoriler, kısayollar, ev, ayarlar ve geçmiş tek dosyaya (İndirilenler/AracMedya)</p></div><button class="dg" type="button" id="yKaydet">Yedekle</button><button class="dg" type="button" id="yYukle">Geri yükle</button></div>
+      <div class="satir"><div class="y"><p class="b">Fermata ayarları</p><p class="a">Fermata Auto'nun orijinal ayar ekranı: oynatıcı, ses, altyazı, eklentiler</p></div><button class="dg" type="button" data-h="gelismis">Aç</button></div>
       <div class="satir"><div class="y"><p class="b">Tanılama raporu</p><p class="a" id="tDurum">Sorun olursa kopyala, Claude'a yapıştır</p></div><button class="dg" type="button" id="tKopyala">Kopyala</button></div>
       <div class="satir"><div class="y"><p class="b">Telefon kilidi</p><p class="a" id="kDurum">…</p></div><button class="dg" type="button" id="kDugme">Ayarlar</button></div>
       <div class="satir"><div class="y"><p class="b">Konum izni</p><p class="a" id="lDurum">…</p></div><button class="dg" type="button" id="lDugme">Her zaman</button></div>
@@ -286,7 +287,7 @@ document.getElementById("yYukle").onclick = () => {
     ["Sürüş uyarıları", "Radar/EDS, yol çalışması, hız sınırı", "📡", "#22b8cf", ["Radar ve EDS uyarıları", "Yol çalışması uyarıları", "Hız sınırı uyarısı"]],
     ["Asistan", "Sesli komut ve internetsiz ses tanıma", "🎤", "#e0564a", ["Sesli komut", "İnternetsiz ses tanıma"]],
     ["Android Auto", "Gizli ekran, telefon karartma, kilit ve izinler", "🚗", "#20b07a", ["Bölünmüş ekranda gizli ekran", "Shizuku'yu yeniden başlat", "Gizli ekran türü", "Araca bağlanınca uygulamayı aç", "Telefon ekranını karart", "Ekran yansıtma", "Shizuku (kilitliyken çalışma)", "Telefon kilidi", "Konum izni"]],
-    ["Sistem", "Güncelleme, yedek ve tanılama", "⚙️", "#6b7280", ["Güncelleme", "Yedekle", "Tanılama raporu"]],
+    ["Sistem", "Güncelleme, yedek, Fermata ayarları", "⚙️", "#6b7280", ["Güncelleme", "Yedekle", "Fermata ayarları", "Tanılama raporu"]],
     ["Onarma ekranı", "Uygulama arabada görünmüyorsa", "🛠️", "#14a3c7", ["Arabada görünürlük", "Görünürlüğü test et", "Bilgisayarla onar"]],
   ];
   const ikili = document.querySelector(".ikili");
