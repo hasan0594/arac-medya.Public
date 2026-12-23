@@ -266,7 +266,7 @@ async function sinirBak(k, kmh) {
   try {
     const q = '[out:json][timeout:8];way(around:18,' + k.lat + ',' + k.lon + ')[highway][maxspeed];out tags 4;';
     let j = { elements: [] };
-    for (const s of ["https://overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.private.coffee/api/interpreter"]) {
+    for (const s of ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"]) {
       const ac = new AbortController(), zs = setTimeout(() => ac.abort(), 6000);
       try { const r = await fetch(s + "?data=" + encodeURIComponent(q), { signal: ac.signal }); if (r.ok) { j = await r.json(); clearTimeout(zs); break; } } catch (e) {}
       clearTimeout(zs);

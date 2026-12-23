@@ -74,6 +74,18 @@ final class AracOynatici {
 			public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
 				return loader.shouldInterceptRequest(req.getUrl());
 			}
+
+			@Override
+			public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+				AracKopru.sayfaBasladi(view, url);
+				super.onPageStarted(view, url, favicon);
+			}
+
+			@Override
+			public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+				// Oynatıcı katmanında yalnızca uygulamanın kendi sayfaları açılır
+				return !AracKopru.yerelAdres(req.getUrl().toString());
+			}
 		});
 		w.setWebChromeClient(new WebChromeClient() {
 			@Override

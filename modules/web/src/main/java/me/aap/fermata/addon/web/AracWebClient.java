@@ -35,6 +35,12 @@ class AracWebClient extends FermataWebClient {
 	}
 
 	@Override
+	public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+		AracKopru.sayfaBasladi(view, url);
+		super.onPageStarted(view, url, favicon);
+	}
+
+	@Override
 	public boolean shouldOverrideUrlLoading(@NonNull WebView view,
 																					@NonNull WebResourceRequest request) {
 		Uri uri = request.getUrl();
@@ -45,6 +51,7 @@ class AracWebClient extends FermataWebClient {
 			external = host.endsWith("waze.com") || host.equals("maps.google.com") ||
 					(host.endsWith("google.com") && uri.getPath() != null && uri.getPath().startsWith("/maps"));
 		}
+		if (!external && request.isForMainFrame() && !AracKopru.yerelAdres(uri.toString())) external = true;
 		if (!external) return super.shouldOverrideUrlLoading(view, request);
 
 		try {

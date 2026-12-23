@@ -346,8 +346,7 @@ public final class SurusTakip implements LocationListener {
 
 	private static String overpass(String q) throws Exception {
 		Exception son = null;
-		for (String sunucu : new String[]{"https://overpass-api.de/api/interpreter",
-				"https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.private.coffee/api/interpreter",
+		for (String sunucu : new String[]{"https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter",
 				"https://overpass.kumi.systems/api/interpreter"}) {
 			try {
 				HttpURLConnection c = (HttpURLConnection) new URL(sunucu + "?data=" + URLEncoder.encode(q, "UTF-8")).openConnection();
@@ -371,8 +370,7 @@ public final class SurusTakip implements LocationListener {
 		String q = "[out:json][timeout:8];way(around:18," + lat + "," + lon + ")[highway][maxspeed];out tags 4;";
 		ByteArrayOutputStream b = null;
 		Exception son = null;
-		for (String sunucu : new String[]{"https://overpass-api.de/api/interpreter",
-				"https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.private.coffee/api/interpreter"}) {
+		for (String sunucu : new String[]{"https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"}) {
 			try {
 				HttpURLConnection c = (HttpURLConnection) new URL(sunucu + "?data=" + URLEncoder.encode(q, "UTF-8")).openConnection();
 				c.setConnectTimeout(6000);

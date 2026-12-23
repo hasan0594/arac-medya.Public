@@ -19,9 +19,10 @@
   </header>
   <div class="cipler" id="cipler"></div>
   <div id="izgara"></div>
-  <p class="ipucu">Basılı tutunca favorilere eklenir</p>
+  <p class="ipucu">Basılı tutunca favorilere eklenir · <button type="button" id="iptvEkle" style="background:none;border:1px solid currentColor;color:inherit;border-radius:999px;padding:4px 14px;font:inherit;cursor:pointer">＋ Kendi IPTV listeni ekle</button></p>
 </div>
 <div id="bildirim" role="status"></div>
+<script>document.addEventListener("click", (e) => { if (e.target.id === "iptvEkle" && window.AracMedya) AracMedya.ac("iptv", ""); });</script>
 <script src="ortak.js"></script>
 <script src="tvlogolar.js"></script>
 <script>if (new URLSearchParams(location.search).get("k") === "fav") document.body.classList.add("fav");</script>

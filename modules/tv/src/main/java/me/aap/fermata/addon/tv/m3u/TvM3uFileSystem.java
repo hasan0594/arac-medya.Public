@@ -28,6 +28,11 @@ public class TvM3uFileSystem extends M3uFileSystem {
 		return super.getResource(rid).cast();
 	}
 
+	/** Araç Medya: yeni, boş bir TV listesi dosyası. */
+	public TvM3uFile yeniDosya() {
+		return (TvM3uFile) newFile();
+	}
+
 	protected TvM3uFile createM3uFile(Rid rid) {
 		return new TvM3uFile(rid);
 	}

@@ -44,7 +44,7 @@ final class ArkaKoltuk {
 		var sp = c.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE);
 		String k = sp.getString("arkaKod", null);
 		if (k == null) {
-			k = String.format(Locale.ROOT, "%04d", new Random().nextInt(10000));
+			k = String.format(Locale.ROOT, "%04d", new java.security.SecureRandom().nextInt(10000));
 			sp.edit().putString("arkaKod", k).apply();
 		}
 		return k;
@@ -110,6 +110,27 @@ final class ArkaKoltuk {
 		}
 	}
 
+	/* 5 yanlış koddan sonra o cihaz 10 dakika kilitlenir. */
+	private static final java.util.Map<String, long[]> YANLIS = new java.util.HashMap<>();
+
+	private static synchronized boolean kilitli(String ip) {
+		long[] d = YANLIS.get(ip);
+		if (d == null) return false;
+		if (System.currentTimeMillis() - d[1] > 10 * 60 * 1000L) { YANLIS.remove(ip); return false; }
+		return d[0] >= 5;
+	}
+
+	private static synchronized void yanlis(String ip) {
+		long[] d = YANLIS.get(ip);
+		if (d == null) YANLIS.put(ip, d = new long[2]);
+		d[0]++;
+		d[1] = System.currentTimeMillis();
+	}
+
+	private static synchronized void dogru(String ip) {
+		YANLIS.remove(ip);
+	}
+
 	private static boolean yerel(InetAddress a) {
 		return a.isSiteLocalAddress() || a.isLoopbackAddress() || a.isLinkLocalAddress();
 	}
@@ -138,10 +159,17 @@ final class ArkaKoltuk {
 				gonder(o, 404, "text/plain", "yok".getBytes(StandardCharsets.UTF_8));
 				return;
 			}
+			String ip = k.getInetAddress().getHostAddress();
+			if (kilitli(ip)) {
+				json(o, 429, new JSONObject().put("hata", "kilit"));
+				return;
+			}
 			if (!kod(ctx).equals(u.getQueryParameter("k"))) {
+				yanlis(ip);
 				json(o, 403, new JSONObject().put("hata", "kod"));
 				return;
 			}
+			dogru(ip);
 			switch (yol) {
 				case "/api/kod" -> json(o, 200, new JSONObject().put("tamam", true));
 				case "/api/tv" -> json(o, 200, AracKopru.listeAl(ctx, "tv"));

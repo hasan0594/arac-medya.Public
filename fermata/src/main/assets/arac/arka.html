@@ -75,6 +75,7 @@ async function api(yol, ek) {
   const r = await fetch(u, { cache: "no-store" });
   const j = await r.json();
   if (r.status === 403) { girisGoster("Kod yanlış"); throw new Error("kod"); }
+  if (r.status === 429) { girisGoster("Çok fazla yanlış deneme. 10 dakika sonra tekrar dene."); throw new Error("kod"); }
   if (!r.ok) throw new Error(j.hata || "Hata");
   return j;
 }
