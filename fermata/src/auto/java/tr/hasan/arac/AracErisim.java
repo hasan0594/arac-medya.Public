@@ -167,11 +167,47 @@ public class AracErisim extends me.aap.fermata.auto.AccessibilityEventDispatcher
 				return;
 			}
 			if ((deneme == 1) && sonuc.startsWith("bulunamadi")) kabukTani();
+			if ((deneme == 3) && sonuc.startsWith("bulunamadi")) { kabuklaDokun(); return; }
 			if (deneme < 12) h.postDelayed(this, 2500);
 		}
 	};
 
 	@androidx.annotation.RequiresApi(30)
+	/**
+	 * Android Auto alt çubuğu ayrı bir sanal ekran (ör. 852x80). Son kullanılan uygulama sağdan
+	 * ilk yuvada durur; Shizuku ile o yuvaya dokun. Yuva: arac_kilit/otoAcYuva (varsayılan 4).
+	 */
+	private void kabuklaDokun() {
+		new Thread(() -> {
+			String sonuc;
+			try {
+				for (int i = 0; (i < 15) && !"hazir".equals(me.aap.fermata.auto.AracKilit.shizukuDurum(this)); i++) Thread.sleep(2000);
+				String d = me.aap.fermata.auto.AracKilit.cikti("dumpsys window displays | grep -E 'Display: mDisplayId|init='");
+				java.util.regex.Matcher m = java.util.regex.Pattern.compile("mDisplayId=(\\d+)[^\\n]*\\n\\s*init=(\\d+)x(\\d+)").matcher(d);
+				int cubuk = -1, w = 0, h = 0;
+				while (m.find()) {
+					int id = Integer.parseInt(m.group(1)), ww = Integer.parseInt(m.group(2)), hh = Integer.parseInt(m.group(3));
+					if ((id != 0) && (hh >= 40) && (hh <= 140) && (ww >= 3 * hh)) { cubuk = id; w = ww; h = hh; }
+				}
+				if (cubuk < 0) {
+					sonuc = "alt cubuk ekrani bulunamadi: " + d.replace('\n', ' ');
+				} else {
+					int yuva = getSharedPreferences("arac_kilit", MODE_PRIVATE).getInt("otoAcYuva", 4);
+					int ara = Math.round(h * 0.75f);
+					int x = Math.round(w / 2f + (yuva - 2.5f) * ara), y = h / 2;
+					String c = me.aap.fermata.auto.AracKilit.cikti("input -d " + cubuk + " tap " + x + " " + y + " 2>&1; echo ok");
+					Thread.sleep(4000);
+					sonuc = "dokunuldu ekran=" + cubuk + " " + w + "x" + h + " yuva=" + yuva + " x=" + x + " y=" + y + " cikti=" + c.trim()
+							+ " -> acik=" + me.aap.fermata.auto.SurusTakip.arabada();
+				}
+			} catch (Throwable ex) {
+				sonuc = "hata " + ex;
+			}
+			String son = sonuc;
+			h.post(() -> durumYaz("kabuk: " + son));
+		}, "OtoAcDokun").start();
+	}
+
 	/** Erişilebilirlik araç ekranını göremezse: Shizuku ile ekranları ve pencereleri kaydet (sonraki adım için). */
 	private void kabukTani() {
 		new Thread(() -> {
