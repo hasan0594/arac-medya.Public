@@ -37,7 +37,8 @@ public class AracErisim extends me.aap.fermata.auto.AccessibilityEventDispatcher
 	private final Handler h = new Handler(Looper.getMainLooper());
 	private BroadcastReceiver alici;
 	private DisplayManager.DisplayListener ekranDinle;
-	private int durum = -1;
+	private static int durum = -1;
+	private static volatile boolean calisiyor, bagli;
 	private int deneme;
 	private boolean baslaticiAcildi;
 	private String ad = "Araç Medya";
@@ -124,6 +125,7 @@ public class AracErisim extends me.aap.fermata.auto.AccessibilityEventDispatcher
 		if (d == once) return;
 		durumYaz("baglanti " + once + " -> " + d);
 		if (d != 2) {
+			bagli = false;
 			h.removeCallbacks(dene);
 			return;
 		}
@@ -136,10 +138,60 @@ public class AracErisim extends me.aap.fermata.auto.AccessibilityEventDispatcher
 		} catch (Throwable ignore) {
 		}
 		if (!acik) return;
-		deneme = 0;
-		baslaticiAcildi = false;
-		h.removeCallbacks(dene);
-		h.postDelayed(dene, 5000);
+		otoAc(getApplicationContext());
+	}
+
+	/**
+	 * Erişilebilirlik Android Auto ekranını göremiyor; hizmet bağlanırken yeniden de başlayabiliyor.
+	 * Bu yüzden iş, hizmetten bağımsız tek bir iş parçacığında: Shizuku hazır olunca Android Auto'nun
+	 * alt çubuk ekranı (ör. 852x80) çıkana kadar bekle, son uygulama yuvasına dokun, sonucu yaz.
+	 */
+	private static void otoAc(Context app) {
+		bagli = true;
+		if (calisiyor) return;
+		calisiyor = true;
+		new Thread(() -> {
+			String sonuc = "zaman asimi (alt cubuk ekrani cikmadi)";
+			try {
+				for (int i = 0; (i < 25) && bagli && !"hazir".equals(me.aap.fermata.auto.AracKilit.shizukuDurum(app)); i++) {
+					if ((i == 0) || (i == 10)) me.aap.fermata.auto.AdbYerel.shizukuBaslat(app, "oto ac");
+					Thread.sleep(2000);
+				}
+				if (!"hazir".equals(me.aap.fermata.auto.AracKilit.shizukuDurum(app))) {
+					sonuc = "shizuku hazir degil: " + me.aap.fermata.auto.AdbYerel.sonDurum;
+				} else {
+					String son = "";
+					for (int i = 0; (i < 25) && bagli; i++) {
+						if (me.aap.fermata.auto.SurusTakip.arabada()) { sonuc = "uygulama zaten acik"; break; }
+						son = me.aap.fermata.auto.AracKilit.cikti("dumpsys window displays | grep -E 'Display: mDisplayId|init='");
+						java.util.regex.Matcher m = java.util.regex.Pattern.compile("mDisplayId=(\\d+)[^\\n]*\\n\\s*init=(\\d+)x(\\d+)").matcher(son);
+						int cubuk = -1, w = 0, hh = 0;
+						while (m.find()) {
+							int id = Integer.parseInt(m.group(1)), a = Integer.parseInt(m.group(2)), b = Integer.parseInt(m.group(3));
+							if ((id != 0) && (b >= 40) && (b <= 140) && (a >= 3 * b)) { cubuk = id; w = a; hh = b; }
+						}
+						if (cubuk < 0) { Thread.sleep(2000); continue; }
+						Thread.sleep(2500); // simgeler yerleşsin
+						int yuva = app.getSharedPreferences("arac_kilit", MODE_PRIVATE).getInt("otoAcYuva", 4);
+						int ara = Math.round(hh * 0.75f);
+						int x = Math.round(w / 2f + (yuva - 2.5f) * ara), y = hh / 2;
+						String c = me.aap.fermata.auto.AracKilit.cikti("input -d " + cubuk + " tap " + x + " " + y + " 2>&1; echo ok");
+						Thread.sleep(4000);
+						sonuc = "dokunuldu ekran=" + cubuk + " " + w + "x" + hh + " yuva=" + yuva + " x=" + x + " y=" + y
+								+ " cikti=" + c.trim() + " -> acik=" + me.aap.fermata.auto.SurusTakip.arabada();
+						break;
+					}
+					if (sonuc.startsWith("zaman")) sonuc += " | " + son.replace('\n', ' ');
+				}
+			} catch (Throwable ex) {
+				sonuc = "hata " + ex;
+			} finally {
+				calisiyor = false;
+			}
+			Log.w(T, "oto ac: " + sonuc);
+			String z = new java.text.SimpleDateFormat("dd.MM HH:mm:ss", java.util.Locale.ROOT).format(new java.util.Date());
+			app.getSharedPreferences("arac_kilit", MODE_PRIVATE).edit().putString("otoAcDurum", z + " " + sonuc).apply();
+		}, "OtoAc").start();
 	}
 
 	private final Runnable dene = new Runnable() {
