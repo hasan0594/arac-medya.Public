@@ -131,6 +131,8 @@ public class SanalEkranServisi extends Binder {
 	 * tur 0: güvenilir + kilitsiz + kendi ekran grubu (eski yöntem)
 	 * tur 1: scrcpy gibi: güvenilir + kilitsiz + kendi odak + kendi grup (cihaz grubu yok)
 	 * tur 2: sade: güvenilir değil, grup bayrağı yok (sıradan ikinci ekran gibi)
+	 * tur 3: klavyeli: tur 1 + sistem süslemeleri; klavye bu ekranda açılır (güvenilmeyen ekranda
+	 *        Android klavyeyi telefona gönderiyordu, arabada görünmüyordu)
 	 */
 	private int olustur(Surface s, int w, int h, int dpi, int tur) throws Exception {
 		kapat();
@@ -145,6 +147,10 @@ public class SanalEkranServisi extends Binder {
 				if (Build.VERSION.SDK_INT >= 34) f |= (1 << 15);
 			} else if (tur == 1) {
 				f |= (1 << 10) | (1 << 11) | (1 << 12) | (1 << 13) | (1 << 14); // + OWN_FOCUS
+			} else if (tur == 3) {
+				// TRUSTED, OWN_DISPLAY_GROUP, ALWAYS_UNLOCKED, TOUCH_FEEDBACK_DISABLED, OWN_FOCUS
+				// + SHOULD_SHOW_SYSTEM_DECORATIONS (klavye ancak böyle ekranlarda yerel açılır)
+				f |= (1 << 9) | (1 << 10) | (1 << 11) | (1 << 12) | (1 << 13) | (1 << 14);
 			} else {
 				f |= (1 << 13); // sadece dokunma titreşimi kapalı
 			}

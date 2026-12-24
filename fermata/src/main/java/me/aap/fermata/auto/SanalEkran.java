@@ -103,7 +103,7 @@ public final class SanalEkran {
 				d.writeInt(w);
 				d.writeInt(h);
 				d.writeInt(dpi);
-				d.writeInt(c.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).getInt("sanalTur", 2));
+				d.writeInt(tur(c));
 				servis.transact(SanalEkranServisi.OLUSTUR, d, r, 0);
 				r.readException();
 				id = r.readInt();
@@ -164,6 +164,22 @@ public final class SanalEkran {
 		String bilesen = i.getComponent().flattenToShortString();
 		new Thread(() -> gonder(SanalEkranServisi.BASLAT, p -> p.writeString(bilesen), true), "AracSanalDogrudan").start();
 		return true;
+	}
+
+	/**
+	 * Gizli ekran türü. Gizli ekranda Yandex kullanılınca (varsayılan) bir kereliğine klavyeli türe (4) geçilir:
+	 * eski türde arama kutusuna basınca klavye telefonda açılıyordu.
+	 */
+	public static int tur(Context c) {
+		android.content.SharedPreferences p = c.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE);
+		if (!p.getBoolean("sanalTurKlavye", false)) {
+			String ilk = c.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE).getString("gizliIlk", "yandex");
+			android.content.SharedPreferences.Editor e = p.edit().putBoolean("sanalTurKlavye", true);
+			if ("yandex".equals(ilk)) e.putInt("sanalTur", 3);
+			e.apply();
+			if ("yandex".equals(ilk)) return 3;
+		}
+		return p.getInt("sanalTur", 2);
 	}
 
 	/** Gizli ekran türü 3 mü (güvenilmeyen ekran)? */

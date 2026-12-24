@@ -189,7 +189,7 @@ final class Bolunmus {
 			sanalAciliyor = false;
 			if (id >= 0) {
 				Log.i("Sanal ekran acildi: ", id);
-				android.util.Log.w("AracTani", "sanal ekran acildi id=" + id + " " + w + "x" + h + " dpi=" + dpi + " tur=" + ctx.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).getInt("sanalTur", 2));
+				android.util.Log.w("AracTani", "sanal ekran acildi id=" + id + " " + w + "x" + h + " dpi=" + dpi + " tur=" + SanalEkran.tur(ctx));
 				android.content.SharedPreferences bp = ctx.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE);
 				String son = bp.getString("sonUyg", null);
 				// Varsayılan: gizli ekranda önce Yandex navigasyon açılır (orada sorunsuz çalışıyor)

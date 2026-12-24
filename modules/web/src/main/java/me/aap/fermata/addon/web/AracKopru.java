@@ -886,7 +886,7 @@ class AracKopru {
 	@JavascriptInterface
 	public int sanalTur() {
 		if (!izin()) return 0;
-		return ctx.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).getInt("sanalTur", 2);
+		return me.aap.fermata.auto.SanalEkran.tur(ctx);
 	}
 
 	@JavascriptInterface
