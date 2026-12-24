@@ -41,6 +41,35 @@ public class FermataApplication extends NetSplitCompatApp {
 		return App.get();
 	}
 
+	/**
+	 * Araç Medya: "Araç Medya Ayna" Android Auto'da ayrı uygulama olarak görünüyordu; araba bağlanınca
+	 * Android Auto bazen onu açıyor, ekran önce telefonun aynası olarak geliyordu. Bir kereliğine gizlenir;
+	 * Ayarlar › Sistem › "Ayrı ayna uygulaması" ile geri açılabilir (bölünmüş ekran bundan etkilenmez).
+	 */
+	private static void aynaIlkAyar(android.content.Context c) {
+		try {
+			android.content.SharedPreferences p = c.getSharedPreferences("arac_kilit", MODE_PRIVATE);
+			if (p.getBoolean("aynaGizlendi_v1", false)) return;
+			p.edit().putBoolean("aynaGizlendi_v1", true).apply();
+			aynaAyarla(c, false);
+		} catch (Throwable ignore) {
+		}
+	}
+
+	public static void aynaAyarla(android.content.Context c, boolean acik) {
+		c.getPackageManager().setComponentEnabledSetting(
+				new android.content.ComponentName(c.getPackageName(), "tr.hasan.arac.AracAyna"),
+				acik ? android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+						: android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+				android.content.pm.PackageManager.DONT_KILL_APP);
+	}
+
+	public static boolean aynaAcik(android.content.Context c) {
+		return c.getPackageManager().getComponentEnabledSetting(
+				new android.content.ComponentName(c.getPackageName(), "tr.hasan.arac.AracAyna"))
+				!= android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+	}
+
 	/** Araç Medya: bellek kullanımı 16 MB'den fazla değişince tanılama kaydına yazılır (bellek taşması araması). */
 	private static void bellekIzle() {
 		Thread t = new Thread(() -> {
@@ -70,6 +99,7 @@ public class FermataApplication extends NetSplitCompatApp {
 		me.aap.fermata.auto.AracHata.kur(this);
 		me.aap.fermata.auto.AracKilit.acilistaDenetle(this);
 		bellekIzle();
+		aynaIlkAyar(this);
 		vfsManager = new FermataVfsManager();
 		bitmapCache = new BitmapCache();
 	}

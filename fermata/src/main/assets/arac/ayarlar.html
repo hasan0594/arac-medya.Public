@@ -72,6 +72,7 @@
       <div class="satir"><div class="y"><p class="b">Görünürlüğü test et</p><p class="a">Android Auto'nun uygulamayı gösterip göstermeyeceğini yeniden denetler</p></div><button class="dg" type="button" id="vTest">Test et</button></div>
       <div class="satir"><div class="y"><p class="b">Bilgisayarla onar</p><p class="a">Shizuku yoksa: USB hata ayıklamayı aç, telefonu bilgisayara bağla, komutu terminale yapıştır, telefonda "Güncelle"ye dokun. Ayarlar korunur.</p></div><button class="dg" type="button" id="vKomut">Komutu kopyala</button></div>
       <div class="satir"><div class="y"><p class="b">Shizuku (kilitliyken çalışma)</p><p class="a" id="zDurum">…</p></div><button class="dg" type="button" id="zDugme">Aç</button></div>
+      <div class="satir" id="aynaSatir"><div class="y"><p class="b">Ayrı ayna uygulaması</p><p class="a">Android Auto'da "Araç Medya Ayna" simgesi. Kapalıyken araba bağlanınca telefonun aynası açılmaz (bölünmüş ekran etkilenmez)</p></div><button class="anahtar" type="button" role="switch" aria-checked="false" aria-label="Ayrı ayna uygulaması" id="aynaAnahtar"><span></span></button></div>
       <div class="satir" id="sanalSatir" hidden><div class="y"><p class="b">Bölünmüş ekranda gizli ekran</p><p class="a">Uygulamalar telefonun görünmeyen ikinci ekranında açılır, telefon kilitli kalabilir</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Gizli ekran" id="sanalAnahtar"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Shizuku'yu yeniden başlat</p><p class="a" id="syDurum">Arabada Shizuku durursa kendiliğinden yeniden başlar (Wi-Fi gerekmez). Önce bilgisayarda shizuku_baslat.bat bir kez çalışmalı. İlk seferde telefonda "Her zaman izin ver" de.</p></div><button class="dg" type="button" id="syDugme">Başlat</button></div>
       <div class="satir"><div class="y"><p class="b">Gizli ekranda ilk açılan</p><p class="a" id="gizliIlkNot">Bölünmüş ekran açılınca gizli ekranda hangi uygulama gelsin</p></div>
@@ -132,7 +133,7 @@ function selamGoster() {
   document.querySelectorAll(".anahtar[data-y]").forEach((b) => b.setAttribute("aria-checked", depoOku(b.dataset.y, "acik") === "kapali" ? "false" : "true"));
   document.querySelectorAll(".anahtar[data-v]").forEach((b) => b.setAttribute("aria-checked", (K && K.videoArka && !K.videoArka()) ? "false" : "true"));
 }
-document.querySelectorAll(".anahtar:not(#sAnahtar):not(#sanalAnahtar):not(#panelAnahtar):not(#otoAcAnahtar):not(#arkaAnahtar):not([data-surus]):not(#ytSonraki)").forEach((b) => b.addEventListener("click", () => {
+document.querySelectorAll(".anahtar:not(#sAnahtar):not(#sanalAnahtar):not(#panelAnahtar):not(#otoAcAnahtar):not(#arkaAnahtar):not(#aynaAnahtar):not([data-surus]):not(#ytSonraki)").forEach((b) => b.addEventListener("click", () => {
   const v = b.getAttribute("aria-checked") !== "true";
   b.setAttribute("aria-checked", v ? "true" : "false");
   if (b.dataset.v) { if (K && K.videoArkaAyarla) K.videoArkaAyarla(v); }
@@ -370,6 +371,14 @@ document.querySelectorAll(".anahtar[data-surus]").forEach((a) => {
   const a = document.getElementById("ytSonraki");
   a.setAttribute("aria-checked", d.sonraki === false ? "false" : "true");
   a.onclick = () => { const v = a.getAttribute("aria-checked") !== "true"; K.ytAyarla("sonraki", String(v)); a.setAttribute("aria-checked", v ? "true" : "false"); };
+})();
+
+/* Ayrı ayna uygulaması */
+(function () {
+  const b = document.getElementById("aynaAnahtar");
+  if (!K || !K.aynaUygulama) { b.closest(".satir").hidden = true; return; }
+  b.setAttribute("aria-checked", K.aynaUygulama() ? "true" : "false");
+  b.addEventListener("click", () => { const v = b.getAttribute("aria-checked") !== "true"; K.aynaUygulamaAyarla(v); b.setAttribute("aria-checked", v ? "true" : "false"); });
 })();
 
 /* Gizli ekranda ilk açılan uygulama */

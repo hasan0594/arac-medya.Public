@@ -365,6 +365,27 @@ class AracKopru {
 		return sb.append(']').toString();
 	}
 
+	/** "Araç Medya Ayna" Android Auto'da ayrı uygulama olarak görünsün mü. */
+	@JavascriptInterface
+	public boolean aynaUygulama() {
+		if (!izin()) return false;
+		try {
+			return me.aap.fermata.FermataApplication.aynaAcik(ctx);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	@JavascriptInterface
+	public void aynaUygulamaAyarla(boolean acik) {
+		if (!izin()) return;
+		try {
+			me.aap.fermata.FermataApplication.aynaAyarla(ctx, acik);
+		} catch (Throwable e) {
+			Log.e(e, "Ayna ayari");
+		}
+	}
+
 	/** Telefonun internet bağlantısı: "wifi", "wifi-yok" (internetsiz Wi-Fi), "mobil" ya da "yok". */
 	@JavascriptInterface
 	public String ag() {
