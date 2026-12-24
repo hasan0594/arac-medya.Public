@@ -207,7 +207,12 @@ public final class SanalEkran {
 	}
 
 	/** Telefonun ekran ışığını kapatır (kapali=true) ya da geri açar. Shizuku gerekir; ayar "panelKapat". */
+	/** Son istenen durum: her dokunuşta tekrar tekrar "aç" komutu gönderilmesin. */
+	private static volatile Boolean panelSon;
+
 	public static void panel(Context c, boolean kapali) {
+		if (Boolean.valueOf(kapali).equals(panelSon)) return;
+		panelSon = kapali;
 		panel(c, kapali, 0);
 	}
 
