@@ -177,6 +177,9 @@ final class Bolunmus {
 	/** Sanal ekranı aç; olmazsa telefon ekranını yansıtmaya dön. */
 	private static volatile boolean sanalAciliyor;
 
+	/** Yandex Navigasyon, yoksa Yandex Haritalar. */
+	static final String[] YANDEX = {"ru.yandex.yandexnavi", "ru.yandex.yandexmaps"};
+
 	private static void sanalAc(MainCarActivity a, android.view.Surface s, int w, int h) {
 		sanalAciliyor = true;
 		Context ctx = a.getContext();
@@ -187,7 +190,17 @@ final class Bolunmus {
 			if (id >= 0) {
 				Log.i("Sanal ekran acildi: ", id);
 				android.util.Log.w("AracTani", "sanal ekran acildi id=" + id + " " + w + "x" + h + " dpi=" + dpi + " tur=" + ctx.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).getInt("sanalTur", 2));
-				String son = ctx.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE).getString("sonUyg", null);
+				android.content.SharedPreferences bp = ctx.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE);
+				String son = bp.getString("sonUyg", null);
+				// Varsayılan: gizli ekranda önce Yandex navigasyon açılır (orada sorunsuz çalışıyor)
+				if ("yandex".equals(bp.getString("gizliIlk", "yandex"))) {
+					for (String y : YANDEX) {
+						if (SanalEkran.uygulamaAc(ctx, y)) {
+							android.util.Log.w("AracTani", "gizli ekranda yandex acildi: " + y);
+							return;
+						}
+					}
+				}
 				// Son kullanılan uygulama yoksa ya da açılamazsa kendi uygulama listemizi göster (Samsung ana ekranı burada boş kalır)
 				if ((son == null) || !SanalEkran.uygulamaAc(ctx, son)) SanalEkran.baslatici(ctx);
 				return;

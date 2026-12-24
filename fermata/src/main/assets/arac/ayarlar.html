@@ -73,6 +73,8 @@
       <div class="satir"><div class="y"><p class="b">Shizuku (kilitliyken çalışma)</p><p class="a" id="zDurum">…</p></div><button class="dg" type="button" id="zDugme">Aç</button></div>
       <div class="satir" id="sanalSatir" hidden><div class="y"><p class="b">Bölünmüş ekranda gizli ekran</p><p class="a">Uygulamalar telefonun görünmeyen ikinci ekranında açılır, telefon kilitli kalabilir</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Gizli ekran" id="sanalAnahtar"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Shizuku'yu yeniden başlat</p><p class="a" id="syDurum">Arabada Shizuku durursa kendiliğinden yeniden başlar (Wi-Fi gerekmez). Önce bilgisayarda shizuku_baslat.bat bir kez çalışmalı. İlk seferde telefonda "Her zaman izin ver" de.</p></div><button class="dg" type="button" id="syDugme">Başlat</button></div>
+      <div class="satir"><div class="y"><p class="b">Gizli ekranda ilk açılan</p><p class="a" id="gizliIlkNot">Bölünmüş ekran açılınca gizli ekranda hangi uygulama gelsin</p></div>
+        <div class="seg" id="gizliIlk"><button type="button" data-d="yandex">Yandex</button><button type="button" data-d="son">Son kullanılan</button></div></div>
       <div class="satir"><div class="y"><p class="b">Gizli ekran türü</p><p class="a">Navigasyon başlayınca ekran Haritalar'a geçiyorsa diğer türleri dene (değiştirince bölünmüş ekranı kapatıp aç)</p></div>
         <div class="seg" id="sanalTur"><button type="button" data-d="0">1</button><button type="button" data-d="1">2</button><button type="button" data-d="2">3</button></div></div>
       <div class="satir"><div class="y"><p class="b">Arka koltuk ekranı</p><p class="a">Çocuklar tabletten TV ve YouTube izler. Telefonda Mobil erişim noktasını aç, tableti bağla, tarayıcıda adresi yaz.</p><p class="a" id="arkaBilgi" style="font-weight:700"></p></div><button class="anahtar" type="button" role="switch" aria-checked="false" aria-label="Arka koltuk ekranı" id="arkaAnahtar"><span></span></button></div>
@@ -367,6 +369,16 @@ document.querySelectorAll(".anahtar[data-surus]").forEach((a) => {
   const a = document.getElementById("ytSonraki");
   a.setAttribute("aria-checked", d.sonraki === false ? "false" : "true");
   a.onclick = () => { const v = a.getAttribute("aria-checked") !== "true"; K.ytAyarla("sonraki", String(v)); a.setAttribute("aria-checked", v ? "true" : "false"); };
+})();
+
+/* Gizli ekranda ilk açılan uygulama */
+(function () {
+  const seg = document.getElementById("gizliIlk");
+  if (!K || !K.gizliIlk) { seg.closest(".satir").hidden = true; return; }
+  const isaretle = (x) => seg.querySelectorAll("button").forEach((b) => b.classList.toggle("secili", b.dataset.d === String(x)));
+  isaretle(K.gizliIlk());
+  if (K.yandexVar && !K.yandexVar()) document.getElementById("gizliIlkNot").textContent = "Yandex Navigasyon telefonda kurulu değil; kurulunca gizli ekranda kendiliğinden açılır";
+  seg.querySelectorAll("button").forEach((b) => b.onclick = () => { K.gizliIlkAyarla(b.dataset.d); isaretle(b.dataset.d); });
 })();
 
 /* Gizli ekran türü (deneme) */

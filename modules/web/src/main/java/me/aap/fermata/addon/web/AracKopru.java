@@ -858,6 +858,31 @@ class AracKopru {
 		return me.aap.fermata.auto.AdbYerel.sonDurum;
 	}
 
+	/** Gizli ekran açılınca ilk ne açılsın: "yandex" ya da "son" (son kullanılan). */
+	@JavascriptInterface
+	public String gizliIlk() {
+		if (!izin()) return "yandex";
+		return ctx.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE).getString("gizliIlk", "yandex");
+	}
+
+	@JavascriptInterface
+	public void gizliIlkAyarla(String v) {
+		if (!izin()) return;
+		ctx.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE).edit()
+				.putString("gizliIlk", "son".equals(v) ? "son" : "yandex").apply();
+	}
+
+	/** Yandex Navigasyon ya da Haritalar kurulu mu. */
+	@JavascriptInterface
+	public boolean yandexVar() {
+		if (!izin()) return false;
+		android.content.pm.PackageManager pm = ctx.getPackageManager();
+		for (String p : new String[]{"ru.yandex.yandexnavi", "ru.yandex.yandexmaps"}) {
+			if (pm.getLaunchIntentForPackage(p) != null) return true;
+		}
+		return false;
+	}
+
 	@JavascriptInterface
 	public int sanalTur() {
 		if (!izin()) return 0;
