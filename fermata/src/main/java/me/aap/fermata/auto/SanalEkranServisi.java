@@ -27,7 +27,7 @@ import java.lang.reflect.Method;
  */
 public class SanalEkranServisi extends Binder {
 	static final String TANIM = "me.aap.fermata.auto.SanalEkran";
-	static final int OLUSTUR = 1, BOYUT = 2, YUZEY = 3, DOKUN = 4, TUS = 5, BASLAT = 6, KAPAT = 7, KOMUT = 8, PANEL = 9;
+	static final int OLUSTUR = 1, BOYUT = 2, YUZEY = 3, DOKUN = 4, TUS = 5, BASLAT = 6, KAPAT = 7, KOMUT = 8, PANEL = 9, IME = 10, TUS_META = 11;
 	private static final int YOK_ET = 16777115; // Shizuku'nun "servisi kapat" kodu
 	private static final String KABUK = "com.android.shell";
 
@@ -110,6 +110,15 @@ public class SanalEkranServisi extends Binder {
 				}
 				case KAPAT -> {
 					kapat();
+					if (reply != null) reply.writeNoException();
+				}
+				case IME -> {
+					imePolitika(data.readInt());
+					if (reply != null) reply.writeNoException();
+				}
+				case TUS_META -> {
+					int kod = data.readInt(), meta = data.readInt();
+					tus(kod, meta);
 					if (reply != null) reply.writeNoException();
 				}
 				case KOMUT -> {
@@ -282,11 +291,25 @@ public class SanalEkranServisi extends Binder {
 	}
 
 	private void tus(int kod) throws Exception {
+		tus(kod, 0);
+	}
+
+	private void tus(int kod, int meta) throws Exception {
 		long t = SystemClock.uptimeMillis();
-		KeyEvent a = new KeyEvent(t, t, KeyEvent.ACTION_DOWN, kod, 0, 0, -1, 0, 0, 0x101);
-		KeyEvent b = new KeyEvent(t, t, KeyEvent.ACTION_UP, kod, 0, 0, -1, 0, 0, 0x101);
+		KeyEvent a = new KeyEvent(t, t, KeyEvent.ACTION_DOWN, kod, 0, meta, -1, 0, 0, 0x101);
+		KeyEvent b = new KeyEvent(t, t, KeyEvent.ACTION_UP, kod, 0, meta, -1, 0, 0, 0x101);
 		enjekte(a);
 		enjekte(b);
+	}
+
+	/** 0 = klavye bu ekranda, 1 = telefonda, 2 = hiç gösterme (Araç Medya klavyesi kullanılır). */
+	private void imePolitika(int p) throws Exception {
+		if (ekranId < 0) return;
+		Class<?> sm = Class.forName("android.os.ServiceManager");
+		Object b = sm.getMethod("getService", String.class).invoke(null, "window");
+		Class<?> stub = Class.forName("android.view.IWindowManager$Stub");
+		Object wm = stub.getMethod("asInterface", android.os.IBinder.class).invoke(null, b);
+		wm.getClass().getMethod("setDisplayImePolicy", int.class, int.class).invoke(wm, ekranId, p);
 	}
 
 	private void enjekte(InputEvent e) throws Exception {

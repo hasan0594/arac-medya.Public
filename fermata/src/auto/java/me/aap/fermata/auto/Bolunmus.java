@@ -311,6 +311,12 @@ final class Bolunmus {
 			else MirrorActivity.onBackButtonClick();
 		}));
 		if (sanal) {
+			// Araç Medya klavyesi: sol taraftaki sayfada açılır, yazılan gizli ekrandaki kutuya gider
+			l.addView(dugme(ctx, b, 0, "⌨", v -> {
+				Runnable r = SanalEkran.klavyeAcDinleyici;
+				if (r != null) r.run();
+				else android.widget.Toast.makeText(ctx, "Önce Araç Medya ana ekranını açın", android.widget.Toast.LENGTH_SHORT).show();
+			}));
 			// Yazı boyutu (Mola'daki "120" düğmesi): sanal ekranın yoğunluğu 100 → 110 → 130 → 160 → 200
 			l.addView(dugme(ctx, b, 0, "A", v -> {
 				var sp = ctx.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE);

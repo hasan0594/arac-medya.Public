@@ -61,6 +61,14 @@ class AracKopru {
 
 	AracKopru(Context ctx, WebView web) {
 		KOPRULER.put(web, this);
+		// Bölünmüş ekrandaki ⌨ düğmesi ana sayfada Araç Medya klavyesini gizli ekran için açar
+		if (web instanceof FermataWebView) {
+			java.lang.ref.WeakReference<WebView> wr = new java.lang.ref.WeakReference<>(web);
+			me.aap.fermata.auto.SanalEkran.klavyeAcDinleyici = () -> {
+				WebView w = wr.get();
+				if (w != null) w.post(() -> w.evaluateJavascript("window.aracKlavye&&aracKlavye.ac('gizli')", null));
+			};
+		}
 		me.aap.fermata.auto.YtKaynak.oynatici = (v) -> ytCal(v.toString(), null);
 		this.ctx = ctx;
 		this.web = web;
@@ -363,6 +371,50 @@ class AracKopru {
 			sb.append(v[i]);
 		}
 		return sb.append(']').toString();
+	}
+
+	/** Uygulama şu an araba ekranında mı (Android Auto). */
+	@JavascriptInterface
+	public boolean arabada() {
+		if (!izin()) return false;
+		FutureTask<Boolean> t = new FutureTask<>(() -> {
+			MainActivityDelegate a = MainActivityDelegate.getActivityDelegate(ctx).peek();
+			return (a != null) && a.isCarActivity();
+		});
+		App.get().run(t);
+		try {
+			return t.get(500, TimeUnit.MILLISECONDS);
+		} catch (Exception ex) {
+			return false;
+		}
+	}
+
+	/** Araç Medya klavyesinden gizli ekrana yazma: tur "k" (karakter), "sil", "bosluk", "giris". */
+	@JavascriptInterface
+	public void gizliYaz(String tur, String ch) {
+		if (!izin()) return;
+		me.aap.fermata.auto.SanalEkran.yaz(ctx, tur, ch);
+	}
+
+	@JavascriptInterface
+	public boolean gizliAcik() {
+		if (!izin()) return false;
+		return me.aap.fermata.auto.SanalEkran.ekranId() >= 0;
+	}
+
+	/** Gizli ekranda yazı: "arac" (Araç Medya klavyesi) ya da "telefon". */
+	@JavascriptInterface
+	public String gizliKlavye() {
+		if (!izin()) return "arac";
+		return me.aap.fermata.auto.SanalEkran.klavyeArac(ctx) ? "arac" : "telefon";
+	}
+
+	@JavascriptInterface
+	public void gizliKlavyeAyarla(String v) {
+		if (!izin()) return;
+		ctx.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE).edit()
+				.putString("gizliKlavye", "telefon".equals(v) ? "telefon" : "arac").apply();
+		me.aap.fermata.auto.SanalEkran.klavyePolitika(ctx);
 	}
 
 	/** "Araç Medya Ayna" Android Auto'da ayrı uygulama olarak görünsün mü. */

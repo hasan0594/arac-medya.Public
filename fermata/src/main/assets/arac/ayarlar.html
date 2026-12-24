@@ -72,6 +72,9 @@
       <div class="satir"><div class="y"><p class="b">Görünürlüğü test et</p><p class="a">Android Auto'nun uygulamayı gösterip göstermeyeceğini yeniden denetler</p></div><button class="dg" type="button" id="vTest">Test et</button></div>
       <div class="satir"><div class="y"><p class="b">Bilgisayarla onar</p><p class="a">Shizuku yoksa: USB hata ayıklamayı aç, telefonu bilgisayara bağla, komutu terminale yapıştır, telefonda "Güncelle"ye dokun. Ayarlar korunur.</p></div><button class="dg" type="button" id="vKomut">Komutu kopyala</button></div>
       <div class="satir"><div class="y"><p class="b">Shizuku (kilitliyken çalışma)</p><p class="a" id="zDurum">…</p></div><button class="dg" type="button" id="zDugme">Aç</button></div>
+      <div class="satir"><div class="y"><p class="b">Araç Medya klavyesi</p><p class="a">Araba ekranında yazı kutusuna dokununca Türkçe klavye açılır (ş, ğ, ı, İ). Android Auto'nun klavyesi sürüşte kapanıyordu</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Araç Medya klavyesi" data-y="aracKlavye"><span></span></button></div>
+      <div class="satir"><div class="y"><p class="b">Gizli ekranda yazı</p><p class="a">Araç Medya: gizli ekranın üstündeki ⌨ ile yazılır, telefon klavyesi çıkmaz. Telefon: telefonun klavyesi gizli ekranda açılır</p></div>
+        <div class="seg" id="gizliKlavye"><button type="button" data-d="arac">Araç Medya</button><button type="button" data-d="telefon">Telefon</button></div></div>
       <div class="satir" id="aynaSatir"><div class="y"><p class="b">Ayrı ayna uygulaması</p><p class="a">Android Auto'da "Araç Medya Ayna" simgesi. Kapalıyken araba bağlanınca telefonun aynası açılmaz (bölünmüş ekran etkilenmez)</p></div><button class="anahtar" type="button" role="switch" aria-checked="false" aria-label="Ayrı ayna uygulaması" id="aynaAnahtar"><span></span></button></div>
       <div class="satir" id="sanalSatir" hidden><div class="y"><p class="b">Bölünmüş ekranda gizli ekran</p><p class="a">Uygulamalar telefonun görünmeyen ikinci ekranında açılır, telefon kilitli kalabilir</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Gizli ekran" id="sanalAnahtar"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Shizuku'yu yeniden başlat</p><p class="a" id="syDurum">Arabada Shizuku durursa kendiliğinden yeniden başlar (Wi-Fi gerekmez). Önce bilgisayarda shizuku_baslat.bat bir kez çalışmalı. İlk seferde telefonda "Her zaman izin ver" de.</p></div><button class="dg" type="button" id="syDugme">Başlat</button></div>
@@ -371,6 +374,15 @@ document.querySelectorAll(".anahtar[data-surus]").forEach((a) => {
   const a = document.getElementById("ytSonraki");
   a.setAttribute("aria-checked", d.sonraki === false ? "false" : "true");
   a.onclick = () => { const v = a.getAttribute("aria-checked") !== "true"; K.ytAyarla("sonraki", String(v)); a.setAttribute("aria-checked", v ? "true" : "false"); };
+})();
+
+/* Gizli ekranda yazı */
+(function () {
+  const seg = document.getElementById("gizliKlavye");
+  if (!K || !K.gizliKlavye) { seg.closest(".satir").hidden = true; return; }
+  const isaretle = (x) => seg.querySelectorAll("button").forEach((b) => b.classList.toggle("secili", b.dataset.d === x));
+  isaretle(K.gizliKlavye());
+  seg.querySelectorAll("button").forEach((b) => b.onclick = () => { K.gizliKlavyeAyarla(b.dataset.d); isaretle(b.dataset.d); });
 })();
 
 /* Ayrı ayna uygulaması */

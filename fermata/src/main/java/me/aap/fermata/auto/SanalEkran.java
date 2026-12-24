@@ -116,6 +116,7 @@ public final class SanalEkran {
 				r.recycle();
 			}
 			ekranId = id;
+			if ((id >= 0) && klavyeArac(c)) gonder(SanalEkranServisi.IME, p -> p.writeInt(2), true);
 			int son = id;
 			ana.post(() -> sonuc.accept(son));
 		}, "AracSanalEkran").start());
@@ -138,6 +139,86 @@ public final class SanalEkran {
 		if (ekranId < 0) return;
 		gonder(SanalEkranServisi.TUS, p -> p.writeInt(kod), false);
 	}
+
+	public static int ekranId() {
+		return ekranId;
+	}
+
+	/** Gizli ekranda yazmak için Araç Medya klavyesi mi (varsayılan), telefonun klavyesi mi kullanılır. */
+	public static boolean klavyeArac(Context c) {
+		return !"telefon".equals(c.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE).getString("gizliKlavye", "arac"));
+	}
+
+	public static void klavyePolitika(Context c) {
+		if (ekranId < 0) return;
+		boolean arac = klavyeArac(c);
+		new Thread(() -> gonder(SanalEkranServisi.IME, p -> p.writeInt(arac ? 2 : 0), true), "AracKlavye").start();
+	}
+
+	private static final java.util.concurrent.ExecutorService YAZICI = java.util.concurrent.Executors.newSingleThreadExecutor();
+
+	/**
+	 * Araç Medya klavyesinden gizli ekrandaki odaktaki kutuya yazar. Harf ve rakamlar tuş olarak gider;
+	 * Türkçe harfler (ç ğ ı İ ö ş ü) ve işaretler panoya konup yapıştırılır. Sıra korunur.
+	 * tur: "k" karakter, "sil", "bosluk", "giris".
+	 */
+	public static void yaz(Context c, String tur, String ch) {
+		if (ekranId < 0) return;
+		YAZICI.execute(() -> {
+			try {
+				switch (tur) {
+					case "sil" -> tusBekle(android.view.KeyEvent.KEYCODE_DEL, 0);
+					case "bosluk" -> tusBekle(android.view.KeyEvent.KEYCODE_SPACE, 0);
+					case "giris" -> tusBekle(android.view.KeyEvent.KEYCODE_ENTER, 0);
+					default -> {
+						if ((ch == null) || ch.isEmpty()) return;
+						char k = ch.charAt(0);
+						if ((k >= 'a') && (k <= 'z') && (k != 'i')) {
+							tusBekle(android.view.KeyEvent.KEYCODE_A + (k - 'a'), 0);
+						} else if ((k >= 'A') && (k <= 'Z') && (k != 'I')) {
+							tusBekle(android.view.KeyEvent.KEYCODE_A + (k - 'A'), android.view.KeyEvent.META_SHIFT_ON | android.view.KeyEvent.META_SHIFT_LEFT_ON);
+						} else if ((k >= '0') && (k <= '9')) {
+							tusBekle(android.view.KeyEvent.KEYCODE_0 + (k - '0'), 0);
+						} else {
+							// i/I de yapıştırılır: Türkçe klavye düzeninde i ve ı karışmasın
+							android.content.ClipboardManager cm = (android.content.ClipboardManager) c.getSystemService(Context.CLIPBOARD_SERVICE);
+							java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1);
+							new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+								try {
+									android.content.ClipData cd = android.content.ClipData.newPlainText("arac", ch);
+									if (android.os.Build.VERSION.SDK_INT >= 33) {
+										android.os.PersistableBundle e = new android.os.PersistableBundle();
+										e.putBoolean("android.content.extra.IS_SENSITIVE", true);
+										cd.getDescription().setExtras(e);
+									}
+									cm.setPrimaryClip(cd);
+								} catch (Throwable ignore) {
+								}
+								l.countDown();
+							});
+							l.await(500, java.util.concurrent.TimeUnit.MILLISECONDS);
+							Thread.sleep(40);
+							tusBekle(android.view.KeyEvent.KEYCODE_PASTE, 0);
+							Thread.sleep(60);
+						}
+					}
+				}
+			} catch (Throwable err) {
+				Log.e(err, "Gizli ekrana yazilamadi");
+			}
+		});
+	}
+
+	private static void tusBekle(int kod, int meta) throws InterruptedException {
+		gonder(SanalEkranServisi.TUS_META, p -> {
+			p.writeInt(kod);
+			p.writeInt(meta);
+		}, true);
+		Thread.sleep(25);
+	}
+
+	/** Bölünmüş ekrandaki ⌨ düğmesi: Araç Medya sayfasında klavyeyi gizli ekran için açar. */
+	public static volatile Runnable klavyeAcDinleyici;
 
 	/** Uygulamayı sanal ekranda açar. */
 	public static boolean uygulamaAc(Context c, String paket) {

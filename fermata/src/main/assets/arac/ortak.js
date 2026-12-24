@@ -225,3 +225,10 @@ window.sesDurum = function (o) {
     window.__sesZ = setTimeout(() => k.classList.remove("acik"), o.d === "tamam" ? 1800 : 3500);
   }
 };
+
+/* Araç Medya klavyesi (araba ekranında Türkçe ekran klavyesi) */
+(function () {
+  if (document.querySelector('script[src="klavye.js"]')) return;
+  const yukle = () => { const s = document.createElement("script"); s.src = "klavye.js"; document.head.appendChild(s); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", yukle); else yukle();
+})();
