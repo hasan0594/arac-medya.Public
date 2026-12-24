@@ -606,7 +606,30 @@ class AracKopru {
 	}
 
 	/**
-	 * Oynatma kontrolü: "oynat", "duraklat", "sonraki", "onceki".
+	 * Çalanın konumu: {"p":ms,"d":ms}. Canlı yayında d = 0.
+	 */
+	@JavascriptInterface
+	public String konum() {
+		if (!izin()) return null;
+		FutureTask<String> t = new FutureTask<>(() -> {
+			MainActivityDelegate a = MainActivityDelegate.getActivityDelegate(ctx).peek();
+			if (a == null) return "{\"p\":0,\"d\":0}";
+			me.aap.fermata.media.engine.MediaEngine eng = a.getMediaSessionCallback().getEngine();
+			if ((eng == null) || (eng.getSource() == null)) return "{\"p\":0,\"d\":0}";
+			Long p = eng.getPosition().peek(), d = eng.getDuration().peek();
+			long pp = (p == null) ? 0 : Math.max(0, p), dd = (d == null) ? 0 : Math.max(0, d);
+			return "{\"p\":" + pp + ",\"d\":" + dd + "}";
+		});
+		App.get().run(t);
+		try {
+			return t.get(500, TimeUnit.MILLISECONDS);
+		} catch (Exception ex) {
+			return "{\"p\":0,\"d\":0}";
+		}
+	}
+
+	/**
+	 * Oynatma kontrolü: "oynat", "duraklat", "sonraki", "onceki", "atla:<ms>", "git:<ms>".
 	 */
 	@JavascriptInterface
 	public void kontrol(String k) {
@@ -618,7 +641,27 @@ class AracKopru {
 				case "duraklat" -> cb.onPause();
 				case "sonraki" -> cb.onSkipToNext();
 				case "onceki" -> cb.onSkipToPrevious();
-				default -> Log.w("Bilinmeyen kontrol: ", k);
+				default -> {
+					// "atla:<ms>" ileri/geri sarma, "git:<ms>" belirli yere gitme
+					me.aap.fermata.media.engine.MediaEngine eng = cb.getEngine();
+					if ((eng == null) || (eng.getSource() == null)) return;
+					try {
+						if (k.startsWith("git:")) {
+							cb.onSeekTo(Math.max(0, Long.parseLong(k.substring(4))));
+						} else if (k.startsWith("atla:")) {
+							long d = Long.parseLong(k.substring(5));
+							eng.getPosition().onSuccess(pos -> eng.getDuration().onSuccess(dur -> {
+								long y = Math.max(0, pos + d);
+								if ((dur != null) && (dur > 0)) y = Math.min(y, Math.max(0, dur - 1000));
+								cb.onSeekTo(y);
+							}));
+						} else {
+							Log.w("Bilinmeyen kontrol: ", k);
+						}
+					} catch (NumberFormatException ex) {
+						Log.w("Bilinmeyen kontrol: ", k);
+					}
+				}
 			}
 		}));
 	}
@@ -1154,6 +1197,41 @@ class AracKopru {
 				})));
 	}
 
+	/** YouTube sayfasında mikrofon: söylenen her şey YouTube'da aranır (komut olarak yorumlanmaz). */
+	private void ytSesliAra(MainActivityDelegate a) {
+		if (me.aap.fermata.auto.CevrimdisiSes.kullan(ctx)) {
+			cevap("sesDurum", "{\"d\":\"dinliyor\"}");
+			me.aap.fermata.auto.CevrimdisiSes.dinle(ctx, new me.aap.fermata.auto.CevrimdisiSes.Dinleyici() {
+				@Override
+				public void kismi(String m) {
+					cevap("sesDurum", "{\"d\":\"kismi\",\"m\":" + JSONObject.quote(m) + "}");
+				}
+
+				@Override
+				public void bitti(String m, String hata) {
+					if ((hata == null) && (m != null) && !m.trim().isEmpty()) {
+						cevap("sesDurum", "{\"d\":\"tamam\",\"m\":" + JSONObject.quote(m) + "}");
+						cevap("ytSes", JSONObject.quote(m.trim()));
+					} else {
+						cevap("sesDurum", "{\"d\":\"" + ((hata != null) ? "hata" : "bos") + "\",\"m\":" +
+								JSONObject.quote((hata != null) ? hata : "") + "}");
+					}
+				}
+			});
+			return;
+		}
+		cevap("sesDurum", "{\"d\":\"dinliyor\"}");
+		a.startSpeechRecognizer().onCompletion((q, err) -> {
+			if ((err == null) && (q != null) && !q.isEmpty() && (q.get(0) != null) && !q.get(0).trim().isEmpty()) {
+				String m = q.get(0).trim();
+				cevap("sesDurum", "{\"d\":\"tamam\",\"m\":" + JSONObject.quote(m) + "}");
+				cevap("ytSes", JSONObject.quote(m));
+			} else {
+				cevap("sesDurum", "{\"d\":\"bos\",\"m\":\"\"}");
+			}
+		});
+	}
+
 	@JavascriptInterface
 	public void ac(String hedef, String ek) {
 		if (!izin()) return;
@@ -1177,6 +1255,10 @@ class AracKopru {
 					case "iptv" -> a.showFragment(R.id.tv_fragment);
 					case "ana" -> a.showFragment(R.id.ana_ekran_fragment);
 					case "ses" -> {
+						if ("yt".equals(ek)) {
+							ytSesliAra(a);
+							return;
+						}
 						if (me.aap.fermata.auto.CevrimdisiSes.kullan(ctx)) {
 							cevap("sesDurum", "{\"d\":\"dinliyor\"}");
 							me.aap.fermata.auto.CevrimdisiSes.dinle(ctx, new me.aap.fermata.auto.CevrimdisiSes.Dinleyici() {

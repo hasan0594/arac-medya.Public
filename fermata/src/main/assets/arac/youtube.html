@@ -171,7 +171,8 @@ $("q").addEventListener("input", () => {
 $("q").addEventListener("keydown", (e) => { if (e.key === "Enter") { secili = -1; cipCiz(); ara($("q").value); $("q").blur(); } });
 $("q").addEventListener("blur", () => setTimeout(() => { $("oneri").innerHTML = ""; }, 200));
 $("bAra").onclick = () => { secili = -1; cipCiz(); ara($("q").value); };
-$("bMik").onclick = () => { if (K) K.ac("ses", ""); };
+$("bMik").onclick = () => { if (K) K.ac("ses", "yt"); };
+window.ytSes = (m) => { if (!m) return; $("q").value = m; secili = -1; cipCiz(); ara(m); };
 
 /* Sesli komuttan gelen arama: youtube.html?q=... */
 const gelen = new URLSearchParams(location.search).get("q");
