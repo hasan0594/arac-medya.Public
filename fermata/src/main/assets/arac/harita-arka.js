@@ -20,7 +20,7 @@
     st.textContent = ".arkaHarita{position:absolute;inset:0;z-index:0;overflow:hidden;opacity:0;transition:opacity .6s;pointer-events:none}" +
       ".arkaHarita.hazir{opacity:1}.arkaHarita .hk{position:absolute;inset:0}" +
       ".arkaHarita::after{content:\"\";position:absolute;inset:0;pointer-events:none;" +
-      "background:radial-gradient(60% 70% at 50% 55%,rgba(5,5,8,.25),rgba(5,5,8,.78) 100%)}" +
+      "background:radial-gradient(70% 80% at 50% 55%,rgba(5,5,8,.05),rgba(5,5,8,.5) 100%)}" +
       ".arkaHarita .maplibregl-ctrl-attrib{font-size:9px;opacity:.55}" +
       ".arkaHarita .ben{width:20px;height:20px;border-radius:50%;background:#3D8BFF;border:3px solid #fff;box-shadow:0 0 0 7px rgba(61,139,255,.3)}";
     document.head.appendChild(st);
@@ -39,7 +39,7 @@
         const e = document.createElement("div"); e.className = "ben";
         isaret = new maplibregl.Marker({ element: e });
         if (son) isaret.setLngLat([son.lon, son.lat]).addTo(harita);
-        harita.on("load", () => d.classList.add("hazir"));
+        harita.on("load", () => { d.classList.add("hazir"); kap.classList.add("haritali"); });
         try { new ResizeObserver(() => harita.resize()).observe(d); } catch (x) {}
       }).catch(() => { kuruluyor = false; });
     }
@@ -66,6 +66,7 @@
         if (v === gorunur) return;
         gorunur = v;
         d.style.display = v ? "" : "none";
+        kap.classList.toggle("haritali", v && d.classList.contains("hazir"));
         if (v) { kur(); izleBasla(); if (harita) setTimeout(() => harita.resize(), 50); }
         else izleDur();
       }

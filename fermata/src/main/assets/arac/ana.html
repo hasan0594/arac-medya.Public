@@ -562,12 +562,17 @@ aktifKart(); setInterval(aktifKart, 2500);
   const g = cv.getContext("2d"), N = 28, d = new Array(N).fill(0);
   function boy() { const r = cv.getBoundingClientRect(), p = devicePixelRatio || 1; cv.width = Math.max(1, r.width * p); cv.height = Math.max(1, r.height * p); }
   addEventListener("resize", boy); boy();
-  let son = 0;
+  let son = 0, sifirSay = 0;
   function ciz(t) {
     requestAnimationFrame(ciz);
     if (t - son < 50 || document.hidden || !cv.offsetWidth) return; son = t;
     let v = null;
     if (anaCaliyor && K && K.spektrum) v = json(K.spektrum(), null);
+    // Bazı yayınlarda (YouTube videoları) Android sesi ölçemiyor, hep sıfır geliyor: o zaman kendi animasyonumuz
+    if (Array.isArray(v) && v.length) {
+      if (Math.max.apply(null, v) < 4) sifirSay++; else sifirSay = 0;
+      if (sifirSay > 30) v = null;
+    }
     for (let i = 0; i < N; i++) {
       const h = Array.isArray(v) && v.length ? (v[Math.floor(i / N * v.length)] || 0) / 100
         : anaCaliyor ? 0.3 + 0.3 * Math.sin(t / 240 + i * 0.8) * Math.sin(t / 570 + i * 0.3) + 0.15 : 0.06;

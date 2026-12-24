@@ -81,10 +81,29 @@ function gezintiKur() {
 }
 
 /* ---------- saat ---------- */
+/* Saatin yanında Wi-Fi işareti: telefon Wi-Fi'ye bağlıyken görünür (internet yoksa soluk ve çizili) */
+const WIFI_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16.1a5 5 0 0 1 7 0"/><circle cx="12" cy="19.6" r="1.2" fill="currentColor" stroke="none"/></svg>';
+function agGoster() {
+  let a = "yok";
+  try { if (window.AracMedya && AracMedya.ag) a = AracMedya.ag(); } catch (e) {}
+  document.querySelectorAll(".saat").forEach((e) => {
+    let w = e.previousElementSibling;
+    if (!w || !w.classList.contains("wifiIs")) {
+      w = document.createElement("span"); w.className = "wifiIs";
+      w.style.cssText = "display:inline-flex;align-items:center;margin-right:8px;vertical-align:middle;color:currentColor;flex:none";
+      w.innerHTML = WIFI_SVG; e.parentNode.insertBefore(w, e);
+    }
+    const var_ = a === "wifi" || a === "wifi-yok";
+    w.style.display = var_ ? "inline-flex" : "none";
+    w.style.opacity = a === "wifi-yok" ? ".4" : "1";
+    w.title = a === "wifi-yok" ? "Wi-Fi bağlı, internet yok" : "Wi-Fi bağlı";
+  });
+}
 function saatKur() {
   const f = () => {
     const t = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
     document.querySelectorAll(".saat").forEach((e) => { e.textContent = t; });
+    agGoster();
   };
   f(); setInterval(f, 10000);
 }

@@ -70,6 +70,17 @@ html,body{background:transparent!important;height:100%;overflow:hidden;user-sele
 #ipucu.acik{opacity:1}
 @media (max-height:560px){.b96{width:76px;height:76px}.b124{width:98px;height:98px;padding:28px}.orta{gap:40px}#siradaki button{max-width:180px}}
 @media (max-width:700px){#siradaki,.altbar .etk{display:none}.orta{gap:28px}}
+
+/* Harita açıkken: kadran ve kutular saydam, renkler canlı */
+.haritali:not(#surus){background:transparent!important}
+.haritali .kadran svg>circle:first-of-type,.haritali #gKad svg>circle:first-of-type{fill:rgba(8,10,16,.28)!important;stroke:rgba(255,255,255,.35)!important}
+.haritali .kadran svg>circle[r="70"],.haritali #gKad svg>circle[r="70"]{fill:rgba(6,8,14,.55)!important;stroke:rgba(255,255,255,.45)!important}
+.haritali svg circle[r="128"]:not([id]){stroke:rgba(255,255,255,.22)!important}
+.haritali #hiz,.haritali #gHiz{paint-order:stroke;stroke:rgba(0,0,0,.65);stroke-width:4px}
+.haritali .kutu{background:rgba(10,12,20,.42)!important;border-color:rgba(255,255,255,.18)!important;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.haritali .kutu small,.haritali .gYan small{color:#E6E9F2!important;text-shadow:0 1px 3px #000}
+.haritali .kutu b,.haritali .gYan span{text-shadow:0 2px 6px rgba(0,0,0,.85)}
+.haritali .ust,.haritali .gs{text-shadow:0 1px 4px #000}
 </style>
 <style>
 #ilerleme{position:absolute;z-index:3;left:22px;right:22px;bottom:96px;display:none;align-items:center;gap:14px;pointer-events:auto;color:#EEF2FA;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #000}
@@ -118,7 +129,7 @@ body.sarilir #ilerleme{display:flex}
     <div class="gs gYan"><div><small>MESAFE</small><span id="gMesafe">0</span><em>km</em></div><div><small>SÜRE</small><span id="gSure">0</span><em>dk</em></div></div>
     <div class="gs gKad"><svg viewBox="0 0 320 320" aria-hidden="true">
       <defs><radialGradient id="oIc" cx="50%" cy="40%"><stop offset="0" stop-color="#1D1D24"/><stop offset="1" stop-color="#08080B"/></radialGradient>
-      <linearGradient id="oRenk" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#C9CED8"/><stop offset=".6" stop-color="#F2C96A"/><stop offset="1" stop-color="#FF2A2A"/></linearGradient></defs>
+      <linearGradient id="oRenk" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3DDBC4"/><stop offset=".6" stop-color="#F2C96A"/><stop offset="1" stop-color="#FF2A2A"/></linearGradient></defs>
       <circle cx="160" cy="160" r="152" fill="url(#oIc)" stroke="#2C2C35" stroke-width="2"/>
       <g id="oCizgi"></g>
       <circle cx="160" cy="160" r="128" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="10" stroke-linecap="round" stroke-dasharray="603.2 804.2" transform="rotate(135 160 160)"/>

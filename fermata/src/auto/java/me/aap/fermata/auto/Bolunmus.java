@@ -70,7 +70,13 @@ final class Bolunmus {
 
 		// Shizuku hazırsa: telefon ekranı yerine görünmeyen ikinci ekran (telefon kilitli kalabilir)
 		sanal = SanalEkran.kullan(ctx);
-		md = sanal ? null : MirrorDisplay.get();
+		// Araba bağlanınca Shizuku birkaç saniye geç hazır oluyor: o arada telefon ekranının aynası
+		// gösterilmesin, gizli ekran hazırlanana kadar beklensin (en çok ~30 sn, sonra ayna)
+		boolean sanalIstek = ctx.getSharedPreferences("arac_kilit", Context.MODE_PRIVATE).getBoolean("sanal", true);
+		long simdi = System.currentTimeMillis();
+		if (sanal || (simdi - bekleBas > 120000)) { bekleSay = 0; bekleBas = simdi; }
+		boolean bekle = sanalIstek && !sanal && (bekleSay < 20);
+		md = (sanal || bekle) ? null : MirrorDisplay.get();
 		panel = new FrameLayout(ctx);
 		panel.setBackgroundColor(Color.BLACK);
 		panel.setLayoutParams(new FrameLayout.LayoutParams(sag, MATCH_PARENT));
@@ -118,6 +124,26 @@ final class Bolunmus {
 			}
 		});
 		panel.addView(s);
+		if (bekle) {
+			android.widget.TextView hz = new android.widget.TextView(ctx);
+			hz.setText("Gizli ekran hazırlanıyor…");
+			hz.setTextColor(0xFFC9D2E3);
+			hz.setTextSize(15);
+			hz.setGravity(Gravity.CENTER);
+			hz.setLayoutParams(new FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT));
+			panel.addView(hz);
+			if (bekleSay == 0) AdbYerel.shizukuBaslat(ctx, "bolunmus");
+			new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+				if (panel == null) return; // bu arada kapatıldı
+				bekleSay++;
+				if (SanalEkran.kullan(ctx) || (bekleSay >= 20)) {
+					android.util.Log.w("AracTani", "bolunmus: gizli ekran bekleme bitti, hazir=" + SanalEkran.kullan(ctx) + " deneme=" + bekleSay);
+					yenidenAc(a);
+				} else {
+					yenidenBekle(a);
+				}
+			}, 1500);
+		}
 		// Sürüşte video uygulaması açıksa sağ tarafı ört (ses sürer); araç durunca kalkar
 		android.widget.TextView ort = new android.widget.TextView(ctx);
 		ort.setText("Sürüş sırasında video gösterilmez\nAraç durunca görüntü geri gelir");
@@ -219,6 +245,24 @@ final class Bolunmus {
 	}
 
 	/** Boyut / yön değişince paneli yeni ölçüyle baştan kur. */
+	private static int bekleSay;
+	private static long bekleBas;
+
+	/** Shizuku hazır olana kadar 1,5 sn'de bir yeniden bakar (paneli yeniden kurmadan). */
+	private static void yenidenBekle(MainCarActivity a) {
+		Context ctx = a.getContext();
+		new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+			if (panel == null) return;
+			bekleSay++;
+			if (SanalEkran.kullan(ctx) || (bekleSay >= 20)) {
+				android.util.Log.w("AracTani", "bolunmus: gizli ekran bekleme bitti, hazir=" + SanalEkran.kullan(ctx) + " deneme=" + bekleSay);
+				yenidenAc(a);
+			} else {
+				yenidenBekle(a);
+			}
+		}, 1500);
+	}
+
 	private static void yenidenAc(MainCarActivity a) {
 		kapat(a);
 		new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> ac(a), 250);

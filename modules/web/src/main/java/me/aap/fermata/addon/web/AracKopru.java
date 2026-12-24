@@ -365,6 +365,24 @@ class AracKopru {
 		return sb.append(']').toString();
 	}
 
+	/** Telefonun internet bağlantısı: "wifi", "wifi-yok" (internetsiz Wi-Fi), "mobil" ya da "yok". */
+	@JavascriptInterface
+	public String ag() {
+		if (!izin()) return "yok";
+		try {
+			android.net.ConnectivityManager cm = (android.net.ConnectivityManager) ctx.getSystemService(Context.CONNECTIVITY_SERVICE);
+			android.net.Network n = cm.getActiveNetwork();
+			android.net.NetworkCapabilities c = (n == null) ? null : cm.getNetworkCapabilities(n);
+			if (c == null) return "yok";
+			boolean net = c.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+			if (c.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)) return net ? "wifi" : "wifi-yok";
+			if (c.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR)) return "mobil";
+			return net ? "diger" : "yok";
+		} catch (Throwable e) {
+			return "yok";
+		}
+	}
+
 	@JavascriptInterface
 	public void spektrumBirak() {
 		if (!izin()) return;
