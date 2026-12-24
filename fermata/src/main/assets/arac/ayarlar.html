@@ -75,6 +75,7 @@
       <div class="satir"><div class="y"><p class="b">Araç Medya klavyesi</p><p class="a">Araba ekranında yazı kutusuna dokununca Türkçe klavye açılır (ş, ğ, ı, İ). Android Auto'nun klavyesi sürüşte kapanıyordu</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Araç Medya klavyesi" data-y="aracKlavye"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Gizli ekranda yazı</p><p class="a">Araç Medya: gizli ekranın üstündeki ⌨ ile yazılır, telefon klavyesi çıkmaz. Telefon: telefonun klavyesi gizli ekranda açılır</p></div>
         <div class="seg" id="gizliKlavye"><button type="button" data-d="arac">Araç Medya</button><button type="button" data-d="telefon">Telefon</button></div></div>
+      <div class="satir" id="tusSatir"><div class="y"><p class="b">Direksiyon tuş testi</p><p class="a" id="tusNot">20 saniye boyunca direksiyon ya da ana ünite tuşlarına bas; uygulamaya ulaşanları gösterir</p></div><button class="dg" type="button" id="tusBasla">Başlat</button></div>
       <div class="satir" id="aynaSatir"><div class="y"><p class="b">Ayrı ayna uygulaması</p><p class="a">Android Auto'da "Araç Medya Ayna" simgesi. Kapalıyken araba bağlanınca telefonun aynası açılmaz (bölünmüş ekran etkilenmez)</p></div><button class="anahtar" type="button" role="switch" aria-checked="false" aria-label="Ayrı ayna uygulaması" id="aynaAnahtar"><span></span></button></div>
       <div class="satir" id="sanalSatir" hidden><div class="y"><p class="b">Bölünmüş ekranda gizli ekran</p><p class="a">Uygulamalar telefonun görünmeyen ikinci ekranında açılır, telefon kilitli kalabilir</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Gizli ekran" id="sanalAnahtar"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Shizuku'yu yeniden başlat</p><p class="a" id="syDurum">Arabada Shizuku durursa kendiliğinden yeniden başlar (Wi-Fi gerekmez). Önce bilgisayarda shizuku_baslat.bat bir kez çalışmalı. İlk seferde telefonda "Her zaman izin ver" de.</p></div><button class="dg" type="button" id="syDugme">Başlat</button></div>
@@ -92,6 +93,8 @@
       <div class="satir"><div class="y"><p class="b">Kaldığı yerden başlat</p><p class="a">Bağlanınca son dinlediğin yayın çalar</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Kaldığı yerden başlat" data-s="kaldigi"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Görünüm</p><p class="a">Neon ya da gösterge paneli havasında Kokpit</p></div>
         <div class="seg" id="gorunum"><button type="button" data-g="metal">Metal</button><button type="button" data-g="neon">Neon</button><button type="button" data-g="kokpit">Kokpit</button></div></div>
+      <div class="satir" style="flex-wrap:wrap"><div class="y"><p class="b">Renk ve desen</p><p class="a">Vurgu rengi ve arka plan deseni: altın, buz mavisi hız çizgisi, gümüş kapitone, karbon örgü, kırmızı lastik izi, mercan puantiye, zümrüt</p></div>
+        <div class="seg" id="desen" style="flex-wrap:wrap"><button type="button" data-d="altin"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#F2C96A;margin-right:6px;vertical-align:-1px"></i>Altın</button><button type="button" data-d="buz"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#7FD6FF;margin-right:6px;vertical-align:-1px"></i>Buz mavisi</button><button type="button" data-d="gumus"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#D5D9E2;margin-right:6px;vertical-align:-1px"></i>Gümüş</button><button type="button" data-d="karbon"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#FF8A2A;margin-right:6px;vertical-align:-1px"></i>Karbon</button><button type="button" data-d="kirmizi"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#FF4A4A;margin-right:6px;vertical-align:-1px"></i>Kırmızı</button><button type="button" data-d="mercan"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#FF7A6B;margin-right:6px;vertical-align:-1px"></i>Mercan</button><button type="button" data-d="zumrut"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#3DDB9A;margin-right:6px;vertical-align:-1px"></i>Zümrüt</button></div></div>
       <div class="satir"><div class="y"><p class="b">Gece teması</p><p class="a">Güneş: gün batımında · Araç: farlar yanınca · Işık: ortam ışığına göre</p></div>
         <div class="seg" id="tema"><button type="button" data-t="oto">Güneş</button><button type="button" data-t="arac">Araç</button><button type="button" data-t="isik">Işık</button><button type="button" data-t="acik">Açık</button><button type="button" data-t="koyu">Koyu</button></div></div>
       <div class="satir"><div class="y"><p class="b">Video kalitesi</p><p class="a">En yüksek çözünürlük; düşük kalite mobil veriden tasarruf eder</p></div>
@@ -100,6 +103,8 @@
         <div class="seg" id="ytHiz"><button type="button" data-d="75">0.75x</button><button type="button" data-d="100">1x</button><button type="button" data-d="125">1.25x</button><button type="button" data-d="150">1.5x</button></div></div>
       <div class="satir"><div class="y"><p class="b">Bitince sonraki video</p><p class="a">Video bitince ilgili bir video kendiliğinden başlar (kapalıysa durur)</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Bitince sonraki video" id="ytSonraki"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Reklamsız oynatma</p><p class="a">Videolar doğrudan oynatılır, YouTube reklamları hiç gelmez ✓</p></div></div>
+      <div class="satir"><div class="y"><p class="b">Varınca sesli karşılama</p><p class="a">Kayıtlı Ev ya da İş'e varınca "Eve hoş geldin" der, yolculuğu özetler (Harita › Park sekmesinden kaydet)</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Varınca sesli karşılama" data-surus="varisSelam"><span></span></button></div>
+      <div class="satir"><div class="y"><p class="b">Sürüş tarzı yorumları</p><p class="a">Sert fren, ani kalkış ve keskin virajda kısa, esprili sesli uyarı (4 dakikada en çok bir kez)</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Sürüş tarzı yorumları" data-surus="surusYorum"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Radar ve EDS uyarıları</p><p class="a">Önündeki hız kamerası ve EDS noktalarını sesle söyler (OpenStreetMap verisi)</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Radar ve EDS uyarıları" data-surus="radarUyari"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Yol çalışması uyarıları</p><p class="a">İlerideki yol yapım ve çalışma alanlarını sesle söyler</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Yol çalışması uyarıları" data-surus="calismaUyari"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Hız sınırı uyarısı</p><p class="a">Sınırı 5 km/s aşınca sınırı söyler</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Hız sınırı uyarısı" data-surus="sinirSesli"><span></span></button></div>
@@ -374,6 +379,32 @@ document.querySelectorAll(".anahtar[data-surus]").forEach((a) => {
   const a = document.getElementById("ytSonraki");
   a.setAttribute("aria-checked", d.sonraki === false ? "false" : "true");
   a.onclick = () => { const v = a.getAttribute("aria-checked") !== "true"; K.ytAyarla("sonraki", String(v)); a.setAttribute("aria-checked", v ? "true" : "false"); };
+})();
+
+/* Renk ve desen */
+(function () {
+  const seg = document.getElementById("desen");
+  const isaretle = (x) => seg.querySelectorAll("button").forEach((b) => b.classList.toggle("secili", b.dataset.d === x));
+  isaretle(depoOku("desen", "altin"));
+  seg.querySelectorAll("button").forEach((b) => b.onclick = () => { depoYaz("desen", b.dataset.d); isaretle(b.dataset.d); try { temaGuncelle(); } catch (e) { location.reload(); } });
+})();
+
+/* Direksiyon tuş testi */
+(function () {
+  const b = document.getElementById("tusBasla"), n = document.getElementById("tusNot");
+  if (!K || !K.tusTestiBaslat) { b.closest(".satir").hidden = true; return; }
+  let z = null;
+  const yaz = () => {
+    let o = null; try { o = JSON.parse(K.tusTestiSonuc()); } catch (e) {}
+    if (!o) return;
+    const liste = o.tuslar.map((t) => t.ad + (t.sayi > 1 ? " ×" + t.sayi : "")).join(" · ");
+    if (o.suruyor) { n.textContent = "Tuşlara bas… " + o.kalan + " sn" + (liste ? " — " + liste : ""); b.textContent = "Sürüyor"; }
+    else {
+      clearInterval(z); z = null; b.textContent = "Yeniden";
+      n.textContent = liste ? "Ulaşan tuşlar: " + liste : "Hiçbir tuş ulaşmadı. Araç ya da başka bir uygulama tuşları tutuyor olabilir; Araç Medya'da bir şey çalarken yeniden dene.";
+    }
+  };
+  b.addEventListener("click", () => { K.tusTestiBaslat(); if (!z) z = setInterval(yaz, 500); yaz(); });
 })();
 
 /* Gizli ekranda yazı */

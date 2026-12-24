@@ -138,6 +138,14 @@ function temaGuncelle() {
   const gor = depoOku("gorunum", "metal");
   document.body.classList.toggle("kokpit", gor === "kokpit");
   document.body.classList.toggle("metal", gor === "metal");
+  // Renk ve desen (altın varsayılan)
+  const desen = depoOku("desen", "altin");
+  if (desen && desen !== "altin") {
+    if (!document.querySelector('link[href="desen.css"]')) {
+      const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "desen.css"; document.head.appendChild(l);
+    }
+    document.body.dataset.desen = desen;
+  } else delete document.body.dataset.desen;
 }
 
 /* ---------- logolar ---------- */

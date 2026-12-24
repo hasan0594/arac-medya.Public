@@ -124,6 +124,7 @@ body.navda nav{display:none}
   </section>
 
   <section id="park">
+    <div class="kart" id="yer-bilgi"></div>
     <div class="kart" id="park-bilgi"><div class="soluk">Kayıtlı park yeri yok.</div></div>
     <div class="satir" style="flex-wrap:wrap">
       <button class="dugme" id="btn-park-kaydet">Park yerimi kaydet</button>
@@ -309,6 +310,29 @@ $("btn-park-git").onclick = () => {
 };
 $("btn-park-sil").onclick = () => { localStorage.removeItem("park"); parkGoster(); };
 
+// ---------- Ev / İş ----------
+function yerOku(t) { try { return (window.AracMedya && AracMedya.yer) ? JSON.parse(AracMedya.yer(t) || "null") : null; } catch (e) { return null; } }
+function yerGoster() {
+  const satir = (t, ad) => {
+    const y = yerOku(t);
+    return '<div class="oge" style="gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:120px"><div class="ad">' + ad + "</div><div class=\"soluk\">" +
+      (y ? "Kayıtlı" + (konum ? " · " + mesafeYazi(mesafe(konum, y)) + " uzakta" : "") : "Kayıtlı değil") + "</div></div>" +
+      (y ? '<button class="dugme" data-yer-git="' + t + '">' + (t === "ev" ? "Eve git" : "İşe git") + "</button>" : "") +
+      '<button class="dugme ikincil" data-yer-kaydet="' + t + '">Burayı ' + ad + " yap</button>" +
+      (y ? '<button class="dugme ikincil" data-yer-sil="' + t + '">Sil</button>' : "") + "</div>";
+  };
+  $("yer-bilgi").innerHTML = '<div class="soluk" style="margin-bottom:6px">Ev ve iş: varınca sesli karşılama, ana ekrandaki "Eve git" kısayolu</div>' + satir("ev", "Ev") + satir("is", "İş");
+}
+$("yer-bilgi").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b || !window.AracMedya) return;
+  if (b.dataset.yerKaydet) {
+    if (!konum) { alert("Konum henüz alınamadı, birkaç saniye sonra tekrar deneyin."); return; }
+    AracMedya.yerKaydet(b.dataset.yerKaydet, konum.lat, konum.lon);
+  } else if (b.dataset.yerSil) AracMedya.yerSil(b.dataset.yerSil);
+  else if (b.dataset.yerGit) AracMedya.yerGit(b.dataset.yerGit);
+  yerGoster();
+});
+
 // ---------- sürüş analizi ----------
 // Eşikler: sert fren < -3,0 m/s², ani hızlanma > 2,7 m/s² (yaklaşık saniyede 10 km/sa).
 const FREN = -3.0, HIZLANMA = 2.7, HIZ_SINIRI = 120 / 3.6;
@@ -410,7 +434,7 @@ async function havaGetir() {
 }
 
 // ---------- başlat ----------
-haritaKur(); konumBasla(); parkGoster(); gecmisGoster();
+haritaKur(); konumBasla(); parkGoster(); yerGoster(); gecmisGoster();
 // Ana ekrandan "#park", "#surus" gibi bir sekmeyle açılınca o sekmeye geç
 function sekmeAc() {
   const h = decodeURIComponent(location.hash.slice(1)).replace(/~\d+$/, "");
@@ -419,6 +443,12 @@ function sekmeAc() {
     document.querySelector('nav button[data-s="yakin"]').click();
     const ad = h.slice(6), kb = [...document.querySelectorAll("#kategoriler button")].find((x) => x.textContent === ad);
     if (kb) { const dene = () => { if (konum) kb.click(); else setTimeout(dene, 700); }; dene(); }
+    return;
+  }
+  if (h === "ev" || h === "is") {
+    // Ana ekrandaki "Eve git": kayıtlıysa rota başlar, değilse kaydetme ekranı açılır
+    if (window.AracMedya && AracMedya.yerGit && AracMedya.yerGit(h)) return;
+    document.querySelector('nav button[data-s="park"]').click(); yerGoster();
     return;
   }
   const b = document.querySelector('nav button[data-s="' + h + '"]'); if (b) b.click();

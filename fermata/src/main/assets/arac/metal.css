@@ -14,24 +14,24 @@ body.metal .ekran>*{position:relative}
 /* Çalan (sol) */
 body.metal .son{background:linear-gradient(170deg,rgba(255,255,255,.035),rgba(255,255,255,0));border:0}
 body.metal .son::before{background:radial-gradient(circle at 50% 38%,#FF2A2A 0%,transparent 50%);opacity:.16}
-body.metal .son .gorsel .logo{border-radius:50%!important;box-shadow:0 0 0 7px #0B0B0F,0 0 0 9px rgba(242,201,106,.55),0 18px 46px rgba(255,42,42,.25)}
-body.metal .son .bos{border-radius:50%;border-color:rgba(242,201,106,.7);color:#F2C96A}
-body.metal #canli{box-shadow:0 0 0 2px rgba(242,201,106,.45),0 14px 36px rgba(255,42,42,.25)}
+body.metal .son .gorsel .logo{border-radius:50%!important;box-shadow:0 0 0 7px #0B0B0F,0 0 0 9px color-mix(in srgb,var(--vurgu) 55%,transparent),0 18px 46px rgba(255,42,42,.25)}
+body.metal .son .bos{border-radius:50%;border-color:color-mix(in srgb,var(--vurgu) 70%,transparent);color:var(--vurgu)}
+body.metal #canli{box-shadow:0 0 0 2px color-mix(in srgb,var(--vurgu) 45%,transparent),0 14px 36px rgba(255,42,42,.25)}
 body.metal .son .alt{color:#BBA97F}
 body.metal .rozet{background:rgba(255,42,42,.12);color:#FFD7D7}
 body.metal .son.caliyor .rozet i{background:#FF2A2A;box-shadow:0 0 10px #FF2A2A}
 body.metal .kalpd{background:rgba(255,255,255,.05);border:1px solid #2A2A33}
 body.metal .yd{background:#141419;border-color:#2C2C35;color:#E7E9EE}
-body.metal .yd.ana{background:linear-gradient(145deg,#FBE3A0,#D9A441 55%,#A8741F);color:#1A1206;box-shadow:0 8px 26px rgba(217,164,65,.38)}
+body.metal .yd.ana{background:linear-gradient(145deg,color-mix(in srgb,var(--vurgu) 60%,#fff),var(--vurgu) 55%,color-mix(in srgb,var(--vurgu) 65%,#000));color:var(--vurguYazi);box-shadow:0 8px 26px color-mix(in srgb,var(--vurgu) 38%,transparent)}
 
 /* Üst sıra */
 body.metal .yuv{background:#111116;border-color:#2C2C35;color:#D5D9E2}
 body.metal .yuv.mik{border:2px solid rgba(255,64,64,.7);color:#FF8A8A;background:rgba(255,42,42,.1)}
 body.metal .saatkutu .saat{font-weight:300;letter-spacing:-0.03em;background:linear-gradient(180deg,#FFFFFF,#BFC4CE);-webkit-background-clip:text;background-clip:text;color:transparent}
-body.metal #hava{color:#F2C96A;font-weight:700}
+body.metal #hava{color:var(--vurgu);font-weight:700}
 body.metal #surum{background:#111116;border:1px solid #23232B}
-body.metal #surum.guncel{color:#F2C96A}
-body.metal #guncelle{background:linear-gradient(145deg,#FBE3A0,#D9A441);color:#1A1206}
+body.metal #surum.guncel{color:var(--vurgu)}
+body.metal #guncelle{background:linear-gradient(145deg,color-mix(in srgb,var(--vurgu) 60%,#fff),var(--vurgu));color:var(--vurguYazi)}
 
 /* Kartlar */
 body.metal .kart{background:linear-gradient(160deg,#1B1B22,#0D0D12);border:1px solid #25252D}
@@ -42,13 +42,13 @@ body.metal .kart .su{opacity:.045}
 body.metal .kart.aktifkart{background:linear-gradient(160deg,#3A0E0E,#140606);border-color:rgba(255,42,42,.55);box-shadow:0 0 22px rgba(255,42,42,.18)}
 body.metal .kart .oynuyor{background:#FF2A2A;color:#fff}
 body.metal .kart .oynuyor::before{background:#fff}
-body.metal .kart.ozel.aktif{border-color:#F2C96A;background:rgba(242,201,106,.1)}
+body.metal .kart.ozel.aktif{border-color:var(--vurgu);background:color-mix(in srgb,var(--vurgu) 10%,transparent)}
 
 /* Diğer ekranlar */
 body.metal .cip{background:#141419;border:1px solid #25252D}
-body.metal .cip.secili{background:linear-gradient(145deg,#FBE3A0,#D9A441);color:#1A1206;border:0}
+body.metal .cip.secili{background:linear-gradient(145deg,color-mix(in srgb,var(--vurgu) 60%,#fff),var(--vurgu));color:var(--vurguYazi);border:0}
 body.metal .ara{background:#111116;border:1px solid #25252D}
 body.metal .geri{background:#141419;border:1px solid #25252D}
-body.metal #ray{background:#060608;border-right:1px solid rgba(242,201,106,.14)}
+body.metal #ray{background:#060608;border-right:1px solid color-mix(in srgb,var(--vurgu) 14%,transparent)}
 body.metal .oge.caliyor{outline-color:#FF2A2A;box-shadow:inset 0 0 0 1px #FF2A2A,0 0 18px rgba(255,42,42,.2)}
-body.metal .anahtar[aria-checked="true"]{background:#D9A441}
+body.metal .anahtar[aria-checked="true"]{background:var(--vurgu)}

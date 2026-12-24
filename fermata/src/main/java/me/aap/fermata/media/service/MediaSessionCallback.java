@@ -473,6 +473,7 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 	@Override
 	public boolean onMediaButtonEvent(Intent mediaButtonEvent) {
 		KeyEvent e = mediaButtonEvent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
+		me.aap.fermata.auto.TusTesti.tus(e, "medya tuşu");
 		if (e == null) return super.onMediaButtonEvent(mediaButtonEvent);
 		// A media button reaching the session was pressed outside Fermata (a headset, Android Auto, the
 		// system): Fermata's UI handles its keys itself and never sends them to its session. One may still
@@ -527,6 +528,7 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 
 	@Override
 	public void onPlay() {
+		me.aap.fermata.auto.TusTesti.komut("Oynat");
 		// Only a request from another app (e.g. Android Auto's autoplay or a media button) may be handed
 		// off. Fermata's own controls call this directly, outside of a session request.
 		boolean handOff = otherAppKeyAction || isRequestFromOtherApp();
@@ -661,6 +663,7 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 
 	@Override
 	public void onPause() {
+		me.aap.fermata.auto.TusTesti.komut("Duraklat");
 		StackTraceElement[] st = new Throwable().getStackTrace();
 		android.util.Log.w("AracTani", "duraklat cagrisi: " + (st.length > 1 ? st[1] : "") + " < " + (st.length > 2 ? st[2] : ""));
 		PlayableItem i;
@@ -684,6 +687,7 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 
 	@Override
 	public void onStop() {
+		me.aap.fermata.auto.TusTesti.komut("Durdur");
 		onStop(true);
 	}
 
@@ -774,6 +778,7 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 
 	@Override
 	public void onSkipToPrevious() {
+		me.aap.fermata.auto.TusTesti.komut("Önceki");
 		playerTask.cancel();
 		playerTask = skipTo(false, false);
 	}
@@ -785,6 +790,7 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 
 	@Override
 	public void onSkipToNext() {
+		me.aap.fermata.auto.TusTesti.komut("Sonraki");
 		playerTask.cancel();
 		playerTask = skipTo(true, false);
 	}
@@ -830,11 +836,13 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 
 	@Override
 	public void onRewind() {
+		me.aap.fermata.auto.TusTesti.komut("Geri sar");
 		rewindFastForward(false, 1);
 	}
 
 	@Override
 	public void onFastForward() {
+		me.aap.fermata.auto.TusTesti.komut("İleri sar");
 		rewindFastForward(true, 1);
 	}
 

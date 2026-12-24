@@ -1,0 +1,37 @@
+/* Araç Medya: renk ve desen (Ayarlar › Görünüm › Renk ve desen). body[data-desen] ile açılır.
+   Altın varsayılandır (değişiklik yok). Vurgu rengi bütün temalarda değişir, desen arka plana eklenir. */
+html body[data-desen="buz"]{--vurgu:#7FD6FF;--vurguYazi:#04121A}
+html body[data-desen="gumus"]{--vurgu:#D5D9E2;--vurguYazi:#14161B}
+html body[data-desen="karbon"]{--vurgu:#FF8A2A;--vurguYazi:#1A0B02}
+html body[data-desen="kirmizi"]{--vurgu:#FF4A4A;--vurguYazi:#1A0404}
+html body[data-desen="mercan"]{--vurgu:#FF7A6B;--vurguYazi:#1F0906}
+html body[data-desen="zumrut"]{--vurgu:#3DDB9A;--vurguYazi:#03170E}
+html body.gece[data-desen="buz"]{--vurgu:#5FB8E0}
+html body.gece[data-desen="gumus"]{--vurgu:#B9BEC9}
+html body.gece[data-desen="karbon"]{--vurgu:#E0761F}
+html body.gece[data-desen="kirmizi"]{--vurgu:#E03C3C}
+html body.gece[data-desen="mercan"]{--vurgu:#E0665A}
+html body.gece[data-desen="zumrut"]{--vurgu:#2FBF84}
+
+/* Desenler: hafif, okunurluğu bozmayacak kadar */
+html body[data-desen="buz"]{background:
+  repeating-linear-gradient(115deg,rgba(127,214,255,.055) 0 2px,transparent 2px 46px),
+  radial-gradient(110% 130% at 0% 0%,#071A26 0%,#06080C 45%,#030405 100%) fixed!important}
+html body[data-desen="gumus"]{background:
+  repeating-linear-gradient(45deg,rgba(213,217,226,.05) 0 1px,transparent 1px 28px),
+  repeating-linear-gradient(-45deg,rgba(213,217,226,.05) 0 1px,transparent 1px 28px),
+  radial-gradient(110% 130% at 0% 0%,#1A1C22 0%,#08090B 45%,#030304 100%) fixed!important}
+html body[data-desen="karbon"]{background:
+  linear-gradient(45deg,rgba(255,255,255,.028) 25%,transparent 25% 75%,rgba(255,255,255,.028) 75%) 0 0/14px 14px,
+  linear-gradient(-45deg,rgba(0,0,0,.35) 25%,transparent 25% 75%,rgba(0,0,0,.35) 75%) 7px 7px/14px 14px,
+  radial-gradient(110% 130% at 0% 0%,#24140A 0%,#0A0908 45%,#040404 100%) fixed!important}
+html body[data-desen="kirmizi"]{background:
+  repeating-linear-gradient(90deg,transparent 0 22px,rgba(255,74,74,.05) 22px 30px),
+  repeating-linear-gradient(60deg,transparent 0 30px,rgba(255,255,255,.025) 30px 34px),
+  radial-gradient(110% 130% at 0% 0%,#260808 0%,#0A0607 45%,#040303 100%) fixed!important}
+html body[data-desen="mercan"]{background:
+  radial-gradient(circle,rgba(255,122,107,.075) 1.6px,transparent 2.2px) 0 0/22px 22px,
+  radial-gradient(110% 130% at 0% 0%,#261210 0%,#0B0808 45%,#040303 100%) fixed!important}
+html body[data-desen="zumrut"]{background:
+  repeating-radial-gradient(circle at 100% 100%,transparent 0 26px,rgba(61,219,154,.04) 26px 28px),
+  radial-gradient(110% 130% at 0% 0%,#06201A 0%,#06090A 45%,#030404 100%) fixed!important}

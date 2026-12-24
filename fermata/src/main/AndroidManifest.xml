@@ -115,6 +115,22 @@
             android:theme="@android:style/Theme.Material.NoActionBar"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode" />
 
+        <!-- Araç Medya: Paylaş › Arabaya gönder (YouTube bağlantısı arabada çalar) -->
+        <activity
+            android:name="tr.hasan.arac.ArabayaGonder"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="Arabaya gönder"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
         <activity
             android:name="me.aap.fermata.ui.activity.MainActivity"
             android:configChanges="colorMode|keyboard|keyboardHidden|locale|mcc|mnc|navigation|orientation|screenLayout|screenSize|smallestScreenSize|touchscreen|uiMode"

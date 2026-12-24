@@ -15,6 +15,7 @@ import android.os.Bundle;
 import android.os.Looper;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -177,6 +178,8 @@ public final class SurusTakip implements LocationListener {
 			guncel = simdi;
 			onceki = k;
 			molaBak(simdi);
+			varisBak(k);
+			yorumBak(k, hiz);
 			geceBak(simdi, hiz);
 			sinirBak(k);
 			radarBak(k);
@@ -210,7 +213,157 @@ public final class SurusTakip implements LocationListener {
 			y.put("uyarildi", true);
 			String sa = (molaDk() % 60 == 0) ? String.valueOf(molaDk() / 60) : (molaDk() / 60) + " buçuk";
 			soyle(sa + " saattir yoldasın. Uygun bir yerde mola vermeni öneririm.");
+			if (onceki != null) dinlenmeBul(onceki.getLatitude(), onceki.getLongitude());
 		}
+	}
+
+	/* ---------- Ev / İş: varınca sesli karşılama ---------- */
+
+	/** Kayıtlı yer: tur "ev" ya da "is"; {lat, lon} veya null. */
+	@Nullable
+	public static JSONObject yer(Context c, String tur) {
+		try {
+			String j = c.getSharedPreferences("arac_surus", Context.MODE_PRIVATE).getString("yer_" + tur, null);
+			return (j == null) ? null : new JSONObject(j);
+		} catch (Exception e) {
+			return null;
+		}
+	}
+
+	public static void yerKaydet(Context c, String tur, double lat, double lon) {
+		android.content.SharedPreferences.Editor e = c.getSharedPreferences("arac_surus", Context.MODE_PRIVATE).edit();
+		if (Double.isNaN(lat)) e.remove("yer_" + tur);
+		else {
+			try {
+				e.putString("yer_" + tur, new JSONObject().put("lat", lat).put("lon", lon).put("zaman", System.currentTimeMillis()).toString());
+			} catch (Exception ignore) {
+			}
+		}
+		e.apply();
+	}
+
+	private void varisBak(Location k) throws Exception {
+		if (!ayar(ctx, "varisSelam") || (k.getAccuracy() > 60) || y.optBoolean("varildi")) return;
+		if (y.optDouble("mesafe") < 2000) return; // kısa gidiş gelişlerde söyleme
+		for (String tur : new String[]{"ev", "is"}) {
+			JSONObject o = yer(ctx, tur);
+			if (o == null) continue;
+			float[] r = new float[1];
+			Location.distanceBetween(k.getLatitude(), k.getLongitude(), o.optDouble("lat"), o.optDouble("lon"), r);
+			if (r[0] > 150) continue;
+			y.put("varildi", true);
+			long dk = Math.max(1, Math.round((System.currentTimeMillis() - y.optLong("bas")) / 60000.0));
+			String km = String.format(Locale.forLanguageTag("tr"), "%.0f", y.optDouble("mesafe") / 1000);
+			String sure = (dk < 60) ? dk + " dakikada" : (dk / 60) + " saat " + (dk % 60) + " dakikada";
+			String isim = ctx.getSharedPreferences("arac_surus", Context.MODE_PRIVATE).getString("isim", "");
+			String hitap = isim.isEmpty() ? "" : " " + isim;
+			soyle("ev".equals(tur)
+					? "Eve hoş geldin" + hitap + ". " + km + " kilometre yolu " + sure + " bitirdin. İyi dinlenmeler."
+					: "İşe vardın" + hitap + ". " + km + " kilometre, " + sure + ". Kolay gelsin.");
+			return;
+		}
+	}
+
+	/* ---------- Sürüş tarzı: sert fren, ani kalkış, keskin viraj için kısa sesli yorum ---------- */
+
+	private double yorumHiz = -1, yorumYon = Double.NaN;
+	private long yorumZaman;
+	private static final String[] FREN = {"Sert frendi, arkadaki de şaşırdı.", "Fren biraz sert oldu, mesafeyi açalım.",
+			"Kemerler iş başında. Biraz daha erken frenleyelim.", "Ani fren! Önündekiyle aranı biraz aç."};
+	private static final String[] KALKIS = {"Ralli değil bu, yavaş kalkalım.", "Hızlı kalkış, yakıt da hızlı gidiyor.",
+			"Gaza yumuşak basalım, yolcular rahat etsin."};
+	private static final String[] VIRAJ = {"Viraj keskin geçti, biraz yavaşlayalım.", "Bu virajda yolcular sağa sola savruldu.",
+			"Virajlara biraz daha yavaş girelim."};
+
+	private void yorumBak(Location k, double hiz) {
+		long t = k.getTime();
+		double oh = yorumHiz, oy = yorumYon;
+		long oz = yorumZaman;
+		yorumHiz = hiz;
+		yorumZaman = t;
+		yorumYon = (k.hasBearing() && (hiz > 4)) ? k.getBearing() : Double.NaN;
+		if (!ayar(ctx, "surusYorum") || (oh < 0) || (k.getAccuracy() > 25)) return;
+		double dt = (t - oz) / 1000.0;
+		if ((dt < 0.5) || (dt > 3)) return;
+		if (System.currentTimeMillis() - sp.getLong("yorumSon", 0) < 4 * 60000) return; // 4 dakikada en çok bir yorum
+		double ivme = (hiz - oh) / dt;
+		String soz = null;
+		if ((ivme < -4.0) && (oh > 8)) soz = FREN[(int) (Math.random() * FREN.length)];
+		else if ((ivme > 3.2) && (hiz < 25)) soz = KALKIS[(int) (Math.random() * KALKIS.length)];
+		else if (!Double.isNaN(oy) && !Double.isNaN(yorumYon) && (hiz > 8)) {
+			double d = Math.abs(yorumYon - oy);
+			if (d > 180) d = 360 - d;
+			double yanal = hiz * Math.toRadians(d) / dt; // m/s²
+			if (yanal > 4.5) soz = VIRAJ[(int) (Math.random() * VIRAJ.length)];
+		}
+		if (soz == null) return;
+		sp.edit().putLong("yorumSon", System.currentTimeMillis()).apply();
+		soyle(soz);
+	}
+
+	/** En yakın dinlenme tesisi / benzinlik (25 km): adı ve uzaklığı söylenir, rota bildirimden açılır. */
+	private void dinlenmeBul(double lat, double lon) {
+		new Thread(() -> {
+			try {
+				String q = "[out:json][timeout:12];(" +
+						"nwr(around:25000," + lat + "," + lon + ")[highway~\"^(services|rest_area)$\"];" +
+						"nwr(around:15000," + lat + "," + lon + ")[amenity=fuel];);out center tags 60;";
+				org.json.JSONArray el = new JSONObject(overpass(q)).optJSONArray("elements");
+				if (el == null) return;
+				double enD = Double.MAX_VALUE, enLa = 0, enLo = 0;
+				String enAd = null;
+				boolean enTesis = false;
+				for (int i = 0; i < el.length(); i++) {
+					JSONObject e = el.getJSONObject(i), t = e.optJSONObject("tags");
+					double la = e.has("lat") ? e.optDouble("lat") : e.optJSONObject("center") != null ? e.optJSONObject("center").optDouble("lat") : Double.NaN;
+					double lo = e.has("lon") ? e.optDouble("lon") : e.optJSONObject("center") != null ? e.optJSONObject("center").optDouble("lon") : Double.NaN;
+					if (Double.isNaN(la) || Double.isNaN(lo)) continue;
+					float[] r = new float[1];
+					Location.distanceBetween(lat, lon, la, lo, r);
+					boolean tesis = (t != null) && t.optString("highway").matches("services|rest_area");
+					// Dinlenme tesisleri benzinliklere göre 1,5 kat daha uzakta olsa da öne geçer
+					double puan = r[0] / (tesis ? 1.5 : 1.0);
+					if (puan < enD) {
+						enD = puan; enLa = la; enLo = lo; enTesis = tesis;
+						enAd = (t == null) ? null : t.optString("name", t.optString("brand", null));
+					}
+				}
+				if (enAd == null && enD == Double.MAX_VALUE) {
+					soyle("Yakında bir dinlenme yeri bulamadım.");
+					return;
+				}
+				float[] r = new float[1];
+				Location.distanceBetween(lat, lon, enLa, enLo, r);
+				int km = Math.max(1, Math.round(r[0] / 1000f));
+				String tur = enTesis ? "dinlenme tesisi" : "benzinlik";
+				String ad = ((enAd == null) || enAd.isEmpty()) ? "" : ": " + enAd;
+				soyle("En yakın " + tur + " " + km + " kilometre uzakta" + ad + ". Rotayı bildirimden açabilirsin.");
+				molaBildirim("Mola zamanı", "En yakın " + tur + " " + km + " km" + ad + ". Rota için dokun.", enLa, enLo, enAd);
+			} catch (Exception e) {
+				Log.e(e, "Dinlenme yeri aranamadi");
+			}
+		}, "AracMola").start();
+	}
+
+	private void molaBildirim(String baslik, String metin, double la, double lo, String ad) {
+		if ((Build.VERSION.SDK_INT >= 33) && (ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED))
+			return;
+		NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+		if (nm == null) return;
+		if (Build.VERSION.SDK_INT >= 26)
+			nm.createNotificationChannel(new NotificationChannel("arac_mola", "Mola önerisi", NotificationManager.IMPORTANCE_HIGH));
+		String etiket = ((ad == null) || ad.isEmpty()) ? "Mola" : ad;
+		android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW,
+				android.net.Uri.parse("geo:" + la + "," + lo + "?q=" + la + "," + lo + "(" + android.net.Uri.encode(etiket) + ")"));
+		i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+		android.app.PendingIntent pi = android.app.PendingIntent.getActivity(ctx, 4243, i,
+				android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT);
+		android.app.Notification.Builder b = (Build.VERSION.SDK_INT >= 26)
+				? new android.app.Notification.Builder(ctx, "arac_mola") : new android.app.Notification.Builder(ctx);
+		b.setSmallIcon(android.R.drawable.ic_menu_directions).setContentTitle(baslik).setContentText(metin)
+				.setContentIntent(pi).setAutoCancel(true)
+				.addAction(new android.app.Notification.Action.Builder(null, "Rota", pi).build());
+		nm.notify(4243, b.build());
 	}
 
 	private void geceBak(long simdi, double hiz) {

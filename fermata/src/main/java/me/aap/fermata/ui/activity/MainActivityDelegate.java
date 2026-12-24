@@ -1171,6 +1171,7 @@ public class MainActivityDelegate extends ActivityDelegate
 
 	@Override
 	public boolean onKeyDown(int code, KeyEvent event, IntObjectFunction<KeyEvent, Boolean> next) {
+		if (!isCarActivity()) me.aap.fermata.auto.TusTesti.tus(event, "uygulama");
 		return handleKeyEvent(this, event, next);
 	}
 

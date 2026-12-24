@@ -921,6 +921,57 @@ class AracKopru {
 		e.apply();
 	}
 
+	/** Direksiyon tuş testi: 20 sn başlatır. */
+	@JavascriptInterface
+	public void tusTestiBaslat() {
+		if (!izin()) return;
+		me.aap.fermata.auto.TusTesti.basla(20);
+	}
+
+	@JavascriptInterface
+	public String tusTestiSonuc() {
+		if (!izin()) return null;
+		return me.aap.fermata.auto.TusTesti.sonuc();
+	}
+
+	/** Kayıtlı Ev / İş konumu: {lat, lon} ya da null. */
+	@JavascriptInterface
+	public String yer(String tur) {
+		if (!izin()) return null;
+		JSONObject o = me.aap.fermata.auto.SurusTakip.yer(ctx, tur);
+		return (o == null) ? null : o.toString();
+	}
+
+	@JavascriptInterface
+	public void yerKaydet(String tur, double lat, double lon) {
+		if (!izin()) return;
+		me.aap.fermata.auto.SurusTakip.yerKaydet(ctx, tur, lat, lon);
+	}
+
+	@JavascriptInterface
+	public void yerSil(String tur) {
+		if (!izin()) return;
+		me.aap.fermata.auto.SurusTakip.yerKaydet(ctx, tur, Double.NaN, Double.NaN);
+	}
+
+	/** Kayıtlı yere navigasyonu başlatır (telefondaki harita uygulaması). */
+	@JavascriptInterface
+	public boolean yerGit(String tur) {
+		if (!izin()) return false;
+		JSONObject o = me.aap.fermata.auto.SurusTakip.yer(ctx, tur);
+		if (o == null) return false;
+		String ad = "ev".equals(tur) ? "Ev" : "İş";
+		android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(
+				"geo:" + o.optDouble("lat") + "," + o.optDouble("lon") + "?q=" + o.optDouble("lat") + "," + o.optDouble("lon") + "(" + ad + ")"));
+		i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+		try {
+			ctx.startActivity(i);
+			return true;
+		} catch (Exception e) {
+			return false;
+		}
+	}
+
 	@JavascriptInterface
 	public boolean surusAyar(String ad) {
 		if (!izin()) return false;

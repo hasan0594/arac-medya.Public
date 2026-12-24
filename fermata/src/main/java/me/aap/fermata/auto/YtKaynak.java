@@ -190,6 +190,30 @@ public final class YtKaynak {
 		return adres;
 	}
 
+	/** Paylaşılan videonun bilgisi: {id, ad, kanal, resim, sure}. Adresi de önbelleğe alır. */
+	public static JSONObject bilgi(String id) throws Exception {
+		baslat();
+		StreamInfo info = StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=" + id);
+		JSONObject o = new JSONObject().put("id", id).put("ad", info.getName()).put("kanal", info.getUploaderName());
+		if (info.getDuration() > 0) o.put("sure", info.getDuration());
+		String r = resim(info.getThumbnails(), id);
+		if (r != null) o.put("resim", r);
+		try {
+			cozumle(id);
+		} catch (Exception ignore) {
+		}
+		return o;
+	}
+
+	/** Metin içindeki YouTube bağlantısından video numarası (youtu.be, watch?v=, shorts, live, embed). */
+	@Nullable
+	public static String metindenId(String metin) {
+		if (metin == null) return null;
+		java.util.regex.Matcher m = java.util.regex.Pattern
+				.compile("(?:youtu\\.be/|[?&]v=|/shorts/|/live/|/embed/)([A-Za-z0-9_-]{11})").matcher(metin);
+		return m.find() ? m.group(1) : null;
+	}
+
 	/** M3U'daki sahte adresi gerçek yayın adresine çevirir (bilinmiyorsa null). */
 	@Nullable
 	public static Uri konum(Uri sahte) {
