@@ -147,6 +147,14 @@ public final class CevrimdisiSes {
 		f.delete();
 	}
 
+	/** Yüklü modeli verir (yoksa açar). Arka planda çağrılmalı. */
+	static Model model(Context c) throws java.io.IOException {
+		synchronized (CevrimdisiSes.class) {
+			if (model == null) model = new Model(klasor(c).getAbsolutePath());
+			return model;
+		}
+	}
+
 	public interface Dinleyici {
 		/** Konuşurken anlık metin. */
 		void kismi(String metin);
@@ -163,6 +171,7 @@ public final class CevrimdisiSes {
 			return;
 		}
 		durdur();
+		Asistan.uyandirmaDurdur(); // mikrofon tek: asistanın uyanma dinlemesi bekler
 		new Thread(() -> {
 			try {
 				Model m;
@@ -183,6 +192,7 @@ public final class CevrimdisiSes {
 								bitti = true;
 								durdur();
 								d.bitti((metin == null) ? "" : metin.trim(), hata);
+								Asistan.dinlemeyeDon(2500);
 							}
 
 							@Override

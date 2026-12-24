@@ -921,6 +921,72 @@ class AracKopru {
 		e.apply();
 	}
 
+	/* ---------- Sesli asistan ---------- */
+
+	@JavascriptInterface
+	public String asistanDurum() {
+		if (!izin()) return "{}";
+		return me.aap.fermata.auto.Asistan.durum(ctx);
+	}
+
+	@JavascriptInterface
+	public void asistanAyarla(String json) {
+		if (!izin()) return;
+		me.aap.fermata.auto.Asistan.ayarla(ctx, json);
+	}
+
+	/** Yazılı soru (ayarlardaki "Dene"): cevap cb'ye {"cevap"} ya da {"hata"} olarak gelir ve sesli okunur. */
+	@JavascriptInterface
+	public void asistanSor(String soru, String cb) {
+		if (!izin()) return;
+		App.get().run(() -> me.aap.fermata.auto.Asistan.sor(ctx, soru, (c, h) -> {
+			try {
+				cevap(cb, (c != null) ? new JSONObject().put("cevap", c).toString() : new JSONObject().put("hata", h).toString());
+			} catch (Exception ignore) {
+			}
+			me.aap.fermata.auto.Konusucu.soyle(ctx, (c != null) ? c : h);
+		}));
+	}
+
+	@JavascriptInterface
+	public void asistanUyandir() {
+		if (!izin()) return;
+		App.get().run(() -> me.aap.fermata.auto.Asistan.uyandir(ctx));
+	}
+
+	@JavascriptInterface
+	public void asistanHafizaSil() {
+		if (!izin()) return;
+		me.aap.fermata.auto.Asistan.hafizaSil(ctx);
+	}
+
+	/** Telefondaki Türkçe sesler ve seçili ses/hız: {"sesler":[..],"ses","hiz"} */
+	@JavascriptInterface
+	public String asistanSesler() {
+		if (!izin()) return "{}";
+		FutureTask<String> t = new FutureTask<>(() -> {
+			android.content.SharedPreferences p = ctx.getSharedPreferences("arac_asistan", Context.MODE_PRIVATE);
+			return new JSONObject().put("sesler", new org.json.JSONArray(me.aap.fermata.auto.Konusucu.sesler(ctx)))
+					.put("ses", p.getString("ses", "")).put("hiz", p.getFloat("hiz", 1f)).toString();
+		});
+		App.get().run(t);
+		try {
+			return t.get(800, TimeUnit.MILLISECONDS);
+		} catch (Exception ex) {
+			return "{}";
+		}
+	}
+
+	@JavascriptInterface
+	public void asistanSesSec(String ad, float hiz) {
+		if (!izin()) return;
+		ctx.getSharedPreferences("arac_asistan", Context.MODE_PRIVATE).edit().putString("ses", ad).putFloat("hiz", hiz).apply();
+		App.get().run(() -> {
+			me.aap.fermata.auto.Konusucu.ayarUygula(ctx);
+			me.aap.fermata.auto.Konusucu.soyle(ctx, "Merhaba, ben " + me.aap.fermata.auto.Asistan.ad(ctx) + ". Keyifli yolculuklar dilerim.");
+		});
+	}
+
 	/** Direksiyon tuş testi: 20 sn başlatır. */
 	@JavascriptInterface
 	public void tusTestiBaslat() {
@@ -1430,6 +1496,11 @@ class AracKopru {
 					case "iptv" -> a.showFragment(R.id.tv_fragment);
 					case "ana" -> a.showFragment(R.id.ana_ekran_fragment);
 					case "ses" -> {
+						if (!"yt".equals(ek) && me.aap.fermata.auto.Asistan.acik(ctx)) {
+							cevap("sesDurum", "{\"d\":\"tamam\",\"m\":" + JSONObject.quote(me.aap.fermata.auto.Asistan.ad(ctx) + " dinliyor") + "}");
+							me.aap.fermata.auto.Asistan.uyandir(ctx);
+							return;
+						}
 						if ("yt".equals(ek)) {
 							ytSesliAra(a);
 							return;

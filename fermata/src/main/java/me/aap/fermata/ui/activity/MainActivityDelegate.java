@@ -245,6 +245,8 @@ public class MainActivityDelegate extends ActivityDelegate
 		if (b.getCurrentItem() == null) b.getMediaSessionCallback().onPrepare();
 		init();
 		hazirRadyolariEkle();
+		// Araç Medya sesli asistanı: bilinen komutları uygulama işlesin
+		if (isCarActivity()) me.aap.fermata.auto.Asistan.komutIsleyici = this::sesliKomutIsle;
 
 		for (FermataAddon addon : AddonManager.get().getAddons()) {
 			if (addon instanceof FermataActivityAddon)

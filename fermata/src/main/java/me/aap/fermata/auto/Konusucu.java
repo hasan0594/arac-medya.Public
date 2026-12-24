@@ -42,6 +42,7 @@ public final class Konusucu {
 						return;
 					}
 					tts.setLanguage(new Locale("tr", "TR"));
+					ayarUygula(ctx);
 					tts.setAudioAttributes(new AudioAttributes.Builder()
 							.setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
 							.setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
@@ -71,6 +72,41 @@ public final class Konusucu {
 				bekleyen = metin;
 			}
 		});
+	}
+
+	/** Asistan ayarındaki sesi ve konuşma hızını uygular. */
+	public static void ayarUygula(Context c) {
+		if (tts == null) return;
+		android.content.SharedPreferences p = c.getSharedPreferences("arac_asistan", Context.MODE_PRIVATE);
+		tts.setSpeechRate(p.getFloat("hiz", 1f));
+		String ad = p.getString("ses", "");
+		if (ad.isEmpty()) return;
+		try {
+			for (android.speech.tts.Voice v : tts.getVoices()) {
+				if (v.getName().equals(ad)) {
+					tts.setVoice(v);
+					return;
+				}
+			}
+		} catch (Throwable ignore) {
+		}
+	}
+
+	/** Telefondaki Türkçe sesler (ad listesi). Motor hazır değilse boş döner ve hazırlamaya başlar. */
+	public static java.util.List<String> sesler(Context c) {
+		java.util.List<String> l = new java.util.ArrayList<>();
+		if (tts == null) {
+			soyle(c, " ");
+			return l;
+		}
+		try {
+			for (android.speech.tts.Voice v : tts.getVoices()) {
+				if ("tr".equals(v.getLocale().getLanguage()) && !v.getFeatures().contains("notInstalled")) l.add(v.getName());
+			}
+		} catch (Throwable ignore) {
+		}
+		java.util.Collections.sort(l);
+		return l;
 	}
 
 	private static void konus(Context ctx, String metin) {

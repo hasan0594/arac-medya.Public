@@ -110,6 +110,12 @@
       <div class="satir"><div class="y"><p class="b">Hız sınırı uyarısı</p><p class="a">Sınırı 5 km/s aşınca sınırı söyler</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Hız sınırı uyarısı" data-surus="sinirSesli"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Sesli komut</p><p class="a">"Power FM aç", "eve götür", "Abant'a götür", "en yakın benzinlik"</p></div><button class="dg" type="button" data-h="ses">Dene</button></div>
       <div class="satir"><div class="y"><p class="b">İnternetsiz ses tanıma</p><p class="a" id="sDurum">Türkçe ses paketi (35 MB) bir kez iner, sonra çekmeyen yerde de çalışır</p></div><button class="dg" type="button" id="sDugme">İndir</button><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="İnternetsiz ses tanıma" id="sAnahtar" style="display:none"><span></span></button></div>
+      <div class="satir"><div class="y"><p class="b">Sesli asistan</p><p class="a" id="asDurum">Arabadayken adıyla seslenince ("Asistan", "Hey Mehmet") uyanır, "Efendim?" der ve komutu dinler. İnternetsiz ses tanıma paketi gerekir</p></div><button class="anahtar" type="button" role="switch" aria-checked="false" aria-label="Sesli asistan" id="asAcik"><span></span></button></div>
+      <div class="satir" style="flex-wrap:wrap"><div class="y"><p class="b">Asistanın adı</p><p class="a">Bu adla seslen. Kısa ve yaygın bir ad seç (ör. Mehmet, Ayşe, Kaptan)</p></div><div style="display:flex;gap:8px;flex:1;min-width:220px"><input id="asAd" maxlength="20" style="font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--cizgi,#333);background:var(--kart2,#1a1a1a);color:inherit;min-width:0;flex:1" placeholder="Asistan"><button class="dg" type="button" id="asAdKaydet">Kaydet</button></div></div>
+      <div class="satir" style="flex-wrap:wrap"><div class="y"><p class="b">Yapay zekâ anahtarı</p><p class="a" id="asAnahtarNot">İsteğe bağlı: Google Gemini anahtarı (AIza…). Bilmediği soruları yapay zekâya sorar; soru Google'a gönderilir. Ücretsiz anahtar: aistudio.google.com/apikey</p></div><div style="display:flex;gap:8px;flex:1;min-width:220px"><input id="asAnahtar" type="password" autocomplete="off" style="font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--cizgi,#333);background:var(--kart2,#1a1a1a);color:inherit;min-width:0;flex:1" placeholder="AIza…"><button class="dg" type="button" id="asAnahtarKaydet">Kaydet</button></div></div>
+      <div class="satir" style="flex-wrap:wrap"><div class="y"><p class="b">Asistanın sesi</p><p class="a" id="asSesNot">Telefondaki Türkçe sesler arasında geçiş yap; her dokunuşta örnek cümle okunur</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="dg" type="button" id="asSesSonraki">Sıradaki ses</button><div class="seg" id="asHiz"><button type="button" data-d="0.85">Yavaş</button><button type="button" data-d="1">Normal</button><button type="button" data-d="1.2">Hızlı</button></div></div></div>
+      <div class="satir" style="flex-wrap:wrap"><div class="y"><p class="b">Asistan hafızası</p><p class="a" id="asHafiza">"Bunu hatırla: …" dediklerin yalnızca telefonda saklanır</p></div><button class="dg" type="button" id="asHafizaSil">Temizle</button></div>
+      <div class="satir" style="flex-wrap:wrap"><div class="y"><p class="b">Asistanı dene</p><p class="a" id="asDeneNot">Yaz ve sor ya da "Dinle"ye basıp konuş</p></div><div style="display:flex;gap:8px;flex:1;min-width:240px"><input id="asSoru" style="font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--cizgi,#333);background:var(--kart2,#1a1a1a);color:inherit;min-width:0;flex:1" placeholder="Ör. Ankara'ya kaç km var?"><button class="dg" type="button" id="asSor">Sor</button><button class="dg" type="button" id="asDinle">Dinle</button></div></div>
       <div class="satir"><div class="y"><p class="b">Gelişmiş ayarlar</p><p class="a">Oynatıcı, ses, altyazı ve diğerleri</p></div><button class="dg" type="button" data-h="gelismis">Aç</button></div>
     </div>
   </div>
@@ -141,7 +147,7 @@ function selamGoster() {
   document.querySelectorAll(".anahtar[data-y]").forEach((b) => b.setAttribute("aria-checked", depoOku(b.dataset.y, "acik") === "kapali" ? "false" : "true"));
   document.querySelectorAll(".anahtar[data-v]").forEach((b) => b.setAttribute("aria-checked", (K && K.videoArka && !K.videoArka()) ? "false" : "true"));
 }
-document.querySelectorAll(".anahtar:not(#sAnahtar):not(#sanalAnahtar):not(#panelAnahtar):not(#otoAcAnahtar):not(#arkaAnahtar):not(#aynaAnahtar):not([data-surus]):not(#ytSonraki)").forEach((b) => b.addEventListener("click", () => {
+document.querySelectorAll(".anahtar:not(#sAnahtar):not(#sanalAnahtar):not(#panelAnahtar):not(#otoAcAnahtar):not(#arkaAnahtar):not(#aynaAnahtar):not(#asAcik):not([data-surus]):not(#ytSonraki)").forEach((b) => b.addEventListener("click", () => {
   const v = b.getAttribute("aria-checked") !== "true";
   b.setAttribute("aria-checked", v ? "true" : "false");
   if (b.dataset.v) { if (K && K.videoArkaAyarla) K.videoArkaAyarla(v); }
@@ -292,13 +298,13 @@ document.getElementById("yYukle").onclick = () => {
 /* Mola gibi: ayarlar kategorilere ayrılır */
 (function () {
   const GRUPLAR = [
-    ["Görünüm", "Tema, açılış animasyonu ve karşılama", "🎨", "#4f7cff", ["Görünüm", "Gece teması", "Açılış animasyonu", "Açılış sesi", "Sabah selamı"]],
+    ["Görünüm", "Tema, açılış animasyonu ve karşılama", "🎨", "#4f7cff", ["Görünüm", "Gece teması", "Açılış animasyonu", "Açılış sesi", "Sabah selamı", "Renk ve desen", "Kadranda harita"]],
     ["Ses ve video", "Önizleme, park sineması, arka koltuk", "🎬", "#8a5cf6", ["Canlı önizleme", "Park sineması", "Sürüş ekranı", "Görüntü geri gelsin", "Arka koltuk ekranı", "Kaldığı yerden başlat", "Gelişmiş ayarlar"]],
     ["YouTube", "Kalite, hız, sonraki video, reklamsız", "▶️", "#ff3b3b", ["Video kalitesi", "Oynatma hızı", "Bitince sonraki video", "Reklamsız oynatma"]],
     ["Ana ekran", "Kartlar, favoriler, TV ve radyo listeleri", "🏠", "#f0a020", ["Kartları kullanıma göre sırala", "Favoriler", "IPTV listem", "Türk Radyoları"]],
-    ["Sürüş uyarıları", "Radar/EDS, yol çalışması, hız sınırı", "📡", "#22b8cf", ["Radar ve EDS uyarıları", "Yol çalışması uyarıları", "Hız sınırı uyarısı"]],
-    ["Asistan", "Sesli komut ve internetsiz ses tanıma", "🎤", "#e0564a", ["Sesli komut", "İnternetsiz ses tanıma"]],
-    ["Android Auto", "Gizli ekran, telefon karartma, kilit ve izinler", "🚗", "#20b07a", ["Bölünmüş ekranda gizli ekran", "Shizuku'yu yeniden başlat", "Gizli ekran türü", "Araca bağlanınca uygulamayı aç", "Telefon ekranını karart", "Ekran yansıtma", "Shizuku (kilitliyken çalışma)", "Telefon kilidi", "Konum izni"]],
+    ["Sürüş uyarıları", "Radar/EDS, yol çalışması, hız sınırı", "📡", "#22b8cf", ["Radar ve EDS uyarıları", "Yol çalışması uyarıları", "Hız sınırı uyarısı", "Varınca sesli karşılama", "Sürüş tarzı yorumları"]],
+    ["Asistan", "Adıyla uyanma, yapay zekâ, ses ve hafıza", "🎤", "#e0564a", ["Sesli asistan", "Asistanın adı", "Yapay zekâ anahtarı", "Asistanın sesi", "Asistan hafızası", "Asistanı dene", "Sesli komut", "İnternetsiz ses tanıma"]],
+    ["Android Auto", "Gizli ekran, telefon karartma, kilit ve izinler", "🚗", "#20b07a", ["Bölünmüş ekranda gizli ekran", "Gizli ekranda ilk açılan", "Gizli ekranda yazı", "Araç Medya klavyesi", "Direksiyon tuş testi", "Ayrı ayna uygulaması", "Shizuku'yu yeniden başlat", "Gizli ekran türü", "Araca bağlanınca uygulamayı aç", "Telefon ekranını karart", "Ekran yansıtma", "Shizuku (kilitliyken çalışma)", "Telefon kilidi", "Konum izni"]],
     ["Sistem", "Güncelleme, yedek, Fermata ayarları", "⚙️", "#6b7280", ["Güncelleme", "Yedekle", "Fermata ayarları", "Tanılama raporu"]],
     ["Onarma ekranı", "Uygulama arabada görünmüyorsa", "🛠️", "#14a3c7", ["Arabada görünürlük", "Görünürlüğü test et", "Bilgisayarla onar"]],
   ];
@@ -379,6 +385,49 @@ document.querySelectorAll(".anahtar[data-surus]").forEach((a) => {
   const a = document.getElementById("ytSonraki");
   a.setAttribute("aria-checked", d.sonraki === false ? "false" : "true");
   a.onclick = () => { const v = a.getAttribute("aria-checked") !== "true"; K.ytAyarla("sonraki", String(v)); a.setAttribute("aria-checked", v ? "true" : "false"); };
+})();
+
+/* Sesli asistan */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  if (!K || !K.asistanDurum) { ["asAcik", "asAd", "asAnahtar", "asSesSonraki", "asHafizaSil", "asSor"].forEach((i) => { const e = $(i); if (e) e.closest(".satir").hidden = true; }); return; }
+  let d = {};
+  const oku = () => { try { d = JSON.parse(K.asistanDurum()); } catch (e) { d = {}; } };
+  const goster = () => {
+    oku();
+    $("asAcik").setAttribute("aria-checked", d.acik ? "true" : "false");
+    if (document.activeElement !== $("asAd")) $("asAd").value = d.ad || "";
+    $("asAnahtar").placeholder = d.anahtarVar ? "•••••••• (kayıtlı)" : "AIza…";
+    let n;
+    if (d.sesModeli !== "hazir") n = "Önce Asistan › İnternetsiz ses tanıma paketini indir. Sonra asistan internetsiz uyanır.";
+    else if (!d.mikrofon) n = "Mikrofon izni yok: telefonda Araç Medya'yı açıp mikrofona izin ver.";
+    else if (!d.acik) n = "Kapalı. Açınca arabadayken \"" + (d.ad || "Asistan") + "\" diye seslenince uyanır.";
+    else n = d.dinliyor ? "Dinliyor: \"" + d.ad + "\" de, sonra komutu söyle." : (d.arabada ? "Hazırlanıyor…" : "Açık · arabaya bağlanınca dinlemeye başlar.");
+    $("asDurum").textContent = n;
+    const h = d.hafiza || [];
+    $("asHafiza").textContent = h.length ? "Hatırladıkları: " + h.map((x) => x.t).join(" · ") : "\"Bunu hatırla: …\" dediklerin yalnızca telefonda saklanır";
+  };
+  goster(); setInterval(goster, 3000);
+  $("asAcik").onclick = () => { K.asistanAyarla(JSON.stringify({ acik: !d.acik })); setTimeout(goster, 200); };
+  $("asAdKaydet").onclick = () => { const a = $("asAd").value.trim(); if (!a) return; K.asistanAyarla(JSON.stringify({ ad: a })); $("asAd").blur(); setTimeout(goster, 200); };
+  $("asAnahtarKaydet").onclick = () => { K.asistanAyarla(JSON.stringify({ anahtar: $("asAnahtar").value.trim() })); $("asAnahtar").value = ""; setTimeout(goster, 200); };
+  $("asHafizaSil").onclick = () => { K.asistanHafizaSil(); goster(); };
+  // Ses ve hız
+  let sesler = [], ses = "", hiz = 1;
+  const sesOku = () => { try { const o = JSON.parse(K.asistanSesler()); sesler = o.sesler || []; ses = o.ses || ""; hiz = o.hiz || 1; } catch (e) {} };
+  const hizIsaretle = () => $("asHiz").querySelectorAll("button").forEach((b) => b.classList.toggle("secili", Math.abs(parseFloat(b.dataset.d) - hiz) < 0.05));
+  sesOku(); hizIsaretle();
+  $("asSesSonraki").onclick = () => {
+    sesOku();
+    if (!sesler.length) { $("asSesNot").textContent = "Türkçe ses bulunamadı ya da hazırlanıyor; birkaç saniye sonra tekrar dene."; return; }
+    const i = (sesler.indexOf(ses) + 1) % sesler.length; ses = sesler[i];
+    K.asistanSesSec(ses, hiz); $("asSesNot").textContent = "Ses " + (i + 1) + " / " + sesler.length;
+  };
+  $("asHiz").querySelectorAll("button").forEach((b) => b.onclick = () => { hiz = parseFloat(b.dataset.d); hizIsaretle(); K.asistanSesSec(ses, hiz); });
+  // Dene
+  window.asistanCevap = (o) => { $("asDeneNot").textContent = o.cevap ? "Cevap: " + o.cevap : (o.hata || "Cevap yok"); };
+  $("asSor").onclick = () => { const q = $("asSoru").value.trim(); if (!q) return; $("asDeneNot").textContent = "Yapay zekâya soruluyor…"; K.asistanSor(q, "asistanCevap"); };
+  $("asDinle").onclick = () => { K.asistanUyandir(); $("asDeneNot").textContent = "\"Efendim?\" dedikten sonra konuş."; };
 })();
 
 /* Renk ve desen */

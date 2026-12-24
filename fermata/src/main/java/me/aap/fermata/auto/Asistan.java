@@ -1,0 +1,453 @@
+package me.aap.fermata.auto;
+
+import android.Manifest;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.os.Handler;
+import android.os.Looper;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.vosk.Model;
+import org.vosk.Recognizer;
+import org.vosk.android.RecognitionListener;
+import org.vosk.android.SpeechService;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
+import java.util.Calendar;
+import java.util.Locale;
+
+import me.aap.utils.log.Log;
+
+/**
+ * Araç Medya sesli asistanı.
+ * - Arabaya bağlıyken adını ("Asistan", "Hey Mehmet") duyunca uyanır: internetsiz Vosk modeliyle, telefonda.
+ * - "Efendim?" der, komutu dinler; bilinen komutları (radyo aç, eve git, YouTube'da …) uygulama yapar.
+ * - Bilmediği soruları isteğe bağlı Gemini anahtarıyla yapay zekâya sorar ve kısa cevabı sesli okur.
+ * - "Bunu hatırla …" dediklerini yalnızca telefonda saklar.
+ */
+public final class Asistan {
+	private static final Handler ANA = new Handler(Looper.getMainLooper());
+	private static final Locale TR = new Locale("tr", "TR");
+	private static volatile SpeechService uyandirma;
+	private static volatile boolean calisiyor, mesgul;
+	private static Context app;
+	private static int hataSay;
+
+	/** Uygulamanın bilinen komutu işleyen kısmı (MainActivityDelegate.sesliKomutIsle). true: anlaşıldı. */
+	public static volatile java.util.function.Predicate<String> komutIsleyici;
+
+	private Asistan() {
+	}
+
+	public static SharedPreferences prefs(Context c) {
+		return c.getSharedPreferences("arac_asistan", Context.MODE_PRIVATE);
+	}
+
+	public static boolean acik(Context c) {
+		return prefs(c).getBoolean("acik", false);
+	}
+
+	public static String ad(Context c) {
+		String a = prefs(c).getString("ad", "Asistan").trim();
+		return a.isEmpty() ? "Asistan" : a;
+	}
+
+	/* ---------------- uyandırma ---------------- */
+
+	/** Araba bağlanınca / ayar açılınca çağrılır. */
+	public static synchronized void basla(Context c) {
+		app = c.getApplicationContext();
+		calisiyor = true;
+		hataSay = 0;
+		dinlemeyeDon(1500);
+	}
+
+	public static synchronized void bitir() {
+		calisiyor = false;
+		uyandirmaDurdur();
+	}
+
+	/** Mikrofon başka işte (elle sesli komut): uyandırmayı bırak. */
+	public static void uyandirmaDurdur() {
+		SpeechService s = uyandirma;
+		uyandirma = null;
+		if (s != null) {
+			try {
+				s.stop();
+				s.shutdown();
+			} catch (Throwable ignore) {
+			}
+		}
+	}
+
+	/** Bir süre sonra yeniden adını dinlemeye başla. */
+	public static void dinlemeyeDon(long gecikme) {
+		ANA.removeCallbacks(Asistan::uyandirmaBasla);
+		ANA.postDelayed(Asistan::uyandirmaBasla, gecikme);
+	}
+
+	private static void uyandirmaBasla() {
+		Context c = app;
+		if ((c == null) || !calisiyor || mesgul || (uyandirma != null)) return;
+		if (!acik(c) || !CevrimdisiSes.hazir(c)) return;
+		if (c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return;
+		new Thread(() -> {
+			try {
+				Model m = CevrimdisiSes.model(c);
+				Recognizer r = new Recognizer(m, 16000f);
+				ANA.post(() -> {
+					if (!calisiyor || mesgul || (uyandirma != null)) {
+						r.close();
+						return;
+					}
+					try {
+						SpeechService s = new SpeechService(r, 16000f);
+						uyandirma = s;
+						String ad = sade(ad(c));
+						s.startListening(new RecognitionListener() {
+							boolean oldu;
+
+							private void kontrol(String json, String alan) {
+								if (oldu) return;
+								String t = sade(alanAl(json, alan));
+								if (t.isEmpty()) return;
+								if ((" " + t + " ").contains(" " + ad + " ")) {
+									oldu = true;
+									android.util.Log.w("AracTani", "asistan uyandi: " + t);
+									// Adın ardından komut da söylendiyse ("Mehmet radyo aç") hemen işle
+									String sonra = t.substring(t.indexOf(ad) + ad.length()).trim();
+									ANA.post(() -> uyandi(c, alan.equals("text") && sonra.length() > 2 ? sonra : null));
+								}
+							}
+
+							@Override
+							public void onPartialResult(String json) {
+								kontrol(json, "partial");
+							}
+
+							@Override
+							public void onResult(String json) {
+								kontrol(json, "text");
+							}
+
+							@Override
+							public void onFinalResult(String json) {
+								kontrol(json, "text");
+							}
+
+							@Override
+							public void onError(Exception e) {
+								uyandirmaDurdur();
+								// Telefon görüşmesi ya da başka uygulama mikrofonu tutuyor: sonra yeniden dene
+								hataSay++;
+								dinlemeyeDon(Math.min(60000, 5000L * hataSay));
+							}
+
+							@Override
+							public void onTimeout() {
+								uyandirmaDurdur();
+								dinlemeyeDon(300);
+							}
+						});
+						hataSay = 0;
+					} catch (Throwable err) {
+						Log.e(err, "Asistan dinleyemedi");
+						uyandirma = null;
+						hataSay++;
+						dinlemeyeDon(Math.min(60000, 5000L * hataSay));
+					}
+				});
+			} catch (Throwable err) {
+				Log.e(err, "Asistan modeli acilamadi");
+			}
+		}, "AracAsistan").start();
+	}
+
+	/** Elle (düğmeyle) uyandırma: ayarlardaki "Şimdi dene" ve mikrofon düğmesi. */
+	public static void uyandir(Context c) {
+		app = c.getApplicationContext();
+		uyandi(app, null);
+	}
+
+	private static void uyandi(Context c, String hazirKomut) {
+		if (mesgul) return;
+		mesgul = true;
+		uyandirmaDurdur();
+		if (hazirKomut != null) {
+			isle(c, hazirKomut);
+			return;
+		}
+		soyle(c, "Efendim?");
+		// "Efendim" bitince dinle (konuşmayı mikrofon duymasın)
+		ANA.postDelayed(() -> CevrimdisiSes.dinle(c, new CevrimdisiSes.Dinleyici() {
+			@Override
+			public void kismi(String metin) {
+			}
+
+			@Override
+			public void bitti(String metin, String hata) {
+				if ((hata != null) || (metin == null) || metin.isBlank()) {
+					if (hata != null) soyle(c, hata);
+					bitti(c, 500);
+					return;
+				}
+				isle(c, metin);
+			}
+		}), 1100);
+	}
+
+	private static void bitti(Context c, long gecikme) {
+		mesgul = false;
+		if (calisiyor) dinlemeyeDon(Math.max(gecikme, 1500));
+	}
+
+	/* ---------------- komut ---------------- */
+
+	/** Komutu işler: hafıza, bilinen komutlar, sonra yapay zekâ. */
+	public static void isle(Context c, String metin) {
+		String m = metin.trim(), k = m.toLowerCase(TR);
+		android.util.Log.w("AracTani", "asistan komut: " + m);
+		if (k.matches("(?U)^(bunu )?hatırla[:,]? .+") || k.matches("(?U)^.+ (olduğunu )?hatırla$")) {
+			String not = k.replaceFirst("(?U)^(bunu )?hatırla[:,]? ", "").replaceFirst("(?U) (olduğunu )?hatırla$", "").trim();
+			hafizaEkle(c, not);
+			soyle(c, "Tamam, hatırlayacağım: " + not);
+			bitti(c, 3000);
+			return;
+		}
+		if (k.matches("(?U).*(ne|neleri) hatırlıyorsun.*") || k.matches("(?U).*hafızanda ne var.*")) {
+			JSONArray h = hafiza(c);
+			if (h.length() == 0) soyle(c, "Henüz bana bir şey hatırlatmadın.");
+			else {
+				StringBuilder sb = new StringBuilder("Hatırladıklarım: ");
+				for (int i = 0; i < h.length(); i++) sb.append(h.optJSONObject(i).optString("t")).append(i + 1 < h.length() ? ". " : ".");
+				soyle(c, sb.toString());
+			}
+			bitti(c, 4000);
+			return;
+		}
+		if (k.matches("(?U).*(hafızanı|hafızayı|hepsini) (sil|temizle|unut).*") || k.equals("her şeyi unut")) {
+			prefs(c).edit().remove("hafiza").apply();
+			soyle(c, "Hafızamı temizledim.");
+			bitti(c, 2500);
+			return;
+		}
+		if (k.matches("(?U)^(saat kaç|saati söyle).*")) {
+			Calendar t = Calendar.getInstance();
+			soyle(c, String.format(TR, "Saat %d %02d.", t.get(Calendar.HOUR_OF_DAY), t.get(Calendar.MINUTE)));
+			bitti(c, 2500);
+			return;
+		}
+		if (k.matches("(?U)^(tamam|teşekkürler|teşekkür ederim|sağ ol|sağol|vazgeç|iptal|boş ver|sus)$")) {
+			soyle(c, k.startsWith("teşekkür") || k.startsWith("sağ") ? "Rica ederim." : "Tamam.");
+			bitti(c, 1500);
+			return;
+		}
+		java.util.function.Predicate<String> ki = komutIsleyici;
+		boolean anlasildi = false;
+		if (ki != null) {
+			try {
+				anlasildi = ki.test(m);
+			} catch (Throwable err) {
+				Log.e(err, "Asistan komutu");
+			}
+		}
+		if (anlasildi) {
+			bitti(c, 4000);
+			return;
+		}
+		if (anahtar(c).isEmpty()) {
+			soyle(c, "Bunu anlayamadım. Yapay zekâ anahtarı girersen bilmediğim soruları da cevaplayabilirim.");
+			bitti(c, 5000);
+			return;
+		}
+		sor(c, m, (cevap, hata) -> {
+			soyle(c, (cevap != null) ? cevap : hata);
+			bitti(c, 2000 + Math.min(20000, ((cevap != null) ? cevap.length() : 30) * 70L));
+		});
+	}
+
+	/* ---------------- yapay zekâ (Gemini) ---------------- */
+
+	public static String anahtar(Context c) {
+		return prefs(c).getString("anahtar", "").trim();
+	}
+
+	public interface Cevap {
+		void geldi(String cevap, String hata);
+	}
+
+	/** Yapay zekâya sorar; sonuç ana iş parçacığında döner. */
+	public static void sor(Context c, String soru, Cevap cb) {
+		String key = anahtar(c);
+		if (key.isEmpty()) {
+			cb.geldi(null, "Yapay zekâ anahtarı girilmemiş.");
+			return;
+		}
+		new Thread(() -> {
+			String cevap = null, hata = null;
+			String ozel = prefs(c).getString("model", "").trim();
+			String[] modeller = ozel.isEmpty() ? new String[]{"gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash"} : new String[]{ozel};
+			for (String model : modeller) {
+				try {
+					cevap = gemini(c, key, model, soru);
+					hata = null;
+					break;
+				} catch (Throwable err) {
+					String e = String.valueOf(err.getMessage());
+					Log.e(err, "Gemini: ", model);
+					if (e.contains("400") || e.contains("403") || e.contains("API key")) {
+						hata = "Yapay zekâ anahtarı kabul edilmedi. Ayarlardan anahtarı kontrol et.";
+						break;
+					}
+					if (e.contains("429")) {
+						hata = "Yapay zekâ kotası doldu, biraz sonra tekrar dene.";
+						break;
+					}
+					if (err instanceof java.net.UnknownHostException) {
+						hata = "İnternet bağlantısı yok.";
+						break;
+					}
+					hata = "Yapay zekâya ulaşılamadı.";
+				}
+			}
+			String c2 = cevap, h2 = hata;
+			ANA.post(() -> cb.geldi(c2, h2));
+		}, "AracYapayZeka").start();
+	}
+
+	private static String gemini(Context c, String key, String model, String soru) throws Exception {
+		Calendar t = Calendar.getInstance();
+		StringBuilder sys = new StringBuilder();
+		sys.append("Sen arabadaki sürücüye yardım eden Türkçe sesli asistansın. Adın ").append(ad(c)).append(". ");
+		sys.append("Cevabın sesli okunacak: en fazla üç kısa cümle kur; madde işareti, emoji, tablo ya da işaretleme kullanma. ");
+		sys.append("Sürücünün dikkatini dağıtacak uzun açıklamalardan kaçın. Bilmediğin bir şeyi uydurma. ");
+		sys.append(String.format(TR, "Şu an %1$td.%1$tm.%1$tY, saat %1$tH:%1$tM. ", t));
+		String isim = c.getSharedPreferences("arac_surus", Context.MODE_PRIVATE).getString("isim", "");
+		if (!isim.isEmpty()) sys.append("Sürücünün adı ").append(isim).append(". ");
+		JSONArray h = hafiza(c);
+		if (h.length() > 0) {
+			sys.append("Sürücünün sana hatırlattıkları: ");
+			for (int i = 0; i < h.length(); i++) sys.append(h.optJSONObject(i).optString("t")).append("; ");
+		}
+		JSONObject govde = new JSONObject()
+				.put("systemInstruction", new JSONObject().put("parts", new JSONArray().put(new JSONObject().put("text", sys.toString()))))
+				.put("contents", new JSONArray().put(new JSONObject().put("role", "user")
+						.put("parts", new JSONArray().put(new JSONObject().put("text", soru)))))
+				.put("generationConfig", new JSONObject().put("maxOutputTokens", 400).put("temperature", 0.6));
+		HttpURLConnection h2 = (HttpURLConnection) new URL("https://generativelanguage.googleapis.com/v1beta/models/"
+				+ model + ":generateContent").openConnection();
+		h2.setRequestMethod("POST");
+		h2.setConnectTimeout(10000);
+		h2.setReadTimeout(25000);
+		h2.setDoOutput(true);
+		h2.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+		h2.setRequestProperty("x-goog-api-key", key);
+		try (OutputStream o = h2.getOutputStream()) {
+			o.write(govde.toString().getBytes(StandardCharsets.UTF_8));
+		}
+		int kod = h2.getResponseCode();
+		String yanit = oku((kod >= 400) ? h2.getErrorStream() : h2.getInputStream());
+		if (kod >= 400) throw new java.io.IOException("HTTP " + kod + " " + yanit.substring(0, Math.min(200, yanit.length())));
+		JSONObject j = new JSONObject(yanit);
+		JSONArray parts = j.getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts");
+		StringBuilder sb = new StringBuilder();
+		for (int i = 0; i < parts.length(); i++) sb.append(parts.getJSONObject(i).optString("text"));
+		String s = sb.toString().replaceAll("[*#_`>]+", "").replaceAll("\\s+", " ").trim();
+		if (s.isEmpty()) throw new java.io.IOException("bos cevap");
+		return s;
+	}
+
+	private static String oku(InputStream in) throws java.io.IOException {
+		if (in == null) return "";
+		ByteArrayOutputStream b = new ByteArrayOutputStream();
+		byte[] buf = new byte[8192];
+		for (int n; (n = in.read(buf)) > 0; ) b.write(buf, 0, n);
+		in.close();
+		return b.toString("UTF-8");
+	}
+
+	/* ---------------- hafıza ---------------- */
+
+	public static JSONArray hafiza(Context c) {
+		try {
+			return new JSONArray(prefs(c).getString("hafiza", "[]"));
+		} catch (Exception e) {
+			return new JSONArray();
+		}
+	}
+
+	private static void hafizaEkle(Context c, String not) {
+		if (not.isEmpty()) return;
+		JSONArray h = hafiza(c), y = new JSONArray();
+		try {
+			y.put(new JSONObject().put("t", not).put("z", System.currentTimeMillis()));
+		} catch (Exception ignore) {
+		}
+		for (int i = 0; (i < h.length()) && (y.length() < 30); i++) y.put(h.opt(i));
+		prefs(c).edit().putString("hafiza", y.toString()).apply();
+	}
+
+	public static void hafizaSil(Context c) {
+		prefs(c).edit().remove("hafiza").apply();
+	}
+
+	/* ---------------- yardımcılar ---------------- */
+
+	private static void soyle(Context c, String t) {
+		Konusucu.soyle(c, t);
+	}
+
+	private static String alanAl(String json, String ad) {
+		try {
+			return new JSONObject(json).optString(ad, "");
+		} catch (Exception e) {
+			return "";
+		}
+	}
+
+	/** Küçük harf, Türkçe harfleri sadeleştirilmiş (eşleştirme için). */
+	static String sade(String s) {
+		if (s == null) return "";
+		String l = s.toLowerCase(TR).replace('ı', 'i');
+		l = Normalizer.normalize(l, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+		return l.replaceAll("[^a-z0-9 ]", " ").replaceAll("\\s+", " ").trim();
+	}
+
+	/** Ayarlar sayfası için durum. */
+	public static String durum(Context c) {
+		try {
+			return new JSONObject().put("acik", acik(c)).put("ad", ad(c)).put("anahtarVar", !anahtar(c).isEmpty())
+					.put("model", prefs(c).getString("model", "")).put("sesModeli", CevrimdisiSes.durum(c))
+					.put("dinliyor", uyandirma != null).put("arabada", calisiyor)
+					.put("mikrofon", c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
+					.put("hafiza", hafiza(c)).toString();
+		} catch (Exception e) {
+			return "{}";
+		}
+	}
+
+	public static void ayarla(Context c, String json) {
+		try {
+			JSONObject o = new JSONObject(json);
+			SharedPreferences.Editor e = prefs(c).edit();
+			if (o.has("acik")) e.putBoolean("acik", o.getBoolean("acik"));
+			if (o.has("ad")) e.putString("ad", o.getString("ad").trim());
+			if (o.has("anahtar")) e.putString("anahtar", o.getString("anahtar").trim());
+			if (o.has("model")) e.putString("model", o.getString("model").trim());
+			e.apply();
+			app = c.getApplicationContext();
+			uyandirmaDurdur();
+			if (acik(c) && calisiyor) dinlemeyeDon(800);
+		} catch (Exception err) {
+			Log.e(err, "Asistan ayari");
+		}
+	}
+}

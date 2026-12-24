@@ -81,6 +81,9 @@ public final class SurusTakip implements LocationListener {
 		// Araç Medya: arabaya bağlıyken telefonun ekran ışığını söndür (ayar: Telefon ekranını karart)
 		if (degisti) {
 			Context app = c.getApplicationContext();
+			// Sesli asistan: arabadayken adını dinler
+			if (bagli) Asistan.basla(app);
+			else Asistan.bitir();
 			new android.os.Handler(Looper.getMainLooper()).postDelayed(() -> {
 				if (araba == bagli) SanalEkran.panel(app, bagli);
 			}, bagli ? 6000 : 0);
