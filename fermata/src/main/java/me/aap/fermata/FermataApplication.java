@@ -41,7 +41,6 @@ public class FermataApplication extends NetSplitCompatApp {
 		return App.get();
 	}
 
-	@Override
 	/** Araç Medya: bellek kullanımı 16 MB'den fazla değişince tanılama kaydına yazılır (bellek taşması araması). */
 	private static void bellekIzle() {
 		Thread t = new Thread(() -> {
@@ -65,6 +64,7 @@ public class FermataApplication extends NetSplitCompatApp {
 		t.start();
 	}
 
+	@Override
 	public void onCreate() {
 		super.onCreate();
 		me.aap.fermata.auto.AracHata.kur(this);
