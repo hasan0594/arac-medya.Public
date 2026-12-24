@@ -196,7 +196,7 @@ public final class Asistan {
 			public void bitti(String metin, String hata) {
 				if ((hata != null) || (metin == null) || metin.isBlank()) {
 					if (hata != null) soyle(c, hata);
-					bitti(c, 500);
+					Asistan.bitti(c, 500);
 					return;
 				}
 				isle(c, metin);
