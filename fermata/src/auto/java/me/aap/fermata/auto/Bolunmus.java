@@ -183,8 +183,12 @@ final class Bolunmus {
 	private static void sanalAc(MainCarActivity a, android.view.Surface s, int w, int h) {
 		sanalAciliyor = true;
 		Context ctx = a.getContext();
-		int dpi = ctx.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE)
-				.getInt("dpi", Math.max(120, ctx.getResources().getDisplayMetrics().densityDpi));
+		android.content.SharedPreferences dp = ctx.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE);
+		// Klavyeli türde ekran küçük (≈400x350): 160 yoğunlukta klavye bütün ekranı kaplıyor, harfler üst üste
+		// biniyordu. Bir kereliğine 110'a indirilir; "A" düğmesiyle değiştirilebilir.
+		if ((SanalEkran.tur(ctx) == 3) && !dp.getBoolean("dpiKlavye", false))
+			dp.edit().putBoolean("dpiKlavye", true).putInt("dpi", 110).apply();
+		int dpi = dp.getInt("dpi", Math.max(120, ctx.getResources().getDisplayMetrics().densityDpi));
 		SanalEkran.olustur(ctx, s, w, h, dpi, id -> {
 			sanalAciliyor = false;
 			if (id >= 0) {
@@ -263,11 +267,11 @@ final class Bolunmus {
 			else MirrorActivity.onBackButtonClick();
 		}));
 		if (sanal) {
-			// Yazı boyutu (Mola'daki "120" düğmesi): sanal ekranın yoğunluğu 120 → 160 → 200
+			// Yazı boyutu (Mola'daki "120" düğmesi): sanal ekranın yoğunluğu 100 → 110 → 130 → 160 → 200
 			l.addView(dugme(ctx, b, 0, "A", v -> {
 				var sp = ctx.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE);
 				int d = sp.getInt("dpi", 160);
-				d = (d < 140) ? 160 : (d < 180) ? 200 : 120;
+				d = (d < 105) ? 110 : (d < 115) ? 130 : (d < 145) ? 160 : (d < 180) ? 200 : 100;
 				sp.edit().putInt("dpi", d).apply();
 				android.widget.Toast.makeText(ctx, "Yoğunluk: " + d, android.widget.Toast.LENGTH_SHORT).show();
 				yenidenAc(a);
