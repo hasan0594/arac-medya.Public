@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="metal.css">
 <style>
 html,body{height:100%;overflow:hidden}
+body>.g{position:relative;z-index:1}
 body{background:radial-gradient(90% 120% at 50% 115%,#2A0707 0%,#050507 60%);color:#F3F1EC;font-family:Inter,system-ui,sans-serif}
 .g{height:100vh;display:flex;flex-direction:column;padding:12px 18px 12px;gap:10px;box-sizing:border-box}
 .ust{display:flex;align-items:center;gap:14px;flex:none}
@@ -120,6 +121,8 @@ body{background:radial-gradient(90% 120% at 50% 115%,#2A0707 0%,#050507 60%);col
   <div class="gp"><div class="gpb"><b>Son yolculuklar</b><button type="button" id="gpKapat" aria-label="Kapat">✕</button></div><div id="gpListe"></div></div>
 </div>
 <script src="ortak.js"></script>
+<script src="harita-arka.js"></script>
+<script>try { arkaHarita(document.body).goster(true); } catch (e) {}</script>
 <script>
 const $ = (i) => document.getElementById(i);
 const OLCEK = 180, PARCA = 45;

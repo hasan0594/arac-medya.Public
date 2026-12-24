@@ -31,6 +31,7 @@ html,body{background:transparent!important;height:100%;overflow:hidden;user-sele
 .kanallar{height:56px;border:0;border-radius:16px;background:rgba(21,32,58,.92);color:#fff;padding:0 20px;font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px;flex:none}
 #surus{position:fixed;inset:0;background:#0B1020;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px}
 #surus.acik{display:flex}
+#surus>*:not(.arkaHarita){position:relative;z-index:1}
 #surus .not{width:120px;height:120px;border-radius:50%;background:var(--kart);display:flex;align-items:center;justify-content:center;color:var(--vurgu)}
 #surus h1{font-size:34px;font-weight:800}
 #surus p{font-size:19px;color:var(--soluk)}
@@ -140,6 +141,7 @@ body.sarilir #ilerleme{display:flex}
 </div>
 <div id="ipucu"></div>
 <script src="ortak.js"></script>
+<script src="harita-arka.js"></script>
 <script src="tvlogolar.js"></script>
 <script>
 const $ = (i) => document.getElementById(i);
@@ -277,6 +279,7 @@ function surusAyarla(v) {
   surus = v;
   $("surus").classList.toggle("gosterge", depoOku("surusEkran", "gosterge") !== "sade");
   $("surus").classList.toggle("acik", v);
+  try { if (!window.__arkaH) window.__arkaH = arkaHarita($("surus")); window.__arkaH.goster(v && $("surus").classList.contains("gosterge")); } catch (e) {}
   if (!v) goster();
 }
 let sonKmh = null, sonZaman = 0;
