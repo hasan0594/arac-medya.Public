@@ -692,7 +692,19 @@ public class MainActivityDelegate extends ActivityDelegate
 
 		progressBar.hide();
 		if (contentLoading.isDone()) return;
-		progressBar.show();
+		// Araç Medya: video oynarken ya da araç sayfalarında (kendi göstergeleri var) dönen halka çıkmasın;
+		// videonun üstünde "yükleniyor" gibi duruyordu
+		boolean gizle = false;
+		try {
+			BodyLayout bl = getBody();
+			gizle = (bl != null) && bl.isVideoMode();
+			if (!gizle) {
+				ActivityFragment af = getActiveFragment();
+				gizle = (af != null) && af.getClass().getName().endsWith(".AracFragment");
+			}
+		} catch (Throwable ignore) {
+		}
+		if (!gizle) progressBar.show();
 
 		var cl = this.contentLoading = contentLoading.main();
 		cl.onCompletion((r, f) -> {
