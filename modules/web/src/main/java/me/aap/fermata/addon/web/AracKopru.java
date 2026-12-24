@@ -618,6 +618,11 @@ class AracKopru {
 			if ((eng == null) || (eng.getSource() == null)) return "{\"p\":0,\"d\":0}";
 			Long p = eng.getPosition().peek(), d = eng.getDuration().peek();
 			long pp = (p == null) ? 0 : Math.max(0, p), dd = (d == null) ? 0 : Math.max(0, d);
+			// YouTube öğeleri akış sayılır, oynatıcı süre bildirmez: süreyi YouTube bilgisinden al
+			if (dd <= 0) {
+				MediaLib.PlayableItem ci = a.getMediaServiceBinder().getCurrentItem();
+				if ((ci != null) && me.aap.fermata.auto.YtKaynak.ytMi(ci)) dd = me.aap.fermata.auto.YtKaynak.sure(ci);
+			}
 			return "{\"p\":" + pp + ",\"d\":" + dd + "}";
 		});
 		App.get().run(t);

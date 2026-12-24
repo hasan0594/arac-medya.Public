@@ -51,6 +51,19 @@ public final class YtKaynak {
 	private static final String UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0";
 	private static final long ADRES_OMRU = 4L * 60 * 60 * 1000; // YouTube adresleri ~6 saat geçerli
 	private static final Map<String, Object[]> adresler = new ConcurrentHashMap<>();
+	/** Video süreleri (ms); YouTube öğeleri "akış" sayıldığından oynatıcı süreyi 0 bildiriyor. */
+	private static final Map<String, Long> sureler = new ConcurrentHashMap<>();
+
+	/** Çalan YouTube öğesinin süresi (ms), bilinmiyorsa 0. */
+	public static long sure(me.aap.fermata.media.lib.MediaLib.PlayableItem i) {
+		try {
+			String id = sahteId(i.getResource().getRid().toAndroidUri());
+			Long d = (id == null) ? null : sureler.get(id);
+			return (d == null) ? 0 : d;
+		} catch (Throwable e) {
+			return 0;
+		}
+	}
 	private static boolean hazir;
 
 	private YtKaynak() {
@@ -158,6 +171,7 @@ public final class YtKaynak {
 		StreamInfo info = StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=" + id);
 		String adres = null;
 		boolean canli = (info.getStreamType() == StreamType.LIVE_STREAM) || (info.getStreamType() == StreamType.AUDIO_LIVE_STREAM);
+		if (!canli && (info.getDuration() > 0)) sureler.put(id, info.getDuration() * 1000L);
 		if (canli && (info.getHlsUrl() != null) && !info.getHlsUrl().isEmpty()) adres = info.getHlsUrl();
 		if (adres == null) {
 			// Ses ve görüntüsü tek dosyada olan yayınlar: ayardaki kaliteye kadar, mp4 öncelikli
