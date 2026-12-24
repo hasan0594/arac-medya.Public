@@ -1153,6 +1153,9 @@ class AracKopru {
 			for (var e : liste.entrySet()) sb.append(e.getKey()).append(" : ").append(e.getValue()).append('\n');
 			sb.append("\n[Güncelleme]\n").append(me.aap.fermata.auto.OtoGuncelleme.hata()).append('\n');
 			sb.append('\n').append(me.aap.fermata.auto.AracHata.rapor(ctx));
+			Runtime rt = Runtime.getRuntime();
+			sb.append("\n[Bellek]\n").append((rt.totalMemory() - rt.freeMemory()) >> 20).append(" / ")
+					.append(rt.maxMemory() >> 20).append(" MB\n");
 			sb.append("\n[Son kayıtlar]\n");
 			// Kendi tanılama satırlarımız (AracTani) ve hatalar; son 80 satır
 			Process p = Runtime.getRuntime().exec(new String[]{"logcat", "-d", "-v", "time", "--pid=" + android.os.Process.myPid(), "AracTani:V", "*:E", "*:S"});

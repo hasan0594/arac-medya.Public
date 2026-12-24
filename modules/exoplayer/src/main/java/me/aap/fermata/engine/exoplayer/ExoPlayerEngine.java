@@ -129,7 +129,14 @@ public class ExoPlayerEngine extends MediaEngineBase implements Player.Listener 
 						.setAudioProcessorChain(
 								new DefaultAudioSink.DefaultAudioProcessorChain(audioProc)).build();
 			}
-		}).setMediaSourceFactory(msFactory).build();
+		}).setMediaSourceFactory(msFactory)
+				// Araç Medya: arabellek sınırı. Varsayılan video arabelleği 128 MB'ye kadar çıkabiliyor,
+				// uzun YouTube videolarında uygulama belleği doluyordu.
+				.setLoadControl(new androidx.media3.exoplayer.DefaultLoadControl.Builder()
+						.setBufferDurationsMs(15000, 30000, 2500, 5000)
+						.setTargetBufferBytes(40 * 1024 * 1024)
+						.setPrioritizeTimeOverSizeThresholds(false).build())
+				.build();
 		player.addListener(this);
 		audioEffects = AudioEffects.create(0, player.getAudioSessionId());
 

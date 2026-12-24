@@ -42,10 +42,34 @@ public class FermataApplication extends NetSplitCompatApp {
 	}
 
 	@Override
+	/** Araç Medya: bellek kullanımı 16 MB'den fazla değişince tanılama kaydına yazılır (bellek taşması araması). */
+	private static void bellekIzle() {
+		Thread t = new Thread(() -> {
+			long son = -1;
+			Runtime r = Runtime.getRuntime();
+			for (; ; ) {
+				try {
+					Thread.sleep(30000);
+				} catch (InterruptedException e) {
+					return;
+				}
+				long mb = (r.totalMemory() - r.freeMemory()) >> 20, max = r.maxMemory() >> 20;
+				if ((son < 0) || (Math.abs(mb - son) >= 16) || (mb > max * 0.8)) {
+					son = mb;
+					android.util.Log.w("AracTani", "bellek " + mb + "/" + max + " MB, thread=" + Thread.activeCount());
+				}
+			}
+		}, "AracBellek");
+		t.setDaemon(true);
+		t.setPriority(Thread.MIN_PRIORITY);
+		t.start();
+	}
+
 	public void onCreate() {
 		super.onCreate();
 		me.aap.fermata.auto.AracHata.kur(this);
 		me.aap.fermata.auto.AracKilit.acilistaDenetle(this);
+		bellekIzle();
 		vfsManager = new FermataVfsManager();
 		bitmapCache = new BitmapCache();
 	}
