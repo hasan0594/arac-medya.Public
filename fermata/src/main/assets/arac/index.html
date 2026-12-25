@@ -315,11 +315,11 @@ function yerOku(t) { try { return (window.AracMedya && AracMedya.yer) ? JSON.par
 function yerGoster() {
   const satir = (t, ad) => {
     const y = yerOku(t);
-    return '<div class="oge" style="gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:120px"><div class="ad">' + ad + "</div><div class=\"soluk\">" +
+    return '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid rgba(255,255,255,.08)"><div style="flex:1;min-width:120px"><div class="ad" style="font-size:20px;font-weight:700">' + ad + "</div><div class=\"soluk\">" +
       (y ? "Kayıtlı" + (konum ? " · " + mesafeYazi(mesafe(konum, y)) + " uzakta" : "") : "Kayıtlı değil") + "</div></div>" +
       (y ? '<button class="dugme" data-yer-git="' + t + '">' + (t === "ev" ? "Eve git" : "İşe git") + "</button>" : "") +
       '<button class="dugme ikincil" data-yer-kaydet="' + t + '">Burayı ' + ad + " yap</button>" +
-      (y ? '<button class="dugme ikincil" data-yer-sil="' + t + '">Sil</button>' : "") + "</div>";
+      (y ? '<button class="dugme ikincil" style="border:1px solid rgba(255,255,255,.25)" data-yer-sil="' + t + '">Sil</button>' : "") + "</div>";
   };
   $("yer-bilgi").innerHTML = '<div class="soluk" style="margin-bottom:6px">Ev ve iş: varınca sesli karşılama, ana ekrandaki "Eve git" kısayolu</div>' + satir("ev", "Ev") + satir("is", "İş");
 }

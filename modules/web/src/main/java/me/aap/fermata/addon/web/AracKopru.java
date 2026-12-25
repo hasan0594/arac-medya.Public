@@ -40,9 +40,10 @@ class AracKopru {
 	private final WebView web;
 
 	/* Güvenlik: köprü yalnızca uygulamanın kendi sayfalarında (appassets) çalışır. */
-	private static final java.util.Map<WebView, AracKopru> KOPRULER =
+	/* Değer WebView'i tutmamalı: yoksa WeakHashMap anahtarı hiç silinmez ve her WebView bellekte kalır. */
+	private static final java.util.Map<WebView, java.util.concurrent.atomic.AtomicBoolean> KOPRULER =
 			java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
-	private volatile boolean yerel = true;
+	private final java.util.concurrent.atomic.AtomicBoolean yerel = new java.util.concurrent.atomic.AtomicBoolean(true);
 
 	static boolean yerelAdres(String u) {
 		return (u != null) && u.startsWith("https://appassets.androidplatform.net/");
@@ -50,17 +51,18 @@ class AracKopru {
 
 	/** WebViewClient.onPageStarted'dan çağrılır. */
 	static void sayfaBasladi(WebView v, String url) {
-		AracKopru k = KOPRULER.get(v);
-		if (k != null) k.yerel = yerelAdres(url);
+		java.util.concurrent.atomic.AtomicBoolean k = KOPRULER.get(v);
+		if (k != null) k.set(yerelAdres(url));
 	}
 
 	private boolean izin() {
-		if (!yerel) Log.w("AracMedya koprusu dis sayfada engellendi");
-		return yerel;
+		boolean y = yerel.get();
+		if (!y) Log.w("AracMedya koprusu dis sayfada engellendi");
+		return y;
 	}
 
 	AracKopru(Context ctx, WebView web) {
-		KOPRULER.put(web, this);
+		KOPRULER.put(web, yerel);
 		// Bölünmüş ekrandaki ⌨ düğmesi ana sayfada Araç Medya klavyesini gizli ekran için açar
 		if (web instanceof FermataWebView) {
 			java.lang.ref.WeakReference<WebView> wr = new java.lang.ref.WeakReference<>(web);
@@ -69,7 +71,11 @@ class AracKopru {
 				if (w != null) w.post(() -> w.evaluateJavascript("window.aracKlavye&&aracKlavye.ac('gizli')", null));
 			};
 		}
-		me.aap.fermata.auto.YtKaynak.oynatici = (v) -> ytCal(v.toString(), null);
+		java.lang.ref.WeakReference<AracKopru> ben = new java.lang.ref.WeakReference<>(this);
+		me.aap.fermata.auto.YtKaynak.oynatici = (v) -> {
+			AracKopru k = ben.get();
+			if (k != null) k.ytCal(v.toString(), null);
+		};
 		this.ctx = ctx;
 		this.web = web;
 		ArkaKoltuk.ayaraGore(ctx);
