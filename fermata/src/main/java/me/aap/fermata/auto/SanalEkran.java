@@ -116,7 +116,11 @@ public final class SanalEkran {
 				r.recycle();
 			}
 			ekranId = id;
-			if ((id >= 0) && klavyeArac(c)) gonder(SanalEkranServisi.IME, p -> p.writeInt(2), true);
+			baglam = c.getApplicationContext();
+			if (id >= 0) {
+				if (klavyeArac(c)) imeAracaGec(c);
+				else imeEskiyeDon(c);
+			}
 			int son = id;
 			ana.post(() -> sonuc.accept(son));
 		}, "AracSanalEkran").start());
@@ -124,7 +128,71 @@ public final class SanalEkran {
 
 	public static void kapat() {
 		ekranId = -1;
-		gonder(SanalEkranServisi.KAPAT, null, true);
+		Context c = baglam;
+		if (c == null) {
+			gonder(SanalEkranServisi.KAPAT, null, true);
+			return;
+		}
+		new Thread(() -> {
+			imeEskiyeDon(c);
+			gonder(SanalEkranServisi.KAPAT, null, true);
+		}, "AracSanalKapat").start();
+	}
+
+	private static volatile Context baglam;
+
+	/** Kabukta komut çalıştırır (Shizuku servisi üzerinden), çıkış kodunu döndürür. Ana iş parçacığında çağırmayın. */
+	private static int komut(String k) {
+		IBinder b = servis;
+		if (b == null) return -1;
+		Parcel d = Parcel.obtain(), r = Parcel.obtain();
+		try {
+			d.writeInterfaceToken(SanalEkranServisi.TANIM);
+			d.writeString(k);
+			b.transact(SanalEkranServisi.KOMUT, d, r, 0);
+			r.readException();
+			return r.readInt();
+		} catch (Throwable err) {
+			Log.e(err, "Kabuk komutu calismadi: ", k);
+			return -1;
+		} finally {
+			d.recycle();
+			r.recycle();
+		}
+	}
+
+	private static String simdikiKlavye(Context c) {
+		try {
+			return android.provider.Settings.Secure.getString(c.getContentResolver(), "default_input_method");
+		} catch (Throwable err) {
+			return null;
+		}
+	}
+
+	/**
+	 * Gizli ekran için telefonun klavyesi yerine Araç Medya'nın görünmez klavyesine geçer. Böylece gizli
+	 * ekranda Samsung klavyesi çıkmaz ve Araç Medya klavyesinden yazılan doğrudan kutuya gider.
+	 * Eski klavye kaydedilir; gizli ekran kapanınca ona dönülür.
+	 */
+	private static void imeAracaGec(Context c) {
+		String biz = tr.hasan.arac.AracIme.kimlik(c);
+		String simdi = simdikiKlavye(c);
+		android.content.SharedPreferences sp = c.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE);
+		if ((simdi != null) && !simdi.isEmpty() && !simdi.equals(biz)) sp.edit().putString("eskiKlavye", simdi).apply();
+		gonder(SanalEkranServisi.IME, p -> p.writeInt(0), true); // (görünmez) klavye bu ekranda
+		int s = komut("ime enable " + biz + " && ime set " + biz);
+		android.util.Log.w("AracTani", "gizli klavye araca gecti sonuc=" + s + " eski=" + simdi);
+	}
+
+	/** Telefonun kendi klavyesine geri döner (gizli ekran kapanınca ya da "Telefon" seçilince). */
+	private static void imeEskiyeDon(Context c) {
+		String biz = tr.hasan.arac.AracIme.kimlik(c);
+		gonder(SanalEkranServisi.IME, p -> p.writeInt(0), true);
+		if (!biz.equals(simdikiKlavye(c))) return;
+		String eski = c.getSharedPreferences("arac_bolunmus", Context.MODE_PRIVATE).getString("eskiKlavye", null);
+		String k = ((eski != null) && !eski.isEmpty() && !eski.equals(biz)) ? ("ime set " + eski + "; ") : "ime reset; ";
+		int s = komut(k + "ime disable " + biz);
+		android.util.Log.w("AracTani", "telefon klavyesine donuldu sonuc=" + s + " eski=" + eski);
 	}
 
 	/** Dokunma: panelin koordinatları sanal ekranınkiyle aynıdır (aynı boyutta açıldı). */
@@ -152,7 +220,11 @@ public final class SanalEkran {
 	public static void klavyePolitika(Context c) {
 		if (ekranId < 0) return;
 		boolean arac = klavyeArac(c);
-		new Thread(() -> gonder(SanalEkranServisi.IME, p -> p.writeInt(arac ? 2 : 0), true), "AracKlavye").start();
+		Context a = c.getApplicationContext();
+		new Thread(() -> {
+			if (arac) imeAracaGec(a);
+			else imeEskiyeDon(a);
+		}, "AracKlavye").start();
 	}
 
 	private static final java.util.concurrent.ExecutorService YAZICI = java.util.concurrent.Executors.newSingleThreadExecutor();
@@ -164,6 +236,8 @@ public final class SanalEkran {
 	 */
 	public static void yaz(Context c, String tur, String ch) {
 		if (ekranId < 0) return;
+		// Araç Medya'nın görünmez klavyesi kutuya bağlıysa doğrudan yazılır (en güvenilir yol)
+		if (tr.hasan.arac.AracIme.yaz(tur, ch)) return;
 		YAZICI.execute(() -> {
 			try {
 				switch (tur) {

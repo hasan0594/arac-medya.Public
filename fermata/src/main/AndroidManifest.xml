@@ -115,6 +115,21 @@
             android:theme="@android:style/Theme.Material.NoActionBar"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode" />
 
+        <!-- Araç Medya: gizli ekran için görünmez klavye. Gizli ekran açıkken telefonun klavyesinin yerine
+             geçer (Samsung klavyesi arabada çıkmaz), Araç Medya klavyesinden yazılanı kutuya iletir. -->
+        <service
+            android:name="tr.hasan.arac.AracIme"
+            android:exported="true"
+            android:label="Araç Medya (gizli ekran klavyesi)"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/arac_ime" />
+        </service>
+
         <!-- Araç Medya: Paylaş › Arabaya gönder (YouTube bağlantısı arabada çalar) -->
         <activity
             android:name="tr.hasan.arac.ArabayaGonder"
