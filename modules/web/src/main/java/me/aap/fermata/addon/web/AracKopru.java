@@ -1367,6 +1367,7 @@ class AracKopru {
 			for (var e : liste.entrySet()) sb.append(e.getKey()).append(" : ").append(e.getValue()).append('\n');
 			sb.append("\n[Güncelleme]\n").append(me.aap.fermata.auto.OtoGuncelleme.hata()).append('\n');
 			sb.append('\n').append(me.aap.fermata.auto.AracHata.rapor(ctx));
+			sb.append("\n[Sesli asistan]\n").append(me.aap.fermata.auto.Asistan.tani(ctx)).append('\n');
 			Runtime rt = Runtime.getRuntime();
 			sb.append("\n[Bellek]\n").append((rt.totalMemory() - rt.freeMemory()) >> 20).append(" / ")
 					.append(rt.maxMemory() >> 20).append(" MB\n");

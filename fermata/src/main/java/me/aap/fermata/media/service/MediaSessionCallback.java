@@ -779,6 +779,7 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 	@Override
 	public void onSkipToPrevious() {
 		me.aap.fermata.auto.TusTesti.komut("Önceki");
+		if (ytAtla(false)) return;
 		playerTask.cancel();
 		playerTask = skipTo(false, false);
 	}
@@ -791,8 +792,35 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 	@Override
 	public void onSkipToNext() {
 		me.aap.fermata.auto.TusTesti.komut("Sonraki");
+		if (ytAtla(true)) return;
 		playerTask.cancel();
 		playerTask = skipTo(true, false);
+	}
+
+	/**
+	 * Araç Medya: YouTube videosunda önceki/sonraki (ekran düğmeleri ve direksiyon tuşları).
+	 * Sonraki: YouTube'un önerdiği ilgili video. Önceki: en son geçilen video.
+	 */
+	private boolean ytAtla(boolean ileri) {
+		MediaEngine eng = getEngine();
+		PlayableItem i = (eng == null) ? null : eng.getSource();
+		if ((i == null) || !me.aap.fermata.auto.YtKaynak.ytMi(i) || (me.aap.fermata.auto.YtKaynak.oynatici == null)) return false;
+		String id = me.aap.fermata.auto.YtKaynak.sahteId(i.getResource().getRid().toAndroidUri());
+		if (id == null) return false;
+		var c = me.aap.fermata.FermataApplication.get();
+		new Thread(() -> {
+			org.json.JSONObject v;
+			if (ileri) {
+				me.aap.fermata.auto.YtKaynak.geriyeEkle(id);
+				v = me.aap.fermata.auto.YtKaynak.sonraki(c, id);
+			} else {
+				v = me.aap.fermata.auto.YtKaynak.onceki(c, id);
+			}
+			android.util.Log.w("AracTani", "yt " + (ileri ? "sonraki" : "onceki") + " tus: " + ((v == null) ? "yok" : v.optString("ad")));
+			var o = me.aap.fermata.auto.YtKaynak.oynatici;
+			if ((v != null) && (o != null)) o.accept(v);
+		}, "AracYtAtla").start();
+		return true;
 	}
 
 	public void onSkipToNextFolder() {
@@ -1212,6 +1240,7 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 					String id = me.aap.fermata.auto.YtKaynak.sahteId(i.getResource().getRid().toAndroidUri());
 					if (id != null) {
 						new Thread(() -> {
+							me.aap.fermata.auto.YtKaynak.geriyeEkle(id);
 							org.json.JSONObject v = me.aap.fermata.auto.YtKaynak.sonraki(c, id);
 							var o = me.aap.fermata.auto.YtKaynak.oynatici;
 							android.util.Log.w("AracTani", "yt sonraki: " + ((v == null) ? "yok" : v.optString("ad")));

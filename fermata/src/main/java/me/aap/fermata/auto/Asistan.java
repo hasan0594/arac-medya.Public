@@ -94,11 +94,64 @@ public final class Asistan {
 		ANA.postDelayed(Asistan::uyandirmaBasla, gecikme);
 	}
 
+	/** Tanı için: asistan neden dinlemiyor, en son ne duydu. */
+	private static volatile String neden = "başlamadı", sonDuyulan = "";
+	private static volatile long sonDuyulanZaman;
+
+	public static String tani(Context c) {
+		String d = (uyandirma != null) ? "dinliyor" : neden;
+		String sd = sonDuyulan.isEmpty() ? "-" : sonDuyulan + " (" + ((System.currentTimeMillis() - sonDuyulanZaman) / 1000) + " sn önce)";
+		return "açık=" + acik(c) + " ad=" + ad(c) + " arabada=" + calisiyor + " durum=" + d
+				+ " sesModeli=" + CevrimdisiSes.durum(c)
+				+ " mikrofonİzni=" + (c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
+				+ " hata=" + hataSay + "\nson duyulan: " + sd;
+	}
+
+	/** Ad, duyulan metinde geçiyor mu? Küçük tanıma hatalarına (bir harf) izin verilir. */
+	static boolean adVar(String t, String ad) {
+		if (t.isEmpty() || ad.isEmpty()) return false;
+		if ((" " + t + " ").contains(" " + ad + " ")) return true;
+		String[] aw = ad.split(" "), tw = t.split(" ");
+		for (int i = 0; i + aw.length <= tw.length; i++) {
+			boolean ok = true;
+			for (int j = 0; j < aw.length && ok; j++) {
+				String a = aw[j], b = tw[i + j];
+				ok = a.equals(b) || ((a.length() >= 4) && (uzaklik(a, b) <= 1));
+			}
+			if (ok) return true;
+		}
+		return false;
+	}
+
+	private static int uzaklik(String a, String b) {
+		if (Math.abs(a.length() - b.length()) > 1) return 2;
+		int[] d = new int[b.length() + 1];
+		for (int j = 0; j <= b.length(); j++) d[j] = j;
+		for (int i = 1; i <= a.length(); i++) {
+			int on = d[0];
+			d[0] = i;
+			for (int j = 1; j <= b.length(); j++) {
+				int t = d[j];
+				d[j] = Math.min(Math.min(d[j] + 1, d[j - 1] + 1), on + ((a.charAt(i - 1) == b.charAt(j - 1)) ? 0 : 1));
+				on = t;
+			}
+		}
+		return d[b.length()];
+	}
+
 	private static void uyandirmaBasla() {
 		Context c = app;
-		if ((c == null) || !calisiyor || mesgul || (uyandirma != null)) return;
-		if (!acik(c) || !CevrimdisiSes.hazir(c)) return;
-		if (c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return;
+		if (c == null) { neden = "uygulama hazır değil"; return; }
+		if (!calisiyor) { neden = "arabaya bağlı değil"; return; }
+		if (mesgul || (uyandirma != null)) return;
+		if (!acik(c)) { neden = "ayarlardan kapalı"; return; }
+		if (!CevrimdisiSes.hazir(c)) {
+			neden = "ses modeli yok (indiriliyor)";
+			CevrimdisiSes.indir(c);
+			dinlemeyeDon(15000);
+			return;
+		}
+		if (c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { neden = "mikrofon izni yok"; return; }
 		new Thread(() -> {
 			try {
 				Model m = CevrimdisiSes.model(c);
@@ -119,11 +172,14 @@ public final class Asistan {
 								if (oldu) return;
 								String t = sade(alanAl(json, alan));
 								if (t.isEmpty()) return;
-								if ((" " + t + " ").contains(" " + ad + " ")) {
+								sonDuyulan = t.length() > 60 ? t.substring(t.length() - 60) : t;
+								sonDuyulanZaman = System.currentTimeMillis();
+								if (adVar(t, ad)) {
 									oldu = true;
 									android.util.Log.w("AracTani", "asistan uyandi: " + t);
 									// Adın ardından komut da söylendiyse ("Mehmet radyo aç") hemen işle
-									String sonra = t.substring(t.indexOf(ad) + ad.length()).trim();
+									int k = t.indexOf(ad);
+									String sonra = (k >= 0) ? t.substring(k + ad.length()).trim() : "";
 									ANA.post(() -> uyandi(c, alan.equals("text") && sonra.length() > 2 ? sonra : null));
 								}
 							}
@@ -145,6 +201,7 @@ public final class Asistan {
 
 							@Override
 							public void onError(Exception e) {
+								neden = "mikrofon hatası: " + e.getMessage();
 								uyandirmaDurdur();
 								// Telefon görüşmesi ya da başka uygulama mikrofonu tutuyor: sonra yeniden dene
 								hataSay++;
@@ -166,6 +223,7 @@ public final class Asistan {
 					}
 				});
 			} catch (Throwable err) {
+				neden = "ses modeli açılamadı: " + err.getMessage();
 				Log.e(err, "Asistan modeli acilamadi");
 			}
 		}, "AracAsistan").start();

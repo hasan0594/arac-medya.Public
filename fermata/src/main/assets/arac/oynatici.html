@@ -235,11 +235,9 @@ function sarilirAyarla(v) {
   if (sarilir === v) return;
   sarilir = v;
   document.body.classList.toggle("sarilir", v);
-  $("onceki").innerHTML = v ? SAR_GERI : ONCEKI_HTML; $("sonraki").innerHTML = v ? SAR_ILERI : SONRAKI_HTML;
-  $("s-onceki").innerHTML = v ? SAR_GERI : S_ONCEKI_HTML; $("s-sonraki").innerHTML = v ? SAR_ILERI : S_SONRAKI_HTML;
-  [$("onceki"), $("sonraki"), $("s-onceki"), $("s-sonraki")].forEach((b) => b.classList.toggle("sar10", v));
-  $("onceki").setAttribute("aria-label", v ? "10 saniye geri" : "Önceki kanal");
-  $("sonraki").setAttribute("aria-label", v ? "10 saniye ileri" : "Sonraki kanal");
+  // Videoda önceki/sonraki düğmeleri önceki/sonraki videoya geçer (sarmak için ilerleme çubuğu kullanılır)
+  $("onceki").setAttribute("aria-label", v ? "Önceki video" : "Önceki kanal");
+  $("sonraki").setAttribute("aria-label", v ? "Sonraki video" : "Sonraki kanal");
 }
 function konumOku() {
   if (!K || !K.konum) return;
@@ -270,8 +268,8 @@ $("cubuk").addEventListener("pointerup", (e) => {
 });
 $("cubuk").addEventListener("pointercancel", () => { suruk = false; });
 function cubukGoster(o) { $("dolu").style.width = (o * 100) + "%"; $("tut").style.left = (o * 100) + "%"; $("sGecen").textContent = sureStr(o * konumD); }
-const sonraki = () => { if (sarilir) { sar(10000); return; } if (K) { K.kontrol("sonraki"); setTimeout(bilgi, 1200); } };
-const onceki = () => { if (sarilir) { sar(-10000); return; } if (K) { K.kontrol("onceki"); setTimeout(bilgi, 1200); } };
+const sonraki = () => { if (!K) return; if (son && son.yt) ipucu("Sonraki video…"); K.kontrol("sonraki"); setTimeout(bilgi, 1200); setTimeout(bilgi, 3500); };
+const onceki = () => { if (!K) return; if (son && son.yt) ipucu("Önceki video…"); K.kontrol("onceki"); setTimeout(bilgi, 1200); setTimeout(bilgi, 3500); };
 $("sonraki").onclick = sonraki; $("s-sonraki").onclick = sonraki;
 $("onceki").onclick = onceki; $("s-onceki").onclick = onceki;
 $("fav").onclick = () => { if (K && son) { K.favori(son.id); ipucu(son.fav ? "Favorilerden çıkarıldı" : "Favorilere eklendi"); setTimeout(bilgi, 500); } };

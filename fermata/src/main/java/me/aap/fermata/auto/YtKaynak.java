@@ -154,6 +154,50 @@ public final class YtKaynak {
 		return null;
 	}
 
+	/** Geçilen videolar (en son en üstte): "önceki" tuşu bunlara geri döner. */
+	private static final java.util.ArrayDeque<String> GERI = new java.util.ArrayDeque<>();
+
+	public static synchronized void geriyeEkle(String id) {
+		if ((id == null) || id.equals(GERI.peekFirst())) return;
+		GERI.addFirst(id);
+		while (GERI.size() > 30) GERI.removeLast();
+	}
+
+	/** "Önceki" tuşu: en son geçilen video; yoksa geçmişte bundan önce izlenen. Arka planda çağrılmalı. */
+	@Nullable
+	public static JSONObject onceki(Context c, String id) {
+		JSONArray g = gecmis(c);
+		String hedef = null;
+		synchronized (YtKaynak.class) {
+			while (!GERI.isEmpty()) {
+				String x = GERI.removeFirst();
+				if (!x.equals(id)) {
+					hedef = x;
+					break;
+				}
+			}
+		}
+		if (hedef == null) {
+			for (int n = 0; n < g.length() - 1; n++) {
+				JSONObject o = g.optJSONObject(n);
+				if ((o != null) && id.equals(o.optString("id"))) {
+					JSONObject x = g.optJSONObject(n + 1);
+					return x;
+				}
+			}
+			return null;
+		}
+		for (int n = 0; n < g.length(); n++) {
+			JSONObject o = g.optJSONObject(n);
+			if ((o != null) && hedef.equals(o.optString("id"))) return o;
+		}
+		try {
+			return new JSONObject().put("id", hedef).put("ad", "YouTube");
+		} catch (Exception e) {
+			return null;
+		}
+	}
+
 	/** Bitince sonraki videoyu oynatan köprü (web eklentisi ayarlar). */
 	public static volatile java.util.function.Consumer<JSONObject> oynatici;
 
