@@ -101,16 +101,33 @@ public final class Asistan {
 	public static String tani(Context c) {
 		String d = (uyandirma != null) ? "dinliyor" : neden;
 		String sd = sonDuyulan.isEmpty() ? "-" : sonDuyulan + " (" + ((System.currentTimeMillis() - sonDuyulanZaman) / 1000) + " sn önce)";
+		StringBuilder g = new StringBuilder();
+		synchronized (DUYULANLAR) {
+			for (String x : DUYULANLAR) g.append("\n  · ").append(x);
+		}
 		return "açık=" + acik(c) + " ad=" + ad(c) + " arabada=" + calisiyor + " durum=" + d
 				+ " sesModeli=" + CevrimdisiSes.durum(c)
 				+ " mikrofonİzni=" + (c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
-				+ " hata=" + hataSay + "\nson duyulan: " + sd;
+				+ " hata=" + hataSay + "\nson duyulan: " + sd + "\nduyduğu son cümleler:" + (g.length() == 0 ? " -" : g);
 	}
 
-	/** Ad, duyulan metinde geçiyor mu? Küçük tanıma hatalarına (bir harf) izin verilir. */
+	/** Tanı için duyulan son cümleler (saatleriyle). */
+	private static final java.util.ArrayDeque<String> DUYULANLAR = new java.util.ArrayDeque<>();
+
+	private static void duyuldu(String t) {
+		String z = new java.text.SimpleDateFormat("HH:mm:ss", TR).format(new java.util.Date());
+		synchronized (DUYULANLAR) {
+			DUYULANLAR.addLast(z + " " + (t.length() > 70 ? t.substring(0, 70) : t));
+			while (DUYULANLAR.size() > 10) DUYULANLAR.removeFirst();
+		}
+	}
+
+	/** Ad, duyulan metinde geçiyor mu? Küçük tanıma hatalarına (bir harf) ve bölünmeye ("a sis tan") izin verilir. */
 	static boolean adVar(String t, String ad) {
 		if (t.isEmpty() || ad.isEmpty()) return false;
 		if ((" " + t + " ").contains(" " + ad + " ")) return true;
+		String tb = t.replace(" ", ""), ab = ad.replace(" ", "");
+		if ((ab.length() >= 5) && tb.contains(ab)) return true;
 		String[] aw = ad.split(" "), tw = t.split(" ");
 		for (int i = 0; i + aw.length <= tw.length; i++) {
 			boolean ok = true;
@@ -191,6 +208,8 @@ public final class Asistan {
 
 							@Override
 							public void onResult(String json) {
+								String t = sade(alanAl(json, "text"));
+								if (!t.isEmpty()) duyuldu(t);
 								kontrol(json, "text");
 							}
 
