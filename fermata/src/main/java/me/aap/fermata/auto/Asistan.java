@@ -79,13 +79,7 @@ public final class Asistan {
 	public static void uyandirmaDurdur() {
 		SpeechService s = uyandirma;
 		uyandirma = null;
-		if (s != null) {
-			try {
-				s.stop();
-				s.shutdown();
-			} catch (Throwable ignore) {
-			}
-		}
+		CevrimdisiSes.kapat(s); // arka planda: ana iş parçacığı donmasın
 	}
 
 	/** Bir süre sonra yeniden adını dinlemeye başla. */
@@ -170,6 +164,7 @@ public final class Asistan {
 		}
 		if (c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { neden = "mikrofon izni yok"; return; }
 		new Thread(() -> {
+			CevrimdisiSes.kapanmayiBekle();
 			try {
 				Model m = CevrimdisiSes.model(c);
 				Recognizer r = new Recognizer(m, 16000f);

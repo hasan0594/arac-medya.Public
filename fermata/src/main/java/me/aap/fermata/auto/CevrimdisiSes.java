@@ -173,6 +173,7 @@ public final class CevrimdisiSes {
 		durdur();
 		Asistan.uyandirmaDurdur(); // mikrofon tek: asistanın uyanma dinlemesi bekler
 		new Thread(() -> {
+			kapanmayiBekle();
 			try {
 				Model m;
 				synchronized (CevrimdisiSes.class) {
@@ -237,12 +238,36 @@ public final class CevrimdisiSes {
 	public static void durdur() {
 		SpeechService s = dinleyici;
 		dinleyici = null;
-		if (s != null) {
+		kapat(s);
+	}
+
+	/*
+	 * Mikrofonu kapatmak (SpeechService.stop) tanıma iş parçacığının bitmesini bekler; ana iş parçacığında
+	 * yapılınca uygulama donuyordu ("Araç Medya yanıt vermiyor"). Kapatma sırayla arka planda yapılır,
+	 * yeni dinleme başlamadan önce bitmesi beklenir.
+	 */
+	private static final java.util.concurrent.ExecutorService KAPATICI = java.util.concurrent.Executors.newSingleThreadExecutor();
+
+	static void kapat(SpeechService s) {
+		if (s == null) return;
+		KAPATICI.execute(() -> {
 			try {
-				s.stop();
+				s.cancel();
+			} catch (Throwable ignore) {
+			}
+			try {
 				s.shutdown();
 			} catch (Throwable ignore) {
 			}
+		});
+	}
+
+	/** Bekleyen kapatmalar bitene kadar bekler (en fazla 3 sn). Ana iş parçacığında çağırmayın. */
+	static void kapanmayiBekle() {
+		try {
+			KAPATICI.submit(() -> {
+			}).get(3, java.util.concurrent.TimeUnit.SECONDS);
+		} catch (Throwable ignore) {
 		}
 	}
 
