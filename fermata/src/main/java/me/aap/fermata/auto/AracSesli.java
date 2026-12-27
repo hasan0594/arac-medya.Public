@@ -62,8 +62,8 @@ public final class AracSesli {
 			new Thread(() -> {
 				java.util.List<String> l = KanalBulucu.radyoAdlari(lib, 5);
 				android.util.Log.w("AracTani", "sesli: radyo listesi -> " + l);
-				a.post(() -> soyle(a, l.isEmpty() ? "Radyo listesi henüz hazır değil"
-						: String.join(", ", l) + " ve daha fazlası. Hangisini açayım?"));
+				a.post(() -> soyle(a, l.isEmpty() ? "Radyo listesi henüz hazır değil."
+						: "Türk Radyoları listesinde yüzlerce radyo var. Radyonun adını söyle, açayım."));
 			}, "AracSesli").start();
 			return true;
 		}
@@ -77,9 +77,11 @@ public final class AracSesli {
 					if (p == null) {
 						KanalBulucu.unut();
 						a.radyolariYenidenEkle();
-						soyle(a, "Radyo listesini yeniden yüklüyorum, birazdan tekrar söyle");
+						soyle(a, "Radyo listesini yeniden yüklüyorum. Birazdan tekrar söyle.");
+					} else {
+						soyle(a, Asistan.sec("radyo_ac", "Radyoyu açıyorum.", "Biraz radyo dinleyelim."));
+						a.getMediaServiceBinder().playItem(p);
 					}
-					else a.getMediaServiceBinder().playItem(p);
 				});
 			}, "AracSesli").start();
 			return true;
@@ -93,7 +95,7 @@ public final class AracSesli {
 			String k = kategori(m.group(1));
 			if (k != null) {
 				harita(a, "yakin:" + k);
-				soyle(a, "En yakın " + m.group(1).replaceAll("(ler|lar)$", "") + " aranıyor");
+				soyle(a, Asistan.sec("yakin", "Hemen bakıyorum.", "Yakınlarda arıyorum."));
 				return true;
 			}
 		}
@@ -104,7 +106,7 @@ public final class AracSesli {
 			String yer = yerAdi(m.group(1), yonelme);
 			if (!yer.isEmpty()) {
 				harita(a, "git:" + yer);
-				soyle(a, yer + " için rota hesaplanıyor");
+				soyle(a, Asistan.sec("rota", "Tamam, rotanı açıyorum.", "Haritayı açıyorum."));
 				return true;
 			}
 		}
@@ -122,10 +124,11 @@ public final class AracSesli {
 					if (p == null) {
 						// Listede yoksa YouTube'da dene (ör. "Dream Türk", bir şarkı adı)
 						if ((ad.length() >= 3) && (KanalBulucu.tur(c) != KanalBulucu.RADYO)
-								&& ytCal(a, ad, "Listede yok, YouTube'da açıyorum")) return;
-						soyle(a, "\"" + ad + "\" bulunamadı");
+								&& ytCal(a, ad, "Listede yok, YouTube'dan açıyorum.")) return;
+						soyle(a, Asistan.sec("bulamadim", "Bunu bulamadım. Başka bir isim söyler misin?", "Listede bulamadım. Başka bir isim söyler misin?"));
 						return;
 					}
+					soyle(a, Asistan.sec("ac", "Açıyorum.", "Hemen açıyorum.", "Tamam, açıyorum."));
 					if (KanalBulucu.videoMu(p)) a.getBody().playItem(p);
 					else a.getMediaServiceBinder().playItem(p);
 				});
@@ -148,12 +151,15 @@ public final class AracSesli {
 				org.json.JSONObject v = (r.length() > 0) ? r.getJSONObject(0) : null;
 				android.util.Log.w("AracTani", "sesli: youtube sonuc -> " + ((v == null) ? "yok" : v.optString("ad")));
 				a.post(() -> {
-					if (v == null) soyle(a, "YouTube'da \"" + q + "\" bulunamadı");
-					else o.accept(v);
+					if (v == null) soyle(a, "YouTube'da bulamadım.");
+					else {
+						if (once == null) soyle(a, Asistan.sec("ac", "Açıyorum.", "Hemen açıyorum.", "Tamam, açıyorum."));
+						o.accept(v);
+					}
 				});
 			} catch (Throwable e) {
 				android.util.Log.w("AracTani", "sesli: youtube arama hatasi " + e);
-				a.post(() -> soyle(a, "YouTube'a ulaşılamadı"));
+				a.post(() -> soyle(a, "YouTube'a ulaşamadım. İnternetini kontrol eder misin?"));
 			}
 		}, "AracSesliYt").start();
 		return true;

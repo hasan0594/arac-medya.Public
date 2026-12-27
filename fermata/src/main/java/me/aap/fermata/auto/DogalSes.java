@@ -113,50 +113,76 @@ public final class DogalSes {
 		}, "AracDogalSes").start();
 	}
 
-	/** Cümlenin doğal sesi hazırsa çalar ve true döner; değilse false (telefon sesi kullanılır). */
+	/**
+	 * Cümlenin doğal sesi hazırsa çalar ve true döner; değilse false (telefon sesi kullanılır).
+	 * Birden çok cümle ("Bunu bulamadım. Başka bir isim söyler misin?") her biri kayıtlıysa art arda çalınır.
+	 */
 	public static boolean cal(Context c, String metin) {
 		if (!acik(c)) return false;
-		String u = liste(c).get(anahtar(metin));
-		if (u == null) return false;
-		File f = dosya(c, u);
-		if (f.length() <= 0) {
-			hazirla(c);
-			return false;
+		Map<String, String> m = liste(c);
+		java.util.List<File> sira = new java.util.ArrayList<>();
+		String u = m.get(anahtar(metin));
+		if (u != null) sira.add(dosya(c, u));
+		else {
+			for (String par : metin.trim().split("(?<=[.!?])\\s+")) {
+				if (anahtar(par).isEmpty()) continue;
+				String pu = m.get(anahtar(par));
+				if (pu == null) return false;
+				sira.add(dosya(c, pu));
+			}
+			if (sira.isEmpty()) return false;
+		}
+		for (File f : sira) {
+			if (f.length() <= 0) {
+				hazirla(c);
+				return false;
+			}
 		}
 		Context a = c.getApplicationContext();
 		ANA.post(() -> {
-			try {
-				durdur(a);
-				AudioAttributes aa = new AudioAttributes.Builder()
-						.setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
-						.setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
-				AudioManager am = a.getSystemService(AudioManager.class);
-				if (am != null) {
-					odak = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(aa).build();
-					am.requestAudioFocus(odak);
-				}
-				MediaPlayer mp = new MediaPlayer();
-				mp.setAudioAttributes(aa);
-				mp.setDataSource(f.getPath());
-				mp.setOnCompletionListener(p -> {
-					durdur(a);
-					Konusucu.bitti();
-				});
-				mp.setOnErrorListener((p, w, e) -> {
-					durdur(a);
-					Konusucu.bitti();
-					return true;
-				});
-				mp.prepare();
-				mp.start();
-				calan = mp;
-			} catch (Throwable e) {
-				durdur(a);
-				Konusucu.bitti();
-				android.util.Log.w("AracTani", "dogal ses calinamadi: " + e);
+			durdur(a);
+			AudioAttributes aa = new AudioAttributes.Builder()
+					.setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+					.setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
+			AudioManager am = a.getSystemService(AudioManager.class);
+			if (am != null) {
+				odak = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(aa).build();
+				am.requestAudioFocus(odak);
 			}
+			calSira(a, aa, sira, 0);
 		});
 		return true;
+	}
+
+	private static void calSira(Context a, AudioAttributes aa, java.util.List<File> sira, int i) {
+		if (i >= sira.size()) {
+			durdur(a);
+			Konusucu.bitti();
+			return;
+		}
+		try {
+			MediaPlayer eski = calan;
+			calan = null;
+			if (eski != null) eski.release();
+			MediaPlayer mp = new MediaPlayer();
+			mp.setAudioAttributes(aa);
+			mp.setDataSource(sira.get(i).getPath());
+			mp.setOnCompletionListener(p -> {
+				if (calan == p) calSira(a, aa, sira, i + 1);
+			});
+			mp.setOnErrorListener((p, w, e) -> {
+				durdur(a);
+				Konusucu.bitti();
+				return true;
+			});
+			mp.prepare();
+			mp.start();
+			calan = mp;
+		} catch (Throwable e) {
+			durdur(a);
+			Konusucu.bitti();
+			android.util.Log.w("AracTani", "dogal ses calinamadi: " + e);
+		}
 	}
 
 	private static void durdur(Context a) {

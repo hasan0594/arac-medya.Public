@@ -214,8 +214,7 @@ public final class SurusTakip implements LocationListener {
 		double surus = (simdi - y.optLong("molaBas")) / 60000.0;
 		if ((surus >= molaDk()) && !y.optBoolean("uyarildi")) {
 			y.put("uyarildi", true);
-			String sa = (molaDk() % 60 == 0) ? String.valueOf(molaDk() / 60) : (molaDk() / 60) + " buçuk";
-			soyle(sa + " saattir yoldasın. Uygun bir yerde mola vermeni öneririm.");
+			soyle("Uzun süredir yoldasın. Uygun bir yerde mola vermeni öneririm.");
 			if (onceki != null) dinlenmeBul(onceki.getLatitude(), onceki.getLongitude());
 		}
 	}
@@ -260,9 +259,8 @@ public final class SurusTakip implements LocationListener {
 			String sure = (dk < 60) ? dk + " dakikada" : (dk / 60) + " saat " + (dk % 60) + " dakikada";
 			String isim = ctx.getSharedPreferences("arac_surus", Context.MODE_PRIVATE).getString("isim", "");
 			String hitap = isim.isEmpty() ? "" : " " + isim;
-			soyle("ev".equals(tur)
-					? "Eve hoş geldin" + hitap + ". " + km + " kilometre yolu " + sure + " bitirdin. İyi dinlenmeler."
-					: "İşe vardın" + hitap + ". " + km + " kilometre, " + sure + ". Kolay gelsin.");
+			android.util.Log.w("AracTani", "varis " + tur + hitap + ": " + km + " km, " + sure);
+			soyle("ev".equals(tur) ? "Eve hoş geldin. İyi dinlenmeler." : "İşe vardın. Kolay gelsin.");
 			return;
 		}
 	}
@@ -340,7 +338,8 @@ public final class SurusTakip implements LocationListener {
 				int km = Math.max(1, Math.round(r[0] / 1000f));
 				String tur = enTesis ? "dinlenme tesisi" : "benzinlik";
 				String ad = ((enAd == null) || enAd.isEmpty()) ? "" : ": " + enAd;
-				soyle("En yakın " + tur + " " + km + " kilometre uzakta" + ad + ". Rotayı bildirimden açabilirsin.");
+				// Ayrıntı (ad, uzaklık) bildirimde; ses tek doğal sesle kısa
+				soyle((enTesis ? "Yakında bir dinlenme tesisi var." : "Yakında bir benzinlik var.") + " Rotayı bildirimden açabilirsin.");
 				molaBildirim("Mola zamanı", "En yakın " + tur + " " + km + " km" + ad + ". Rota için dokun.", enLa, enLo, enAd);
 			} catch (Exception e) {
 				Log.e(e, "Dinlenme yeri aranamadi");
@@ -459,10 +458,10 @@ public final class SurusTakip implements LocationListener {
 			uyarilan.put(anahtar, simdi);
 			int m = (int) (Math.round(d / 50.0) * 50);
 			if (tur == 0) {
-				String s = m + " metre ileride hız kamerası.";
-				if (sinir > 0) s += " Sınır " + sinir + ".";
+				String s = "İleride hız kamerası var.";
+				if (sinir > 0) s += " Hız sınırı " + sinir + ".";
 				soyle(s);
-			} else soyle(m + " metre ileride yol çalışması, dikkatli ol.");
+			} else soyle("İleride yol çalışması var, dikkatli ol.");
 			break;
 		}
 	}

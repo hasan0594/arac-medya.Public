@@ -1563,7 +1563,7 @@ class AracKopru {
 									boolean anladi = (hata == null) && !m.isEmpty() && a.sesliKomutIsle(m);
 									String d = (hata != null) ? "hata" : m.isEmpty() ? "bos" : anladi ? "tamam" : "anlamadi";
 									cevap("sesDurum", "{\"d\":\"" + d + "\",\"m\":" + JSONObject.quote((hata != null) ? hata : m) + "}");
-									if ("anlamadi".equals(d)) me.aap.fermata.auto.Konusucu.soyle(ctx, "Anlayamadım: " + m);
+									if ("anlamadi".equals(d)) me.aap.fermata.auto.Konusucu.soyle(ctx, "Tam anlayamadım, bir daha söyler misin?");
 								}
 							});
 						} else {

@@ -446,7 +446,7 @@ public final class Asistan {
 		if (k.matches("^(bunu )?hatırla[:,]? .+") || k.matches("^.+ (olduğunu )?hatırla$")) {
 			String not = k.replaceFirst("^(bunu )?hatırla[:,]? ", "").replaceFirst(" (olduğunu )?hatırla$", "").trim();
 			hafizaEkle(c, not);
-			soyle(c, sec("hatirla", "Tamam, hatırlayacağım: ", "Not ettim: ", "Aklımda: ") + not);
+			soyle(c, sec("hatirla", "Tamam, hatırlayacağım.", "Not ettim.", "Tamam, aklımda tutacağım."));
 			bitti(c, 3000);
 			return;
 		}
@@ -528,9 +528,10 @@ public final class Asistan {
 				String ad = v.optString("ad", "").replaceAll("\\s*[\\(\\[].*?[\\)\\]]", "").trim();
 				if (ad.length() > 60) ad = ad.substring(0, 60);
 				int s = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-				String on = (s >= 22 || s < 5) ? sec("oner", "Gece için güzel bir parça: ", "Şunu açayım: ", "Bunu seversin: ")
-						: sec("oner", "Bunu seversin: ", "Şunu açıyorum: ", "Senin için seçtim: ", "Şuna ne dersin: ");
-				soyle(c, on + ad);
+				// Adı söylenmez: cevap tek doğal sesle (adı ekranda zaten görünür)
+				String on = (s >= 22 || s < 5) ? sec("oner", "Gece için güzel bir parça seçtim.", "Bunu senin için seçtim.", "Şuna ne dersin?")
+						: sec("oner", "Bunu seversin bence.", "Bunu senin için seçtim.", "Sana bir şarkı seçtim.", "Şuna ne dersin?");
+				soyle(c, on);
 				ANA.postDelayed(() -> o.accept(v), 1800);
 				android.util.Log.w("AracTani", "asistan oneri: " + ad);
 				return true;
