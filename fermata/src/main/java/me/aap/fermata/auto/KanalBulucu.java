@@ -24,6 +24,7 @@ public final class KanalBulucu {
 	private static final String[] SAYI = {"sıfır", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz", "on"};
 	private static final String[] SAYI_EN = {"zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"};
 	private static List<MediaLib.PlayableItem> onbellek;
+	private static volatile List<String> onbellekAd;
 	private static long onbellekZaman;
 
 	private KanalBulucu() {
@@ -87,13 +88,16 @@ public final class KanalBulucu {
 		String q = norm(ad);
 		if (q.isEmpty()) return null;
 		List<MediaLib.PlayableItem> l = liste(lib);
+		List<String> adlar = onbellekAd;
 		MediaLib.PlayableItem en = null;
 		double enPuan = 0;
-		for (MediaLib.PlayableItem p : l) {
+		for (int i = 0; i < l.size(); i++) {
+			MediaLib.PlayableItem p = l.get(i);
 			boolean video = videoMu(p);
 			if ((tur == RADYO) && video) continue;
 			if ((tur == TV) && !video) continue;
-			double s = puan(q, norm(p.getName()));
+			String ad = ((adlar != null) && (adlar.size() == l.size())) ? adlar.get(i) : norm(p.getName());
+			double s = puan(q, ad);
 			if (s > enPuan) {
 				enPuan = s;
 				en = p;
@@ -158,13 +162,26 @@ public final class KanalBulucu {
 		return !(i.getId().startsWith(me.aap.fermata.media.lib.M3uTrackItem.SCHEME + ":") && i.isStream());
 	}
 
+	/** Araca bağlanınca kanal listesini arka planda hazırlar; ilk sesli komut beklemesin. */
+	public static void isit(MediaLib lib) {
+		if ((lib == null) || ((onbellek != null) && (System.currentTimeMillis() - onbellekZaman < 50 * 60 * 1000))) return;
+		new Thread(() -> {
+			long t = System.currentTimeMillis();
+			synchronized (KanalBulucu.class) {
+				unut();
+				liste(lib);
+			}
+			android.util.Log.w("AracTani", "kanal listesi hazir: " + onbellek.size() + " (" + (System.currentTimeMillis() - t) + " ms)");
+		}, "AracKanalIsit").start();
+	}
+
 	/** Bir sonraki aramada listeyi yeniden topla (yeni IPTV listesi eklenince). */
 	public static synchronized void unut() {
 		onbellek = null;
 	}
 
 	private static List<MediaLib.PlayableItem> liste(MediaLib lib) {
-		if ((onbellek != null) && (System.currentTimeMillis() - onbellekZaman < 10 * 60 * 1000)) return onbellek;
+		if ((onbellek != null) && (System.currentTimeMillis() - onbellekZaman < 60 * 60 * 1000)) return onbellek;
 		List<MediaLib.PlayableItem> out = new ArrayList<>();
 		try {
 			// Önce radyolar ve favoriler: TV listesi çok büyük olabilir (10 000+ kanal), sınıra takılmasınlar
@@ -179,6 +196,10 @@ public final class KanalBulucu {
 		} catch (Exception ex) {
 			Log.e(ex, "Kanal listesi toplanamadi");
 		}
+		// Adlar bir kez sadeleştirilir (norm() pahalı; 20 000 kanalda her aramada yapılınca 10 sn sürüyordu)
+		List<String> adlar = new ArrayList<>(out.size());
+		for (MediaLib.PlayableItem p : out) adlar.add(norm(p.getName()));
+		onbellekAd = adlar;
 		onbellek = out;
 		onbellekZaman = System.currentTimeMillis();
 		return out;

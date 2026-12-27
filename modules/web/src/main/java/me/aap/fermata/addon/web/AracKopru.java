@@ -38,6 +38,7 @@ import me.aap.utils.ui.fragment.ActivityFragment;
 class AracKopru {
 	private final Context ctx;
 	private final WebView web;
+	private volatile boolean araba;
 
 	/* Güvenlik: köprü yalnızca uygulamanın kendi sayfalarında (appassets) çalışır. */
 	/* Değer WebView'i tutmamalı: yoksa WeakHashMap anahtarı hiç silinmez ve her WebView bellekte kalır. */
@@ -54,7 +55,7 @@ class AracKopru {
 			for (java.lang.ref.WeakReference<AracKopru> r : HEPSI) {
 				AracKopru b = r.get();
 				if ((b == null) || !b.yerel.get()) continue;
-				int puan = (arabada(b.ctx) ? 2 : 0) + (b.web.isAttachedToWindow() ? 1 : 0);
+				int puan = ((b.araba || arabada(b.ctx)) ? 2 : 0) + (b.web.isAttachedToWindow() ? 1 : 0);
 				if (puan >= enIyi) {
 					enIyi = puan;
 					k = b;
@@ -103,6 +104,10 @@ class AracKopru {
 		}
 		this.ctx = ctx;
 		this.web = web;
+		try {
+			MainActivityDelegate.getActivityDelegate(ctx).onSuccess(a -> araba = a.isCarActivity());
+		} catch (Throwable ignore) {
+		}
 		synchronized (HEPSI) {
 			HEPSI.removeIf(r -> r.get() == null);
 			HEPSI.add(new java.lang.ref.WeakReference<>(this));

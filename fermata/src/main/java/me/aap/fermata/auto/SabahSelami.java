@@ -65,6 +65,7 @@ public final class SabahSelami {
 				konusuyor = true;
 			}
 			android.util.Log.w("AracTani", "araba baglandi");
+			KanalBulucu.isit(lib);
 			if (!acik(ctx) && !kaldigiYer(ctx)) return;
 			long simdi = System.currentTimeMillis();
 			if (simdi - p.getLong("son", 0) < ARALIK) return;

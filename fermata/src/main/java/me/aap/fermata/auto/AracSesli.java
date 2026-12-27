@@ -114,7 +114,7 @@ public final class AracSesli {
 		// Uygulamanın kendi bölümleri ("YouTube aç", "TV aç"): Fermata'nın işleyicisi açar
 		if (c.matches("^(youtube|youtube'u|youtube'a gir|tv|televizyon|tarayıcı|klasörler|favoriler|çalma listeleri)( aç| açar mısın)?$")) return false;
 		// Kanal / radyo: "power fm aç", "kral pop radyosunu çal"
-		if (c.matches(".*\\b(aç|çal|başlat|oynat|dinle|dinlet|izle|koy)$") || c.matches(".*\\b(radyo\\S*|kanal\\S*|fm)\\b.*")) {
+		if (c.matches(".*\\b(aç|çal|başlat|oynat|dinle|dinlet|izle|koy)$") || c.matches(".*\\b(radyo\\S*|kanal\\S*|fm|televizyon\\S*|tv)\\b.*")) {
 			MediaLib lib = a.getLib();
 			new Thread(() -> {
 				MediaLib.PlayableItem p = KanalBulucu.bul(lib, c);
@@ -166,6 +166,7 @@ public final class AracSesli {
 	}
 
 	private static void harita(MainActivityDelegate a, String komut) {
+		android.util.Log.w("AracTani", "sesli: harita " + komut);
 		Consumer<String> h = haritaKomutu;
 		bekleyen = komut;
 		a.showFragment(R.id.arac_fragment);
