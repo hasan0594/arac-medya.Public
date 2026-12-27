@@ -32,8 +32,8 @@ public final class KanalBulucu {
 	/** Komuttan istenen türü çıkar: "radyo" geçiyorsa RADYO, "kanal/tv/izle" geçiyorsa TV. */
 	public static int tur(String cmd) {
 		String c = cmd.toLowerCase(TR);
-		if (c.matches("(?U).*\\bradyo.*|.*\\bdinle.*|.*\\bfm\\b.*")) return RADYO;
-		if (c.matches("(?U).*\\bkanal.*|.*\\btv\\b.*|.*\\btelevizyon.*|.*\\bizle.*")) return TV;
+		if (c.matches(".*\\bradyo.*|.*\\bdinle.*|.*\\bfm\\b.*")) return RADYO;
+		if (c.matches(".*\\bkanal.*|.*\\btv\\b.*|.*\\btelevizyon.*|.*\\bizle.*")) return TV;
 		return HEPSI;
 	}
 
@@ -48,15 +48,15 @@ public final class KanalBulucu {
 	 */
 	static List<String> adaylar(String cmd) {
 		String c = " " + cmd.toLowerCase(TR).replace('’', '\'') + " ";
-		c = c.replaceAll("(?U)\\s(lütfen|bana|şu|şunu)\\s", " ");
-		c = c.replaceAll("(?U)\\s(aç|açar mısın|açsana|çal|çalar mısın|çalsana|başlat|oynat|dinle|dinlet|dinleyelim|izle|izleyelim|koy|aç bakalım)\\s*$", " ");
-		String kelimesiz = c.replaceAll("(?U)\\s(radyo|radyoyu|radyosu|radyosunu|kanal|kanalı|kanalını|televizyon|televizyonu)\\s", " ");
+		c = c.replaceAll("\\s(lütfen|bana|şu|şunu)\\s", " ");
+		c = c.replaceAll("\\s(aç|açar mısın|açsana|çal|çalar mısın|çalsana|başlat|oynat|dinle|dinlet|dinleyelim|izle|izleyelim|koy|aç bakalım)\\s*$", " ");
+		String kelimesiz = c.replaceAll("\\s(radyo|radyoyu|radyosu|radyosunu|kanal|kanalı|kanalını|televizyon|televizyonu)\\s", " ");
 		List<String> l = new ArrayList<>();
 		for (String v : new String[]{kelimesiz, c}) {
-			String eksiz = v.replaceAll("(?U)'?(yı|yi|yu|yü|nı|ni|nu|nü)\\s*$", " ").replaceAll("(?U)'(ı|i|u|ü|a|e)\\s*$", " ");
+			String eksiz = v.replaceAll("'?(yı|yi|yu|yü|nı|ni|nu|nü)\\s*$", " ").replaceAll("'(ı|i|u|ü|a|e)\\s*$", " ");
 			String ekli = v.replaceAll("'", " ");
 			// Kesmesiz yazılmış belirtme eki: "power türkü", "trt biri"
-			String tekEk = v.replaceAll("(?U)(\\p{L}{3,})(?:y?[ıiuü])\\s*$", "$1 ");
+			String tekEk = v.replaceAll("(\\p{L}{3,})(?:y?[ıiuü])\\s*$", "$1 ");
 			for (String x : new String[]{eksiz, ekli, tekEk}) {
 				x = x.trim().replaceAll("\\s+", " ");
 				if (!x.isEmpty() && !l.contains(x)) l.add(x);
@@ -154,10 +154,10 @@ public final class KanalBulucu {
 	static String norm(String s) {
 		if (s == null) return "";
 		String c = s.toLowerCase(TR);
-		c = c.replaceAll("(?U)\\b(hd|fhd|uhd|4k|sd|tr|türk|turk|canlı|live|\\[.*?]|\\(.*?\\))\\b", " ");
+		c = c.replaceAll("\\b(hd|fhd|uhd|4k|sd|tr|türk|turk|canlı|live|\\[.*?]|\\(.*?\\))\\b", " ");
 		for (int i = SAYI.length - 1; i >= 0; i--) {
-			c = c.replaceAll("(?U)\\b" + SAYI[i] + "\\b", String.valueOf(i));
-			c = c.replaceAll("(?U)\\b" + SAYI_EN[i] + "\\b", String.valueOf(i));
+			c = c.replaceAll("\\b" + SAYI[i] + "\\b", String.valueOf(i));
+			c = c.replaceAll("\\b" + SAYI_EN[i] + "\\b", String.valueOf(i));
 		}
 		c = c.replace('ı', 'i').replace('ş', 's').replace('ğ', 'g').replace('ç', 'c').replace('ö', 'o').replace('ü', 'u');
 		c = Normalizer.normalize(c, Normalizer.Form.NFD).replaceAll("\\p{M}", "");

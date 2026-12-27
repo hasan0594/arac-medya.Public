@@ -368,14 +368,14 @@ public final class Asistan {
 	public static void isle(Context c, String metin) {
 		String m = metin.trim(), k = m.toLowerCase(TR);
 		android.util.Log.w("AracTani", "asistan komut: " + m);
-		if (k.matches("(?U)^(bunu )?hatırla[:,]? .+") || k.matches("(?U)^.+ (olduğunu )?hatırla$")) {
-			String not = k.replaceFirst("(?U)^(bunu )?hatırla[:,]? ", "").replaceFirst("(?U) (olduğunu )?hatırla$", "").trim();
+		if (k.matches("^(bunu )?hatırla[:,]? .+") || k.matches("^.+ (olduğunu )?hatırla$")) {
+			String not = k.replaceFirst("^(bunu )?hatırla[:,]? ", "").replaceFirst(" (olduğunu )?hatırla$", "").trim();
 			hafizaEkle(c, not);
 			soyle(c, "Tamam, hatırlayacağım: " + not);
 			bitti(c, 3000);
 			return;
 		}
-		if (k.matches("(?U).*(ne|neleri) hatırlıyorsun.*") || k.matches("(?U).*hafızanda ne var.*")) {
+		if (k.matches(".*(ne|neleri) hatırlıyorsun.*") || k.matches(".*hafızanda ne var.*")) {
 			JSONArray h = hafiza(c);
 			if (h.length() == 0) soyle(c, "Henüz bana bir şey hatırlatmadın.");
 			else {
@@ -386,19 +386,19 @@ public final class Asistan {
 			bitti(c, 4000);
 			return;
 		}
-		if (k.matches("(?U).*(hafızanı|hafızayı|hepsini) (sil|temizle|unut).*") || k.equals("her şeyi unut")) {
+		if (k.matches(".*(hafızanı|hafızayı|hepsini) (sil|temizle|unut).*") || k.equals("her şeyi unut")) {
 			prefs(c).edit().remove("hafiza").apply();
 			soyle(c, "Hafızamı temizledim.");
 			bitti(c, 2500);
 			return;
 		}
-		if (k.matches("(?U)^(saat kaç|saati söyle).*")) {
+		if (k.matches("^(saat kaç|saati söyle).*")) {
 			Calendar t = Calendar.getInstance();
 			soyle(c, String.format(TR, "Saat %d %02d.", t.get(Calendar.HOUR_OF_DAY), t.get(Calendar.MINUTE)));
 			bitti(c, 2500);
 			return;
 		}
-		if (k.matches("(?U)^(tamam|teşekkürler|teşekkür ederim|sağ ol|sağol|vazgeç|iptal|boş ver|sus)$")) {
+		if (k.matches("^(tamam|teşekkürler|teşekkür ederim|sağ ol|sağol|vazgeç|iptal|boş ver|sus)$")) {
 			soyle(c, k.startsWith("teşekkür") || k.startsWith("sağ") ? "Rica ederim." : "Tamam.");
 			bitti(c, 1500);
 			return;

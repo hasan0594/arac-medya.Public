@@ -23,11 +23,11 @@ public final class AracSesli {
 	/** Harita sayfası henüz açılmamışsa açılınca uygulanacak komut. */
 	public static volatile String bekleyen;
 
-	private static final Pattern YT = Pattern.compile("(?U)^(?:youtube'?(?:da|ta|dan|den)?|yutup'?(?:ta|da)?) (.+?)(?: (?:ara|aç|izle|bul|çal|oynat|dinle))?$");
-	private static final Pattern EVE = Pattern.compile("(?U)^(eve|evime|ev) (götür|git|gidelim|dön|dönelim|yol tarifi|rota)$");
-	private static final Pattern YAKIN = Pattern.compile("(?U)^(?:en )?yakın(?:daki)? (.+?)(?: (?:nerede|bul|göster|ara|neresi|var mı))?$");
-	private static final Pattern GOTUR = Pattern.compile("(?U)^(.+?) (götür|git|gidelim|yol tarifi|rota|rota oluştur|navigasyon|yol tarifi ver)$");
-	private static final Pattern NAV_BAS = Pattern.compile("(?U)^(?:navigasyon|yol tarifi|rota) (.+)$");
+	private static final Pattern YT = Pattern.compile("^(?:youtube'?(?:da|ta|dan|den)?|yutup'?(?:ta|da)?) (.+?)(?: (?:ara|aç|izle|bul|çal|oynat|dinle))?$");
+	private static final Pattern EVE = Pattern.compile("^(eve|evime|ev) (götür|git|gidelim|dön|dönelim|yol tarifi|rota)$");
+	private static final Pattern YAKIN = Pattern.compile("^(?:en )?yakın(?:daki)? (.+?)(?: (?:nerede|bul|göster|ara|neresi|var mı))?$");
+	private static final Pattern GOTUR = Pattern.compile("^(.+?) (götür|git|gidelim|yol tarifi|rota|rota oluştur|navigasyon|yol tarifi ver)$");
+	private static final Pattern NAV_BAS = Pattern.compile("^(?:navigasyon|yol tarifi|rota) (.+)$");
 
 	private AracSesli() {
 	}
@@ -52,7 +52,7 @@ public final class AracSesli {
 			String k = kategori(m.group(1));
 			if (k != null) {
 				harita(a, "yakin:" + k);
-				soyle(a, "En yakın " + m.group(1).replaceAll("(?U)(ler|lar)$", "") + " aranıyor");
+				soyle(a, "En yakın " + m.group(1).replaceAll("(ler|lar)$", "") + " aranıyor");
 				return true;
 			}
 		}
@@ -69,7 +69,7 @@ public final class AracSesli {
 		}
 
 		// Kanal / radyo: "power fm aç", "kral pop radyosunu çal"
-		if (c.matches("(?U).*\\b(aç|çal|başlat|oynat|dinle|dinlet|izle|koy)$") || c.matches("(?U).*\\b(radyo\\S*|kanal\\S*|fm)\\b.*")) {
+		if (c.matches(".*\\b(aç|çal|başlat|oynat|dinle|dinlet|izle|koy)$") || c.matches(".*\\b(radyo\\S*|kanal\\S*|fm)\\b.*")) {
 			MediaLib lib = a.getLib();
 			new Thread(() -> {
 				MediaLib.PlayableItem p = KanalBulucu.bul(lib, c);
@@ -84,7 +84,7 @@ public final class AracSesli {
 			}, "AracSesli").start();
 			// Yerel bir şeyi kaçırmamak için: bilinen fermata komutlarını ("dur", "devam") bu noktaya gelmeden
 			// işleyici zaten yakalar; buraya gelen "... aç" komutlarının çoğu kanaldır.
-			return !c.matches("(?U)^(youtube|tv|televizyon|tarayıcı|klasörler|favoriler|çalma listeleri)( aç)?$");
+			return !c.matches("^(youtube|tv|televizyon|tarayıcı|klasörler|favoriler|çalma listeleri)( aç)?$");
 		}
 		return false;
 	}
@@ -108,27 +108,27 @@ public final class AracSesli {
 
 	/** "abant'a" -> "abant", "bolu otogarına" -> "bolu otogarı", "ankaraya" -> "ankara", "izmire" -> "izmir". */
 	static String yerAdi(String s, boolean yonelme) {
-		String y = s.trim().replaceAll("(?U)^(beni|bizi|hemen|lütfen) ", "");
+		String y = s.trim().replaceAll("^(beni|bizi|hemen|lütfen) ", "");
 		if (y.contains("'")) return y.substring(0, y.lastIndexOf('\'')).trim();
 		if (!yonelme) return y;
 		// İnternetsiz tanıma eki ayrı yazabilir: "abant a" -> "abanta"
-		y = y.replaceAll("(?U)(\\p{L}) (y?[ae]|n[ae])$", "$1$2");
+		y = y.replaceAll("(\\p{L}) (y?[ae]|n[ae])$", "$1$2");
 		if (y.length() < 5) return y;
-		if (y.matches("(?U).*[aeıioöuü]y[ae]$")) return y.substring(0, y.length() - 2);
-		if (y.matches("(?U).*[ıiuü]n[ae]$")) return y.substring(0, y.length() - 2);
-		if (y.matches("(?U).*[^aeıioöuü][ae]$")) return y.substring(0, y.length() - 1);
+		if (y.matches(".*[aeıioöuü]y[ae]$")) return y.substring(0, y.length() - 2);
+		if (y.matches(".*[ıiuü]n[ae]$")) return y.substring(0, y.length() - 2);
+		if (y.matches(".*[^aeıioöuü][ae]$")) return y.substring(0, y.length() - 1);
 		return y;
 	}
 
 	static String kategori(String s) {
-		if (s.matches("(?U)(benzin|akaryakıt|petrol|yakıt|istasyon).*")) return "Benzinlik";
-		if (s.matches("(?U)(şarj|elektrik).*")) return "Şarj";
-		if (s.matches("(?U)eczane.*")) return "Eczane";
-		if (s.matches("(?U)(otopark|park).*")) return "Otopark";
-		if (s.matches("(?U)(hastane|acil|sağlık).*")) return "Hastane";
-		if (s.matches("(?U)(market|bakkal|süpermarket).*")) return "Market";
-		if (s.matches("(?U)(atm|bankamatik|banka).*")) return "ATM";
-		if (s.matches("(?U)(lokanta|restoran|yemek|kafe|cafe|mola|dinlenme|tesis).*")) return "Yemek";
+		if (s.matches("(benzin|akaryakıt|petrol|yakıt|istasyon).*")) return "Benzinlik";
+		if (s.matches("(şarj|elektrik).*")) return "Şarj";
+		if (s.matches("eczane.*")) return "Eczane";
+		if (s.matches("(otopark|park).*")) return "Otopark";
+		if (s.matches("(hastane|acil|sağlık).*")) return "Hastane";
+		if (s.matches("(market|bakkal|süpermarket).*")) return "Market";
+		if (s.matches("(atm|bankamatik|banka).*")) return "ATM";
+		if (s.matches("(lokanta|restoran|yemek|kafe|cafe|mola|dinlenme|tesis).*")) return "Yemek";
 		Log.d("Bilinmeyen kategori: ", s);
 		return null;
 	}
