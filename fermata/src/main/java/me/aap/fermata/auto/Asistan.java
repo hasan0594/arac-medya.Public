@@ -116,22 +116,59 @@ public final class Asistan {
 		}
 	}
 
-	/** Ad, duyulan metinde geçiyor mu? Küçük tanıma hatalarına (bir harf) ve bölünmeye ("a sis tan") izin verilir. */
+	/** Ad, duyulan metinde geçiyor mu? */
 	static boolean adVar(String t, String ad) {
-		if (t.isEmpty() || ad.isEmpty()) return false;
-		if ((" " + t + " ").contains(" " + ad + " ")) return true;
-		String tb = t.replace(" ", ""), ab = ad.replace(" ", "");
-		if ((ab.length() >= 5) && tb.contains(ab)) return true;
+		return adSonu(t, ad) >= 0;
+	}
+
+	/**
+	 * Duyulan metinde adın bittiği kelime sırası (sonrası komut), yoksa -1.
+	 * Ses modeli kısa adları farklı yazabiliyor ("Kia" → "kiya", "kiyiya"); bu yüzden kelimeler sesçe
+	 * sadeleştirilip karşılaştırılır (araya giren y/h atılır, g→k, tekrarlanan harfler teke iner).
+	 * Uzun adlarda bir harf hata ve bölünme ("a sis tan") de kabul edilir.
+	 */
+	static int adSonu(String t, String ad) {
+		if (t.isEmpty() || ad.isEmpty()) return -1;
 		String[] aw = ad.split(" "), tw = t.split(" ");
 		for (int i = 0; i + aw.length <= tw.length; i++) {
 			boolean ok = true;
-			for (int j = 0; j < aw.length && ok; j++) {
-				String a = aw[j], b = tw[i + j];
-				ok = a.equals(b) || ((a.length() >= 4) && (uzaklik(a, b) <= 1));
-			}
-			if (ok) return true;
+			for (int j = 0; j < aw.length && ok; j++) ok = kelimeUyar(aw[j], tw[i + j]);
+			if (ok) return i + aw.length;
 		}
+		// bölünmüş ad: "a sis tan" → "asistan"
+		String ab = ses(ad.replace(" ", ""));
+		if (ab.length() >= 4) {
+			for (int i = 0; i < tw.length; i++) {
+				StringBuilder b = new StringBuilder();
+				for (int j = i; j < Math.min(tw.length, i + 4); j++) {
+					b.append(tw[j]);
+					if (ses(b.toString()).equals(ab)) return j + 1;
+				}
+			}
+		}
+		return -1;
+	}
+
+	private static boolean kelimeUyar(String a, String b) {
+		if (a.equals(b)) return true;
+		String sa = ses(a), sb = ses(b);
+		if (sa.equals(sb)) return true;
+		if ((sa.length() >= 4) && (uzaklik(sa, sb) <= 1)) return true;
 		return false;
+	}
+
+	/** Sesçe sadeleştirme: g→k, ünlüler arasındaki/yanındaki y ve h atılır, art arda aynı harf teke iner. */
+	static String ses(String w) {
+		String x = w.replace('g', 'k');
+		StringBuilder b = new StringBuilder();
+		String unlu = "aeiou";
+		for (int i = 0; i < x.length(); i++) {
+			char ch = x.charAt(i);
+			if (((ch == 'y') || (ch == 'h')) && (b.length() > 0) && (unlu.indexOf(b.charAt(b.length() - 1)) >= 0)) continue;
+			if ((b.length() > 0) && (b.charAt(b.length() - 1) == ch)) continue;
+			b.append(ch);
+		}
+		return b.toString();
 	}
 
 	private static int uzaklik(String a, String b) {
@@ -190,8 +227,9 @@ public final class Asistan {
 									oldu = true;
 									android.util.Log.w("AracTani", "asistan uyandi: " + t);
 									// Adın ardından komut da söylendiyse ("Mehmet radyo aç") hemen işle
-									int k = t.indexOf(ad);
-									String sonra = (k >= 0) ? t.substring(k + ad.length()).trim() : "";
+									int k = adSonu(t, ad);
+									String[] tw = t.split(" ");
+									String sonra = ((k > 0) && (k < tw.length)) ? String.join(" ", java.util.Arrays.copyOfRange(tw, k, tw.length)).trim() : "";
 									ANA.post(() -> uyandi(c, alan.equals("text") && sonra.length() > 2 ? sonra : null));
 								}
 							}
