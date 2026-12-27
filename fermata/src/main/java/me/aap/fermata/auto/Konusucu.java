@@ -29,6 +29,33 @@ public final class Konusucu {
 	private Konusucu() {
 	}
 
+	/** Konuşma bitince bir kez çalışacak iş (asistan karşılamadan sonra dinlemeye başlar). */
+	private static Runnable bitince;
+
+	static void bitti() {
+		Runnable r = bitince;
+		bitince = null;
+		if (r != null) ANA.post(r);
+	}
+
+	/**
+	 * Söyler; konuşma bitince (ya da en geç azamiMs sonra) bitinceIs bir kez çalışır.
+	 * Mikrofonun asistanın kendi sesini duymaması için dinleme buna bağlanır.
+	 */
+	public static void soyle(Context c, String metin, Runnable bitinceIs, long azamiMs) {
+		final boolean[] oldu = {false};
+		Runnable bir = () -> {
+			if (oldu[0]) return;
+			oldu[0] = true;
+			bitinceIs.run();
+		};
+		ANA.post(() -> {
+			bitince = bir;
+			ANA.postDelayed(bir, azamiMs);
+		});
+		soyle(c, metin);
+	}
+
 	public static void soyle(Context c, String metin) {
 		if ((metin == null) || metin.isBlank()) return;
 		Context ctx = c.getApplicationContext();
@@ -56,11 +83,13 @@ public final class Konusucu {
 						@Override
 						public void onDone(String id) {
 							ANA.post(() -> odakBirak(ctx));
+							bitti();
 						}
 
 						@Override
 						public void onError(String id) {
 							ANA.post(() -> odakBirak(ctx));
+							bitti();
 						}
 					});
 					hazir = true;

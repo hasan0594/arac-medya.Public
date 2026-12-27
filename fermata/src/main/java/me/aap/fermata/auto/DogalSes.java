@@ -138,9 +138,13 @@ public final class DogalSes {
 				MediaPlayer mp = new MediaPlayer();
 				mp.setAudioAttributes(aa);
 				mp.setDataSource(f.getPath());
-				mp.setOnCompletionListener(p -> durdur(a));
+				mp.setOnCompletionListener(p -> {
+					durdur(a);
+					Konusucu.bitti();
+				});
 				mp.setOnErrorListener((p, w, e) -> {
 					durdur(a);
+					Konusucu.bitti();
 					return true;
 				});
 				mp.prepare();
@@ -148,6 +152,7 @@ public final class DogalSes {
 				calan = mp;
 			} catch (Throwable e) {
 				durdur(a);
+				Konusucu.bitti();
 				android.util.Log.w("AracTani", "dogal ses calinamadi: " + e);
 			}
 		});

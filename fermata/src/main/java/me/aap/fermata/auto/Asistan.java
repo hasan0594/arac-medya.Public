@@ -405,10 +405,9 @@ public final class Asistan {
 			return;
 		}
 		String kar = karsilama();
-		soyle(c, kar);
 		// karşılama bitince dinle (konuşmayı mikrofon duymasın). İnternet varsa Google'ın Türkçe tanıması
 		// (uzun komutları çok daha doğru anlar), yoksa çevrimdışı model.
-		ANA.postDelayed(() -> komutDinle(c, new CevrimdisiSes.Dinleyici() {
+		Konusucu.soyle(c, kar, () -> ANA.postDelayed(() -> komutDinle(c, new CevrimdisiSes.Dinleyici() {
 			@Override
 			public void kismi(String metin) {
 			}
@@ -420,9 +419,15 @@ public final class Asistan {
 					Asistan.bitti(c, 500);
 					return;
 				}
+				// Asistan kendi karşılamasını duyduysa (yankı) komut sayma
+				if (sade(metin).equals(sade(kar))) {
+					android.util.Log.w("AracTani", "asistan kendi sesini duydu, yok sayildi");
+					Asistan.bitti(c, 500);
+					return;
+				}
 				isle(c, metin);
 			}
-		}), 500 + kar.length() * 60L);
+		}), 250), 4000);
 	}
 
 	private static void bitti(Context c, long gecikme) {
