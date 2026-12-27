@@ -330,6 +330,11 @@ public final class Asistan {
 		uyandi(app, null);
 	}
 
+	private static void komutDinle(Context c, CevrimdisiSes.Dinleyici d) {
+		if (GoogleDinle.olur(c)) GoogleDinle.dinle(c, d, () -> CevrimdisiSes.dinle(c, d));
+		else CevrimdisiSes.dinle(c, d);
+	}
+
 	private static void uyandi(Context c, String hazirKomut) {
 		if (mesgul) return;
 		mesgul = true;
@@ -339,8 +344,9 @@ public final class Asistan {
 			return;
 		}
 		soyle(c, "Efendim?");
-		// "Efendim" bitince dinle (konuşmayı mikrofon duymasın)
-		ANA.postDelayed(() -> CevrimdisiSes.dinle(c, new CevrimdisiSes.Dinleyici() {
+		// "Efendim" bitince dinle (konuşmayı mikrofon duymasın). İnternet varsa Google'ın Türkçe tanıması
+		// (uzun komutları çok daha doğru anlar), yoksa çevrimdışı model.
+		ANA.postDelayed(() -> komutDinle(c, new CevrimdisiSes.Dinleyici() {
 			@Override
 			public void kismi(String metin) {
 			}
