@@ -56,6 +56,17 @@ public final class AracSesli {
 			if (!ytCal(a, q, null)) harita(a, "sayfa:youtube.html?q=" + android.net.Uri.encode(q));
 			return true;
 		}
+		// "radyo ne açabilirsin", "hangi radyolar var": birkaç radyo adı sayar
+		if (c.matches("^(radyo(lar)? ne(ler)? açabilirsin|hangi radyolar(ı)? (var|açabilirsin)|radyo listesi|hangi radyo(lar)? var)\\??$")) {
+			MediaLib lib = a.getLib();
+			new Thread(() -> {
+				java.util.List<String> l = KanalBulucu.radyoAdlari(lib, 5);
+				android.util.Log.w("AracTani", "sesli: radyo listesi -> " + l);
+				a.post(() -> soyle(a, l.isEmpty() ? "Radyo listesi henüz hazır değil"
+						: String.join(", ", l) + " ve daha fazlası. Hangisini açayım?"));
+			}, "AracSesli").start();
+			return true;
+		}
 		// "radyoyu aç", "radyo aç", "fm aç": son/ilk radyo
 		if (c.matches("^(radyo|radyoyu|radyo aç|radyoyu aç|radyoyu açar mısın|fm aç|fm|radyo dinle|radyo dinleyelim|radyo çal|radyoyu çal)$")) {
 			MediaLib lib = a.getLib();

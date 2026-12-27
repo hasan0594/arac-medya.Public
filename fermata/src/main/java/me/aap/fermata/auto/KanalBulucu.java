@@ -119,10 +119,21 @@ public final class KanalBulucu {
 				ses++;
 				if (ilk == null) ilk = p;
 			}
-			if ((adli == null) && (n.matches(".*\\b(fm|radyo|radio)\\b.*"))) adli = p;
+			if ((adli == null) && !videoMu(p) && (n.matches(".*\\b(fm|radyo|radio)\\b.*"))) adli = p;
 		}
 		android.util.Log.w("AracTani", "sesli: radyo arama liste=" + l.size() + " ses=" + ses + " klasorler=" + klasorAdlari(lib));
 		return (ilk != null) ? ilk : adli;
+	}
+
+	/** "Hangi radyolar var": listeden birkaç radyo adı. */
+	public static List<String> radyoAdlari(MediaLib lib, int n) {
+		List<String> r = new ArrayList<>();
+		for (MediaLib.PlayableItem p : liste(lib)) {
+			if (videoMu(p)) continue;
+			r.add(p.getName());
+			if (r.size() >= n) break;
+		}
+		return r;
 	}
 
 	private static boolean radyoYok(List<MediaLib.PlayableItem> l) {
@@ -156,14 +167,15 @@ public final class KanalBulucu {
 		if ((onbellek != null) && (System.currentTimeMillis() - onbellekZaman < 10 * 60 * 1000)) return onbellek;
 		List<MediaLib.PlayableItem> out = new ArrayList<>();
 		try {
-			@SuppressWarnings("unchecked") MediaLib.Item tv = bekle(() -> (FutureSupplier<MediaLib.Item>) lib.getItem("TV"));
-			if (tv != null) topla(tv, out, 0);
+			// Önce radyolar ve favoriler: TV listesi çok büyük olabilir (10 000+ kanal), sınıra takılmasınlar
 			List<MediaLib.Item> kl = bekle(() -> lib.getFolders().<MediaLib.Item>getUnsortedChildren());
 			if (kl != null) for (MediaLib.Item i : kl) {
 				if (HazirListeler.TURK_RADYOLARI_ADI.equals(i.getName()) || norm(i.getName()).contains("radyo")
-						|| norm(i.getName()).contains("radio")) topla(i, out, 0);
+						|| norm(i.getName()).contains("radio")) topla(i, out, 0, out.size() + 5000);
 			}
-			topla(lib.getFavorites(), out, 0);
+			topla(lib.getFavorites(), out, 0, out.size() + 2000);
+			@SuppressWarnings("unchecked") MediaLib.Item tv = bekle(() -> (FutureSupplier<MediaLib.Item>) lib.getItem("TV"));
+			if (tv != null) topla(tv, out, 0, out.size() + 20000);
 		} catch (Exception ex) {
 			Log.e(ex, "Kanal listesi toplanamadi");
 		}
@@ -172,13 +184,13 @@ public final class KanalBulucu {
 		return out;
 	}
 
-	private static void topla(MediaLib.Item i, List<MediaLib.PlayableItem> out, int d) throws Exception {
-		if (out.size() > 10000) return;
+	private static void topla(MediaLib.Item i, List<MediaLib.PlayableItem> out, int d, int sinir) throws Exception {
+		if (out.size() >= sinir) return;
 		if (i instanceof MediaLib.PlayableItem p) {
 			out.add(p);
 		} else if ((i instanceof MediaLib.BrowsableItem b) && (d < 4)) {
 			List<MediaLib.Item> l = bekle(() -> b.<MediaLib.Item>getUnsortedChildren());
-			if (l != null) for (MediaLib.Item c : l) topla(c, out, d + 1);
+			if (l != null) for (MediaLib.Item c : l) topla(c, out, d + 1, sinir);
 		}
 	}
 
