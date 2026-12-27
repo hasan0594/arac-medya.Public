@@ -475,6 +475,12 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 		KeyEvent e = mediaButtonEvent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
 		me.aap.fermata.auto.TusTesti.tus(e, "medya tuşu");
 		if (e == null) return super.onMediaButtonEvent(mediaButtonEvent);
+		// Araç Medya: medya dışı tuşlar (medya tuşları aşağıda komuta çevrilip orada asistana bakılır)
+		if (me.aap.fermata.auto.Asistan.kimlik(e).startsWith("tus:")) {
+			if ((e.getAction() == KeyEvent.ACTION_DOWN) && (e.getRepeatCount() == 0)
+					&& me.aap.fermata.auto.Asistan.tus(me.aap.fermata.FermataApplication.get(), me.aap.fermata.auto.Asistan.kimlik(e), null))
+				return true;
+		}
 		// A media button reaching the session was pressed outside Fermata (a headset, Android Auto, the
 		// system): Fermata's UI handles its keys itself and never sends them to its session. One may still
 		// look like Fermata's own, as AndroidX MediaButtonReceiver passes the buttons it receives on
@@ -529,6 +535,7 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 	@Override
 	public void onPlay() {
 		me.aap.fermata.auto.TusTesti.komut("Oynat");
+		if (asistanOynatTusu(this::onPlay)) return;
 		// Only a request from another app (e.g. Android Auto's autoplay or a media button) may be handed
 		// off. Fermata's own controls call this directly, outside of a session request.
 		boolean handOff = otherAppKeyAction || isRequestFromOtherApp();
@@ -664,6 +671,7 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 	@Override
 	public void onPause() {
 		me.aap.fermata.auto.TusTesti.komut("Duraklat");
+		if (asistanOynatTusu(this::onPause)) return;
 		StackTraceElement[] st = new Throwable().getStackTrace();
 		android.util.Log.w("AracTani", "duraklat cagrisi: " + (st.length > 1 ? st[1] : "") + " < " + (st.length > 2 ? st[2] : ""));
 		PlayableItem i;
@@ -746,6 +754,14 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 	}
 
 	public void onCarScreenShown() {
+		// Araç Medya: bir şey çalmıyorken de direksiyon tuşları (asistan) bize gelsin: oturum etkin kalır
+		if (!session.isActive() && (engine == null)) {
+			try {
+				session.setActive(true);
+				android.util.Log.w("AracTani", "medya oturumu etkin (tuslar icin)");
+			} catch (Throwable ignore) {
+			}
+		}
 		if (carScreenLeft == null) return;
 		App.get().getHandler().removeCallbacks(carScreenLeft);
 		carScreenLeft = null;
@@ -779,10 +795,7 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 	@Override
 	public void onSkipToPrevious() {
 		me.aap.fermata.auto.TusTesti.komut("Önceki");
-		if (!tusGecir && me.aap.fermata.auto.Asistan.tus(me.aap.fermata.FermataApplication.get(), false, () -> {
-			tusGecir = true;
-			try { onSkipToPrevious(); } finally { tusGecir = false; }
-		})) return;
+		if (asistanTusu("Önceki", this::onSkipToPrevious)) return;
 		if (ytAtla(false)) return;
 		playerTask.cancel();
 		playerTask = skipTo(false, false);
@@ -796,10 +809,7 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 	@Override
 	public void onSkipToNext() {
 		me.aap.fermata.auto.TusTesti.komut("Sonraki");
-		if (!tusGecir && me.aap.fermata.auto.Asistan.tus(me.aap.fermata.FermataApplication.get(), true, () -> {
-			tusGecir = true;
-			try { onSkipToNext(); } finally { tusGecir = false; }
-		})) return;
+		if (asistanTusu("Sonraki", this::onSkipToNext)) return;
 		if (ytAtla(true)) return;
 		playerTask.cancel();
 		playerTask = skipTo(true, false);
@@ -811,6 +821,26 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 	 */
 	/** Asistan tuş beklemesinden sonra normal atlamayı yeniden çağırırken tuş kontrolünü atla. */
 	private boolean tusGecir;
+
+	/** Direksiyon tuşu asistana atanmışsa (ya da tanıtılıyorsa) asistan alır; true: normal işlem yapılmaz. */
+	private boolean asistanTusu(String kimlik, Runnable tekrar) {
+		if (tusGecir) return false;
+		return me.aap.fermata.auto.Asistan.tus(me.aap.fermata.FermataApplication.get(), kimlik, () -> {
+			tusGecir = true;
+			try {
+				tekrar.run();
+			} finally {
+				tusGecir = false;
+			}
+		});
+	}
+
+	/** Oynat/Duraklat yalnızca dışarıdan (direksiyon) gelince ve araca bağlanır bağlanmaz değilse asistana gider. */
+	private boolean asistanOynatTusu(Runnable tekrar) {
+		if (!(otherAppKeyAction || isRequestFromOtherApp())) return false;
+		if (System.currentTimeMillis() - me.aap.fermata.auto.Asistan.baglantiZamani < 15000) return false;
+		return asistanTusu("Oynat/Duraklat", tekrar);
+	}
 
 	private boolean ytAtla(boolean ileri) {
 		MediaEngine eng = getEngine();
@@ -876,12 +906,14 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 	@Override
 	public void onRewind() {
 		me.aap.fermata.auto.TusTesti.komut("Geri sar");
+		if (asistanTusu("Geri sar", this::onRewind)) return;
 		rewindFastForward(false, 1);
 	}
 
 	@Override
 	public void onFastForward() {
 		me.aap.fermata.auto.TusTesti.komut("İleri sar");
+		if (asistanTusu("İleri sar", this::onFastForward)) return;
 		rewindFastForward(true, 1);
 	}
 

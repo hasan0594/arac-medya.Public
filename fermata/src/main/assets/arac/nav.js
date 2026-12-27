@@ -38,6 +38,35 @@
   // Valhalla manevra türü -> ok
   const OK = { 8: "↑", 7: "↑", 9: "↗", 10: "→", 11: "↘", 12: "↷", 13: "↶", 14: "↙", 15: "←", 16: "↖", 17: "↑", 18: "↗", 19: "↖", 20: "↗", 21: "↖", 22: "↑", 23: "↗", 24: "↖", 25: "⤨", 26: "⟳", 27: "⟳", 4: "⚑", 5: "⚑", 6: "⚑" };
 
+  /* ---------- çıkış levhası ve şerit ipucu ---------- */
+  // Valhalla tabela bilgisi (çıkış numarası/adı, "… yönüne") verir; Türkiye'de şerit verisi neredeyse
+  // yok, bu yüzden şerit kısmı manevranın yönünden çıkarılan bir ipucudur (sağ/sol/orta).
+  const SAG = [18, 20, 23, 37, 9], SOL = [19, 21, 24, 38, 16], ORTA = [17, 22];
+  function isaretGoster(a, kalanAdim) {
+    const el = g("nav-isaret"); if (!el) return;
+    const s = a.sign || {}, yazi = (l) => (l || []).map((x) => x.text).filter(Boolean);
+    const anahtar = (a.begin_shape_index || 0) + ":" + (kalanAdim < 2000 ? 1 : 0);
+    if (el.dataset.k === anahtar) return;
+    el.dataset.k = anahtar; el.innerHTML = "";
+    const ekle = (cls, html) => { const d = document.createElement("span"); d.className = cls; d.innerHTML = html; el.appendChild(d); };
+    const kac = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+    const no = yazi(s.exit_number_elements), ad = yazi(s.exit_name_elements), dal = yazi(s.exit_branch_elements), yon = yazi(s.exit_toward_elements);
+    if (no.length) ekle("ck", "Çıkış " + kac(no[0]));
+    else if (dal.length) ekle("ck", kac(dal[0]));
+    if (ad.length) ekle("yn", kac(ad[0]));
+    if (yon.length) ekle("yn", "→ " + kac(yon.slice(0, 3).join(" / ")));
+    if ((a.type === 26) && a.roundabout_exit_count) ekle("ck", a.roundabout_exit_count + ". çıkış");
+    // Şerit ipucu: yaklaşınca (2 km) göster
+    if (kalanAdim < 2000) {
+      const sag = SAG.includes(a.type), sol = SOL.includes(a.type), orta = ORTA.includes(a.type);
+      if (sag || sol || orta) {
+        const ok = sag ? "↗" : sol ? "↖" : "↑";
+        const h = [0, 1, 2].map((i) => '<i class="' + ((sag && i === 2) || (sol && i === 0) || (orta && i === 1) ? "a" : "") + '">' + (((sag && i === 2) || (sol && i === 0)) ? ok : "↑") + "</i>").join("");
+        ekle("sr", h + "&nbsp;" + (sag ? "Sağ şeride geç" : sol ? "Sol şeride geç" : "Ortada kal"));
+      }
+    }
+  }
+
   /* ---------- arama ---------- */
   let araZaman = null, araNo = 0;
   g("nav-giris").addEventListener("input", () => {
@@ -125,7 +154,7 @@
 
   function baslat() {
     if (!rota) return;
-    gidiyor = true; takip = true; sonIdx = 0; sapma = 0; soylenen.clear();
+    gidiyor = true; takip = true; sonIdx = 0; sapma = 0; soylenen.clear(); if (g("nav-isaret")) { g("nav-isaret").dataset.k = ""; g("nav-isaret").innerHTML = ""; }
     g("nav-onizle").hidden = true; g("nav-ust").hidden = false; g("nav-alt").hidden = false; g("nav-ara").hidden = true;
     document.body.classList.add("navda");
     const ilk = rota.adim[0];
@@ -168,7 +197,7 @@
     soyle("Rota yeniden hesaplanıyor");
     try {
       const h = rota.hedef;
-      rota = await rotaAl(k, h); sonIdx = 0; sapma = 0; soylenen.clear(); rotaCiz();
+      rota = await rotaAl(k, h); sonIdx = 0; sapma = 0; soylenen.clear(); if (g("nav-isaret")) g("nav-isaret").dataset.k = ""; rotaCiz();
     } catch (e) { /* bir sonraki konumda tekrar denenir */ }
     yenidenHesap = false;
   }
@@ -188,6 +217,7 @@
     g("nav-ok").textContent = OK[a.type] || "↑";
     g("nav-m").textContent = mYazi(kalanAdim);
     g("nav-t").textContent = a.instruction || "";
+    isaretGoster(a, kalanAdim);
     const sn = rota.toplamSn * (kalan / Math.max(1, rota.toplamM));
     g("nav-kalan").textContent = mYazi(kalan);
     g("nav-sure").textContent = sureYazi(sn);

@@ -69,6 +69,11 @@ section.acik{display:block}
 #nav-ok{font-size:54px;line-height:1;width:64px;text-align:center;font-weight:700}
 #nav-m{font-size:30px;font-weight:800}
 #nav-t{font-size:16px;opacity:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#nav-isaret{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#nav-isaret:empty{display:none}
+#nav-isaret .ck{background:#F2C94C;color:#1a1a1a;font-weight:800;border-radius:8px;padding:2px 8px;font-size:15px}
+#nav-isaret .yn{background:#0005;border-radius:8px;padding:2px 8px;font-size:15px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nav-isaret .sr{display:flex;gap:3px;align-items:center;background:#0005;border-radius:8px;padding:2px 8px;font-size:15px}
+#nav-isaret .sr i{font-style:normal;width:20px;text-align:center;opacity:.35;font-weight:800}#nav-isaret .sr i.a{opacity:1;color:#7CFFB2}
 #nav-alt{position:absolute;left:124px;right:84px;bottom:16px;z-index:7;background:var(--kart);border-radius:18px;padding:8px 10px 8px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px #0009}
 #nav-alt .y{flex:1;min-width:0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #nav-alt .y b{font-size:22px;color:var(--vurgu)}
@@ -106,7 +111,7 @@ body.navda nav{display:none}
       <button class="dugme ikincil" id="on-vazgec" type="button">Vazgeç</button>
       <button class="dugme" id="on-basla" type="button">Başlat</button>
     </div>
-    <div id="nav-ust" hidden><div id="nav-ok">↑</div><div style="min-width:0"><div id="nav-m"></div><div id="nav-t"></div></div></div>
+    <div id="nav-ust" hidden><div id="nav-ok">↑</div><div style="min-width:0;flex:1"><div id="nav-m"></div><div id="nav-t"></div><div id="nav-isaret"></div></div></div>
     <div id="nav-alt" hidden>
       <div class="y"><b id="nav-kalan"></b> · <span id="nav-sure"></span> · varış <span id="nav-varis"></span></div>
       <button id="nav-ses" type="button" aria-label="Sesli tarif">🔊</button>

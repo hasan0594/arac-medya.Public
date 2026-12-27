@@ -78,42 +78,110 @@ public final class Asistan {
 	/** Ekrandaki önceki/sonraki düğmesi (direksiyon tuşu değil): asistana atanmaz. */
 	public static volatile boolean ekranTusu;
 
-	public static boolean tus(Context c, boolean ileri, Runnable normal) {
-		if (ekranTusu || !acik(c) || !calisiyor) return false;
-		String m = tusModu(c);
-		switch (m) {
-			case "sonraki":
-				if (!ileri) return false;
-				uyandir(c);
-				return true;
-			case "onceki":
-				if (ileri) return false;
-				uyandir(c);
-				return true;
-			case "cift":
-				if (!ileri) return false;
-				long t = android.os.SystemClock.uptimeMillis();
-				if ((bekleyenTus != null) && (t - bekleyenTusZaman < 700)) {
-					ANA.removeCallbacks(bekleyenTus);
-					bekleyenTus = null;
-					android.util.Log.w("AracTani", "asistan: direksiyon cift basis");
-					uyandir(c);
-					return true;
-				}
-				Runnable r = new Runnable() {
-					@Override
-					public void run() {
-						if (bekleyenTus == this) bekleyenTus = null;
-						normal.run();
-					}
-				};
-				bekleyenTus = r;
-				bekleyenTusZaman = t;
-				ANA.postDelayed(r, 650);
-				return true;
-			default:
-				return false;
+	/* ---------- Direksiyon tuşu tanıtma ---------- */
+	private static volatile long tanitBitis;
+	/** Tanıtmadan sonra öğrenilen tuş için kısa süre (aynı basışın devamı) tuş yutulur. */
+	private static volatile long tanitYut;
+	/** Araca bağlanma anı: Android Auto'nun kendi "oynat" isteği asistanı çağırmasın. */
+	public static volatile long baglantiZamani;
+
+	/** Ayarlardaki "Tuşu tanıt": sonraki 15 sn içinde basılan ilk direksiyon tuşu asistana atanır. */
+	public static void tanitBasla(Context c) {
+		app = c.getApplicationContext();
+		tanitBitis = android.os.SystemClock.uptimeMillis() + 15000;
+		android.util.Log.w("AracTani", "asistan: tus tanitma basladi");
+	}
+
+	public static boolean tanitiliyor() {
+		return android.os.SystemClock.uptimeMillis() < tanitBitis;
+	}
+
+	/** Tuşun kalıcı adı: medya tuşları komut adıyla (iki yoldan da aynı gelir), diğerleri "tus:KOD". */
+	public static String kimlik(android.view.KeyEvent e) {
+		return switch (e.getKeyCode()) {
+			case android.view.KeyEvent.KEYCODE_MEDIA_NEXT -> "Sonraki";
+			case android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS -> "Önceki";
+			case android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, android.view.KeyEvent.KEYCODE_HEADSETHOOK,
+					 android.view.KeyEvent.KEYCODE_MEDIA_PLAY, android.view.KeyEvent.KEYCODE_MEDIA_PAUSE -> "Oynat/Duraklat";
+			case android.view.KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> "İleri sar";
+			case android.view.KeyEvent.KEYCODE_MEDIA_REWIND -> "Geri sar";
+			default -> "tus:" + e.getKeyCode();
+		};
+	}
+
+	/** Kullanıcıya gösterilecek tuş adı. */
+	public static String tusAdi(String k) {
+		if ((k == null) || k.isEmpty()) return "";
+		if (!k.startsWith("tus:")) return k;
+		try {
+			return android.view.KeyEvent.keyCodeToString(Integer.parseInt(k.substring(4))).replace("KEYCODE_", "");
+		} catch (Exception e) {
+			return k;
 		}
+	}
+
+	/** {hedef tuş, "tek" | "cift"} ya da null (kapalı). */
+	private static String[] atama(Context c) {
+		SharedPreferences p = prefs(c);
+		return switch (tusModu(c)) {
+			case "cift" -> new String[]{"Sonraki", "cift"};
+			case "sonraki" -> new String[]{"Sonraki", "tek"};
+			case "onceki" -> new String[]{"Önceki", "tek"};
+			case "ozel" -> {
+				String k = p.getString("tusKimlik", "");
+				yield k.isEmpty() ? null : new String[]{k, p.getString("tusSayi", "cift")};
+			}
+			default -> null;
+		};
+	}
+
+	/**
+	 * Direksiyon/medya tuşu (kimlik: "Sonraki", "Önceki", "Oynat/Duraklat", "İleri sar", "Geri sar" ya da
+	 * "tus:KOD"). Tanıtma sürüyorsa tuşu kaydeder; asistan bu tuşa atanmışsa uyandırır ve true döner.
+	 * "cift"te ilk basış 0,65 sn bekletilir: ikinci basış gelirse asistan, gelmezse normal işlem çalışır.
+	 * Bir şey çalmıyorken de çalışır. Ana iş parçacığında çağrılır.
+	 */
+	public static boolean tus(Context c, String kimlik, Runnable normal) {
+		if (ekranTusu || (kimlik == null)) return false;
+		long simdi = android.os.SystemClock.uptimeMillis();
+		if (tanitiliyor()) {
+			tanitBitis = 0;
+			tanitYut = simdi + 1200;
+			SharedPreferences p = prefs(c);
+			String sayi = p.getString("tusSayi", "");
+			if (sayi.isEmpty()) sayi = "cift";
+			p.edit().putString("tus", "ozel").putString("tusKimlik", kimlik).putString("tusSayi", sayi).apply();
+			android.util.Log.w("AracTani", "asistan: tus tanitildi " + kimlik);
+			Konusucu.soyle(c, "Not ettim."); // kayıtlı doğal ses
+			return true;
+		}
+		if (simdi < tanitYut) return true;
+		if (!acik(c) || !calisiyor) return false;
+		String[] a = atama(c);
+		if ((a == null) || !a[0].equals(kimlik)) return false;
+		if ("tek".equals(a[1])) {
+			android.util.Log.w("AracTani", "asistan: direksiyon tusu " + kimlik);
+			uyandir(c);
+			return true;
+		}
+		if ((bekleyenTus != null) && (simdi - bekleyenTusZaman < 700)) {
+			ANA.removeCallbacks(bekleyenTus);
+			bekleyenTus = null;
+			android.util.Log.w("AracTani", "asistan: direksiyon cift basis " + kimlik);
+			uyandir(c);
+			return true;
+		}
+		Runnable r = new Runnable() {
+			@Override
+			public void run() {
+				if (bekleyenTus == this) bekleyenTus = null;
+				if (normal != null) normal.run();
+			}
+		};
+		bekleyenTus = r;
+		bekleyenTusZaman = simdi;
+		ANA.postDelayed(r, 650);
+		return true;
 	}
 
 	public static String ad(Context c) {
@@ -196,7 +264,7 @@ public final class Asistan {
 		synchronized (DUYULANLAR) {
 			for (String x : DUYULANLAR) g.append("\n  · ").append(x);
 		}
-		return "açık=" + acik(c) + " ad=" + ad(c) + " adlaUyanma=" + kelimeAcik(c) + " tuş=" + tusModu(c) + " doğalSes=" + DogalSes.durum(c) + "\ntelefon sesi: " + Konusucu.secili + " · Türkçe sesler: " + Konusucu.sesler(c) + " arabada=" + calisiyor + " durum=" + d
+		return "açık=" + acik(c) + " ad=" + ad(c) + " adlaUyanma=" + kelimeAcik(c) + " tuş=" + tusModu(c) + ("ozel".equals(tusModu(c)) ? "(" + tusAdi(prefs(c).getString("tusKimlik", "")) + "," + prefs(c).getString("tusSayi", "cift") + ")" : "") + " doğalSes=" + DogalSes.durum(c) + "\ntelefon sesi: " + Konusucu.secili + " · Türkçe sesler: " + Konusucu.sesler(c) + " arabada=" + calisiyor + " durum=" + d
 				+ " sesModeli=" + CevrimdisiSes.durum(c)
 				+ " mikrofonİzni=" + (c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
 				+ " hata=" + hataSay + " önem=" + onem + "\nson duyulan: " + sd + "\nduyduğu son cümleler:" + (g.length() == 0 ? " -" : g);
@@ -724,7 +792,8 @@ public final class Asistan {
 	/** Ayarlar sayfası için durum. */
 	public static String durum(Context c) {
 		try {
-			return new JSONObject().put("acik", acik(c)).put("ad", ad(c)).put("kelime", kelimeAcik(c)).put("tus", tusModu(c)).put("dogal", DogalSes.acik(c)).put("dogalDurum", DogalSes.durum(c)).put("anahtarVar", !anahtar(c).isEmpty())
+			return new JSONObject().put("acik", acik(c)).put("ad", ad(c)).put("kelime", kelimeAcik(c)).put("tus", tusModu(c)).put("tusKimlik", prefs(c).getString("tusKimlik", "")).put("tusAdi", tusAdi(prefs(c).getString("tusKimlik", "")))
+					.put("tusSayi", prefs(c).getString("tusSayi", "cift")).put("tanitiliyor", tanitiliyor()).put("dogal", DogalSes.acik(c)).put("dogalDurum", DogalSes.durum(c)).put("anahtarVar", !anahtar(c).isEmpty())
 					.put("model", prefs(c).getString("model", "")).put("sesModeli", CevrimdisiSes.durum(c))
 					.put("dinliyor", uyandirma != null).put("arabada", calisiyor)
 					.put("mikrofon", c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
@@ -743,6 +812,8 @@ public final class Asistan {
 			if (o.has("kelime")) e.putBoolean("kelime", o.getBoolean("kelime"));
 			if (o.has("dogal")) e.putBoolean("dogal", o.getBoolean("dogal"));
 			if (o.has("tus")) e.putString("tus", o.getString("tus"));
+			if (o.has("tusSayi")) e.putString("tusSayi", o.getString("tusSayi"));
+			if (o.optBoolean("tanit")) tanitBasla(c);
 			if (o.has("anahtar")) e.putString("anahtar", o.getString("anahtar").trim());
 			if (o.has("model")) e.putString("model", o.getString("model").trim());
 			e.apply();

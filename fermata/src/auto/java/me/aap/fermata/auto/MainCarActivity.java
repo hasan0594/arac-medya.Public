@@ -291,6 +291,9 @@ public class MainCarActivity extends CarActivity implements FermataActivity {
 	public boolean onKeyDown(int keyCode, KeyEvent keyEvent) {
 		Log.i(keyEvent);
 		TusTesti.tus(keyEvent, "araba ekranı");
+		// Araç Medya: asistana atanmış (ya da tanıtılan) medya dışı tuş; medya tuşları oturumdan gelir
+		String kimlik = Asistan.kimlik(keyEvent);
+		if (kimlik.startsWith("tus:") && (keyEvent.getRepeatCount() == 0) && Asistan.tus(me.aap.fermata.FermataApplication.get(), kimlik, null)) return true;
 		MainActivityDelegate d = delegate.peek();
 		if (d == null) return super.onKeyDown(keyCode, keyEvent);
 		if (!d.getPrefs().useDpadCursor(d)) return d.onKeyDown(keyCode, keyEvent, super::onKeyDown);
