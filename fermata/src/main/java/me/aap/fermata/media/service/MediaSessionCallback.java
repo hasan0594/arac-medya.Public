@@ -779,6 +779,10 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 	@Override
 	public void onSkipToPrevious() {
 		me.aap.fermata.auto.TusTesti.komut("Önceki");
+		if (!tusGecir && me.aap.fermata.auto.Asistan.tus(me.aap.fermata.FermataApplication.get(), false, () -> {
+			tusGecir = true;
+			try { onSkipToPrevious(); } finally { tusGecir = false; }
+		})) return;
 		if (ytAtla(false)) return;
 		playerTask.cancel();
 		playerTask = skipTo(false, false);
@@ -792,6 +796,10 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 	@Override
 	public void onSkipToNext() {
 		me.aap.fermata.auto.TusTesti.komut("Sonraki");
+		if (!tusGecir && me.aap.fermata.auto.Asistan.tus(me.aap.fermata.FermataApplication.get(), true, () -> {
+			tusGecir = true;
+			try { onSkipToNext(); } finally { tusGecir = false; }
+		})) return;
 		if (ytAtla(true)) return;
 		playerTask.cancel();
 		playerTask = skipTo(true, false);
@@ -801,6 +809,9 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 	 * Araç Medya: YouTube videosunda önceki/sonraki (ekran düğmeleri ve direksiyon tuşları).
 	 * Sonraki: YouTube'un önerdiği ilgili video. Önceki: en son geçilen video.
 	 */
+	/** Asistan tuş beklemesinden sonra normal atlamayı yeniden çağırırken tuş kontrolünü atla. */
+	private boolean tusGecir;
+
 	private boolean ytAtla(boolean ileri) {
 		MediaEngine eng = getEngine();
 		PlayableItem i = (eng == null) ? null : eng.getSource();

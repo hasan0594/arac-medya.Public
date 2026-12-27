@@ -55,6 +55,65 @@ public final class Asistan {
 		return prefs(c).getBoolean("acik", false);
 	}
 
+	/** Adıyla (sürekli dinleyerek) uyanma açık mı? Kapalıyken 🎤 düğmesi ve direksiyon tuşuyla çağrılır. */
+	public static boolean kelimeAcik(Context c) {
+		return prefs(c).getBoolean("kelime", false);
+	}
+
+	/** Direksiyon tuşu: "kapali", "cift" (Sonraki'ye iki kez), "sonraki", "onceki". */
+	public static String tusModu(Context c) {
+		return prefs(c).getString("tus", "cift");
+	}
+
+	private static Runnable bekleyenTus;
+	private static long bekleyenTusZaman;
+
+	/**
+	 * Direksiyon/medya tuşu basıldı (ileri: Sonraki, değilse Önceki). Asistan bu tuşa atanmışsa uyandırır ve
+	 * true döner. "cift" modunda ilk basış 0,65 sn bekletilir: ikinci basış gelirse asistan, gelmezse normal
+	 * işlem (normal) çalışır. Ana iş parçacığında çağrılır.
+	 */
+	/** Ekrandaki önceki/sonraki düğmesi (direksiyon tuşu değil): asistana atanmaz. */
+	public static volatile boolean ekranTusu;
+
+	public static boolean tus(Context c, boolean ileri, Runnable normal) {
+		if (ekranTusu || !acik(c) || !calisiyor) return false;
+		String m = tusModu(c);
+		switch (m) {
+			case "sonraki":
+				if (!ileri) return false;
+				uyandir(c);
+				return true;
+			case "onceki":
+				if (ileri) return false;
+				uyandir(c);
+				return true;
+			case "cift":
+				if (!ileri) return false;
+				long t = android.os.SystemClock.uptimeMillis();
+				if ((bekleyenTus != null) && (t - bekleyenTusZaman < 700)) {
+					ANA.removeCallbacks(bekleyenTus);
+					bekleyenTus = null;
+					android.util.Log.w("AracTani", "asistan: direksiyon cift basis");
+					uyandir(c);
+					return true;
+				}
+				Runnable r = new Runnable() {
+					@Override
+					public void run() {
+						if (bekleyenTus == this) bekleyenTus = null;
+						normal.run();
+					}
+				};
+				bekleyenTus = r;
+				bekleyenTusZaman = t;
+				ANA.postDelayed(r, 650);
+				return true;
+			default:
+				return false;
+		}
+	}
+
 	public static String ad(Context c) {
 		String a = prefs(c).getString("ad", "Asistan").trim();
 		return a.isEmpty() ? "Asistan" : a;
@@ -65,6 +124,7 @@ public final class Asistan {
 	/** Araba bağlanınca / ayar açılınca çağrılır. */
 	public static synchronized void basla(Context c) {
 		app = c.getApplicationContext();
+		DogalSes.hazirla(app);
 		calisiyor = true;
 		hataSay = 0;
 		dinlemeyeDon(1500);
@@ -134,7 +194,7 @@ public final class Asistan {
 		synchronized (DUYULANLAR) {
 			for (String x : DUYULANLAR) g.append("\n  · ").append(x);
 		}
-		return "açık=" + acik(c) + " ad=" + ad(c) + " arabada=" + calisiyor + " durum=" + d
+		return "açık=" + acik(c) + " ad=" + ad(c) + " adlaUyanma=" + kelimeAcik(c) + " tuş=" + tusModu(c) + " doğalSes=" + DogalSes.durum(c) + " arabada=" + calisiyor + " durum=" + d
 				+ " sesModeli=" + CevrimdisiSes.durum(c)
 				+ " mikrofonİzni=" + (c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
 				+ " hata=" + hataSay + " önem=" + onem + "\nson duyulan: " + sd + "\nduyduğu son cümleler:" + (g.length() == 0 ? " -" : g);
@@ -228,6 +288,7 @@ public final class Asistan {
 		if (!calisiyor) { neden = "arabaya bağlı değil"; return; }
 		if (mesgul || (uyandirma != null)) return;
 		if (!acik(c)) { neden = "ayarlardan kapalı"; return; }
+		if (!kelimeAcik(c)) { neden = "bas-konuş (🎤 ya da direksiyon tuşuyla çağrılır)"; return; }
 		if (!CevrimdisiSes.hazir(c)) {
 			neden = "ses modeli yok (indiriliyor)";
 			CevrimdisiSes.indir(c);
@@ -343,8 +404,9 @@ public final class Asistan {
 			isle(c, hazirKomut);
 			return;
 		}
-		soyle(c, "Efendim?");
-		// "Efendim" bitince dinle (konuşmayı mikrofon duymasın). İnternet varsa Google'ın Türkçe tanıması
+		String kar = karsilama();
+		soyle(c, kar);
+		// karşılama bitince dinle (konuşmayı mikrofon duymasın). İnternet varsa Google'ın Türkçe tanıması
 		// (uzun komutları çok daha doğru anlar), yoksa çevrimdışı model.
 		ANA.postDelayed(() -> komutDinle(c, new CevrimdisiSes.Dinleyici() {
 			@Override
@@ -360,7 +422,7 @@ public final class Asistan {
 				}
 				isle(c, metin);
 			}
-		}), 1100);
+		}), 500 + kar.length() * 60L);
 	}
 
 	private static void bitti(Context c, long gecikme) {
@@ -377,7 +439,7 @@ public final class Asistan {
 		if (k.matches("^(bunu )?hatırla[:,]? .+") || k.matches("^.+ (olduğunu )?hatırla$")) {
 			String not = k.replaceFirst("^(bunu )?hatırla[:,]? ", "").replaceFirst(" (olduğunu )?hatırla$", "").trim();
 			hafizaEkle(c, not);
-			soyle(c, "Tamam, hatırlayacağım: " + not);
+			soyle(c, sec("hatirla", "Tamam, hatırlayacağım: ", "Not ettim: ", "Aklımda: ") + not);
 			bitti(c, 3000);
 			return;
 		}
@@ -405,9 +467,18 @@ public final class Asistan {
 			return;
 		}
 		if (k.matches("^(tamam|teşekkürler|teşekkür ederim|sağ ol|sağol|vazgeç|iptal|boş ver|sus)$")) {
-			soyle(c, k.startsWith("teşekkür") || k.startsWith("sağ") ? "Rica ederim." : "Tamam.");
+			soyle(c, k.startsWith("teşekkür") || k.startsWith("sağ")
+					? sec("rica", "Rica ederim.", "Ne demek.", "Her zaman.", "Ne zaman istersen.")
+					: sec("tamam", "Tamam.", "Peki.", "Anlaşıldı."));
 			bitti(c, 1500);
 			return;
+		}
+		if (k.matches(".*\\b(bana )?(bir şey|bişey|bir şarkı|şarkı|müzik|bir şeyler|birşey) öner.*") || k.matches(".*ne dinleyeyim.*")
+				|| k.matches("^(sen seç|canım sıkıldı|bir şey aç|bişey aç|müzik aç|şarkı aç)$")) {
+			if (oner(c)) {
+				bitti(c, 4000);
+				return;
+			}
 		}
 		java.util.function.Predicate<String> ki = komutIsleyici;
 		boolean anlasildi = false;
@@ -423,7 +494,8 @@ public final class Asistan {
 			return;
 		}
 		if (anahtar(c).isEmpty()) {
-			soyle(c, "Bunu anlayamadım. Yapay zekâ anahtarı girersen bilmediğim soruları da cevaplayabilirim.");
+			soyle(c, sec("anlamadim", "Bunu anlayamadım.", "Kusura bakma, anlayamadım.", "Bunu bilmiyorum.", "Tam anlayamadım, bir daha söyler misin?")
+					+ (RASTGELE.nextInt(3) == 0 ? " Yapay zekâ anahtarı girersen bilmediğim soruları da cevaplayabilirim." : ""));
 			bitti(c, 5000);
 			return;
 		}
@@ -431,6 +503,42 @@ public final class Asistan {
 			soyle(c, (cevap != null) ? cevap : hata);
 			bitti(c, 2000 + Math.min(20000, ((cevap != null) ? cevap.length() : 30) * 70L));
 		});
+	}
+
+	/**
+	 * "Bana bir şey öner": YouTube'da izlediklerinden (son çalan hariç, son izlenenlere ağırlık vererek)
+	 * birini, yoksa radyoyu açar.
+	 */
+	private static boolean oner(Context c) {
+		JSONArray g = YtKaynak.gecmis(c);
+		java.util.function.Consumer<JSONObject> o = YtKaynak.oynatici;
+		if ((o != null) && (g.length() >= 2)) {
+			int n = Math.min(g.length(), 30);
+			// 1..n-1 arası; küçük sıralar (yakın zamanda izlenen) daha olası
+			int i = 1 + (int) (Math.pow(RASTGELE.nextDouble(), 1.6) * (n - 1));
+			JSONObject v = g.optJSONObject(Math.min(i, n - 1));
+			if (v != null) {
+				String ad = v.optString("ad", "").replaceAll("\\s*[\\(\\[].*?[\\)\\]]", "").trim();
+				if (ad.length() > 60) ad = ad.substring(0, 60);
+				int s = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+				String on = (s >= 22 || s < 5) ? sec("oner", "Gece için güzel bir parça: ", "Şunu açayım: ", "Bunu seversin: ")
+						: sec("oner", "Bunu seversin: ", "Şunu açıyorum: ", "Senin için seçtim: ", "Şuna ne dersin: ");
+				soyle(c, on + ad);
+				ANA.postDelayed(() -> o.accept(v), 1800);
+				android.util.Log.w("AracTani", "asistan oneri: " + ad);
+				return true;
+			}
+		}
+		java.util.function.Predicate<String> ki = komutIsleyici;
+		if (ki != null) {
+			soyle(c, sec("oner_radyo", "Radyoyu açıyorum.", "Biraz radyo dinleyelim."));
+			try {
+				return ki.test("radyo aç");
+			} catch (Throwable e) {
+				return false;
+			}
+		}
+		return false;
 	}
 
 	/* ---------------- yapay zekâ (Gemini) ---------------- */
@@ -558,6 +666,31 @@ public final class Asistan {
 		prefs(c).edit().remove("hafiza").apply();
 	}
 
+	/* ---------------- konuşma çeşitliliği ---------------- */
+
+	private static final java.util.Map<String, String> SON_SECILEN = new java.util.HashMap<>();
+	private static final java.util.Random RASTGELE = new java.util.Random();
+
+	/** Seçeneklerden birini seçer; aynı gruptan bir önceki cümleyi tekrarlamaz. */
+	static String sec(String grup, String... secenekler) {
+		if (secenekler.length == 1) return secenekler[0];
+		String son = SON_SECILEN.get(grup), x;
+		do {
+			x = secenekler[RASTGELE.nextInt(secenekler.length)];
+		} while (x.equals(son));
+		SON_SECILEN.put(grup, x);
+		return x;
+	}
+
+	/** Uyanınca kısa karşılama: sabah, öğle, akşam, gece ayrı; her seferinde farklı. */
+	static String karsilama() {
+		int s = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+		if ((s >= 5) && (s < 11)) return sec("karsilama", "Günaydın, buyur.", "Efendim?", "Dinliyorum.", "Günaydın, seni dinliyorum.", "Buyur.");
+		if ((s >= 11) && (s < 17)) return sec("karsilama", "Efendim?", "Buyur.", "Dinliyorum.", "Söyle bakalım.", "Evet?");
+		if ((s >= 17) && (s < 22)) return sec("karsilama", "İyi akşamlar, buyur.", "Efendim?", "Dinliyorum.", "Buyur.", "Söyle.");
+		return sec("karsilama", "Efendim?", "Buyur, gece yolculuğu.", "Dinliyorum.", "Söyle, buradayım.", "Buyur.");
+	}
+
 	/* ---------------- yardımcılar ---------------- */
 
 	private static void soyle(Context c, String t) {
@@ -583,7 +716,7 @@ public final class Asistan {
 	/** Ayarlar sayfası için durum. */
 	public static String durum(Context c) {
 		try {
-			return new JSONObject().put("acik", acik(c)).put("ad", ad(c)).put("anahtarVar", !anahtar(c).isEmpty())
+			return new JSONObject().put("acik", acik(c)).put("ad", ad(c)).put("kelime", kelimeAcik(c)).put("tus", tusModu(c)).put("dogal", DogalSes.acik(c)).put("dogalDurum", DogalSes.durum(c)).put("anahtarVar", !anahtar(c).isEmpty())
 					.put("model", prefs(c).getString("model", "")).put("sesModeli", CevrimdisiSes.durum(c))
 					.put("dinliyor", uyandirma != null).put("arabada", calisiyor)
 					.put("mikrofon", c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
@@ -599,6 +732,9 @@ public final class Asistan {
 			SharedPreferences.Editor e = prefs(c).edit();
 			if (o.has("acik")) e.putBoolean("acik", o.getBoolean("acik"));
 			if (o.has("ad")) e.putString("ad", o.getString("ad").trim());
+			if (o.has("kelime")) e.putBoolean("kelime", o.getBoolean("kelime"));
+			if (o.has("dogal")) e.putBoolean("dogal", o.getBoolean("dogal"));
+			if (o.has("tus")) e.putString("tus", o.getString("tus"));
 			if (o.has("anahtar")) e.putString("anahtar", o.getString("anahtar").trim());
 			if (o.has("model")) e.putString("model", o.getString("model").trim());
 			e.apply();

@@ -741,8 +741,8 @@ class AracKopru {
 			switch (k) {
 				case "oynat" -> cb.onPlay();
 				case "duraklat" -> cb.onPause();
-				case "sonraki" -> cb.onSkipToNext();
-				case "onceki" -> cb.onSkipToPrevious();
+				case "sonraki" -> { me.aap.fermata.auto.Asistan.ekranTusu = true; try { cb.onSkipToNext(); } finally { me.aap.fermata.auto.Asistan.ekranTusu = false; } }
+				case "onceki" -> { me.aap.fermata.auto.Asistan.ekranTusu = true; try { cb.onSkipToPrevious(); } finally { me.aap.fermata.auto.Asistan.ekranTusu = false; } }
 				default -> {
 					// "atla:<ms>" ileri/geri sarma, "git:<ms>" belirli yere gitme
 					me.aap.fermata.media.engine.MediaEngine eng = cb.getEngine();

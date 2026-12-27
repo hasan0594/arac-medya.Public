@@ -32,6 +32,8 @@ public final class Konusucu {
 	public static void soyle(Context c, String metin) {
 		if ((metin == null) || metin.isBlank()) return;
 		Context ctx = c.getApplicationContext();
+		// Sık cümleler önceden seslendirilmiş doğal sesle
+		if (DogalSes.cal(ctx, metin)) return;
 		ANA.post(() -> {
 			if (tts == null) {
 				bekleyen = metin;
@@ -80,7 +82,23 @@ public final class Konusucu {
 		android.content.SharedPreferences p = c.getSharedPreferences("arac_asistan", Context.MODE_PRIVATE);
 		tts.setSpeechRate(p.getFloat("hiz", 1f));
 		String ad = p.getString("ses", "");
-		if (ad.isEmpty()) return;
+		if (ad.isEmpty()) {
+			// Ses seçilmemişse telefondaki en kaliteli Türkçe sesi kullan (internet varsa Google'ın internet sesi)
+			try {
+				android.speech.tts.Voice en = null;
+				boolean net = GoogleDinle.olur(c);
+				for (android.speech.tts.Voice v : tts.getVoices()) {
+					if (!"tr".equals(v.getLocale().getLanguage()) || v.getFeatures().contains("notInstalled")) continue;
+					if (v.isNetworkConnectionRequired() && !net) continue;
+					int q = v.getQuality() + (v.isNetworkConnectionRequired() ? 50 : 0);
+					int eq = (en == null) ? -1 : en.getQuality() + (en.isNetworkConnectionRequired() ? 50 : 0);
+					if (q > eq) en = v;
+				}
+				if (en != null) tts.setVoice(en);
+			} catch (Throwable ignore) {
+			}
+			return;
+		}
 		try {
 			for (android.speech.tts.Voice v : tts.getVoices()) {
 				if (v.getName().equals(ad)) {
