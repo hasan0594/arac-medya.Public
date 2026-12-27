@@ -1031,7 +1031,7 @@ public class MainActivityDelegate extends ActivityDelegate
 	 * Araç Medya: Klasörler'e logolu, numarasız "Türk Radyoları" listesini ekler.
 	 * Eski (1.1–1.3) listeyi kaldırır. Liste dosyası günde bir yenilenir.
 	 */
-	private static final PreferenceStore.Pref<java.util.function.BooleanSupplier> RADYO_PREF =
+	private static final PreferenceStore.Pref<me.aap.utils.function.BooleanSupplier> RADYO_PREF =
 			PreferenceStore.Pref.b("arac_medya_turk_radyolari_v4", false);
 
 	/** Sesli "radyo aç" listeyi bulamazsa: Türk Radyoları'nı Klasörler'e yeniden ekler. */
