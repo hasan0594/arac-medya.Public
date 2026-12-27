@@ -40,7 +40,23 @@ public final class AracSesli {
 
 		Matcher y = YT.matcher(c);
 		if (y.matches() && !y.group(1).isBlank()) {
-			harita(a, "sayfa:youtube.html?q=" + android.net.Uri.encode(y.group(1).trim()));
+			String q = y.group(1).trim();
+			android.util.Log.w("AracTani", "sesli: youtube '" + q + "'");
+			// İlk sonucu doğrudan çal; çalınamazsa arama sayfasını aç
+			if (!ytCal(a, q, null)) harita(a, "sayfa:youtube.html?q=" + android.net.Uri.encode(q));
+			return true;
+		}
+		// "radyoyu aç", "radyo aç", "fm aç": son/ilk radyo
+		if (c.matches("^(radyo|radyoyu|radyo aç|radyoyu aç|radyoyu açar mısın|fm aç|fm|radyo dinle|radyo dinleyelim|radyo çal|radyoyu çal)$")) {
+			MediaLib lib = a.getLib();
+			new Thread(() -> {
+				MediaLib.PlayableItem p = KanalBulucu.herhangiRadyo(lib);
+				android.util.Log.w("AracTani", "sesli: radyo -> " + ((p == null) ? "yok" : p.getName()));
+				a.post(() -> {
+					if (p == null) soyle(a, "Radyo listesi henüz hazır değil");
+					else a.getMediaServiceBinder().playItem(p);
+				});
+			}, "AracSesli").start();
 			return true;
 		}
 		if (EVE.matcher(c).matches()) {
@@ -73,9 +89,14 @@ public final class AracSesli {
 			MediaLib lib = a.getLib();
 			new Thread(() -> {
 				MediaLib.PlayableItem p = KanalBulucu.bul(lib, c);
+				String ad = KanalBulucu.temizle(c);
+				android.util.Log.w("AracTani", "sesli: kanal '" + ad + "' -> " + ((p == null) ? "yok" : p.getName()));
 				a.post(() -> {
 					if (p == null) {
-						soyle(a, "\"" + KanalBulucu.temizle(c) + "\" bulunamadı");
+						// Listede yoksa YouTube'da dene (ör. "Dream Türk", bir şarkı adı)
+						if ((ad.length() >= 3) && (KanalBulucu.tur(c) != KanalBulucu.RADYO)
+								&& ytCal(a, ad, "Listede yok, YouTube'da açıyorum")) return;
+						soyle(a, "\"" + ad + "\" bulunamadı");
 						return;
 					}
 					if (KanalBulucu.videoMu(p)) a.getBody().playItem(p);
@@ -87,6 +108,28 @@ public final class AracSesli {
 			return !c.matches("^(youtube|tv|televizyon|tarayıcı|klasörler|favoriler|çalma listeleri)( aç)?$");
 		}
 		return false;
+	}
+
+	/** YouTube'da arayıp ilk sonucu Araç Medya oynatıcısında çalar. Oynatıcı yoksa false. */
+	private static boolean ytCal(MainActivityDelegate a, String q, String once) {
+		Consumer<org.json.JSONObject> o = YtKaynak.oynatici;
+		if (o == null) return false;
+		if (once != null) soyle(a, once);
+		new Thread(() -> {
+			try {
+				org.json.JSONArray r = YtKaynak.ara(q);
+				org.json.JSONObject v = (r.length() > 0) ? r.getJSONObject(0) : null;
+				android.util.Log.w("AracTani", "sesli: youtube sonuc -> " + ((v == null) ? "yok" : v.optString("ad")));
+				a.post(() -> {
+					if (v == null) soyle(a, "YouTube'da \"" + q + "\" bulunamadı");
+					else o.accept(v);
+				});
+			} catch (Throwable e) {
+				android.util.Log.w("AracTani", "sesli: youtube arama hatasi " + e);
+				a.post(() -> soyle(a, "YouTube'a ulaşılamadı"));
+			}
+		}, "AracSesliYt").start();
+		return true;
 	}
 
 	private static void harita(MainActivityDelegate a, String komut) {

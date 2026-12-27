@@ -102,6 +102,18 @@ public final class KanalBulucu {
 		return (en == null) ? null : new Object[]{en, enPuan};
 	}
 
+	/** "Radyoyu aç": Power FM varsa o, yoksa listedeki ilk radyo. Arka planda çağrılmalı. */
+	@Nullable
+	public static MediaLib.PlayableItem herhangiRadyo(MediaLib lib) {
+		MediaLib.PlayableItem ilk = null;
+		for (MediaLib.PlayableItem p : liste(lib)) {
+			if (videoMu(p)) continue;
+			if (ilk == null) ilk = p;
+			if (norm(p.getName()).contains("power fm")) return p;
+		}
+		return ilk;
+	}
+
 	/** Uzantısız M3U yayınları (radyolar) Fermata'da video sayılır; biz onları ses sayarız. */
 	public static boolean videoMu(MediaLib.PlayableItem i) {
 		if ((i == null) || !i.isVideo()) return false;
