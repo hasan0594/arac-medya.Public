@@ -196,7 +196,7 @@ public final class Asistan {
 		synchronized (DUYULANLAR) {
 			for (String x : DUYULANLAR) g.append("\n  · ").append(x);
 		}
-		return "açık=" + acik(c) + " ad=" + ad(c) + " adlaUyanma=" + kelimeAcik(c) + " tuş=" + tusModu(c) + " doğalSes=" + DogalSes.durum(c) + " arabada=" + calisiyor + " durum=" + d
+		return "açık=" + acik(c) + " ad=" + ad(c) + " adlaUyanma=" + kelimeAcik(c) + " tuş=" + tusModu(c) + " doğalSes=" + DogalSes.durum(c) + "\ntelefon sesi: " + Konusucu.secili + " · Türkçe sesler: " + Konusucu.sesler(c) + " arabada=" + calisiyor + " durum=" + d
 				+ " sesModeli=" + CevrimdisiSes.durum(c)
 				+ " mikrofonİzni=" + (c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
 				+ " hata=" + hataSay + " önem=" + onem + "\nson duyulan: " + sd + "\nduyduğu son cümleler:" + (g.length() == 0 ? " -" : g);

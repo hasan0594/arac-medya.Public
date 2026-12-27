@@ -110,6 +110,10 @@ public final class Konusucu {
 		if (tts == null) return;
 		android.content.SharedPreferences p = c.getSharedPreferences("arac_asistan", Context.MODE_PRIVATE);
 		tts.setSpeechRate(p.getFloat("hiz", 1f));
+		// Doğal ses (Hale, kadın) açıksa telefon sesi de kadın olsun: eski seçimi bir kez sıfırla
+		if (DogalSes.acik(c) && !p.getBoolean("kadinSesGecis1", false)) {
+			p.edit().putBoolean("kadinSesGecis1", true).remove("ses").apply();
+		}
 		String ad = p.getString("ses", "");
 		if (ad.isEmpty()) {
 			// Ses seçilmemişse telefondaki en kaliteli Türkçe sesi kullan (internet varsa Google'ın internet sesi)
@@ -119,11 +123,13 @@ public final class Konusucu {
 				for (android.speech.tts.Voice v : tts.getVoices()) {
 					if (!"tr".equals(v.getLocale().getLanguage()) || v.getFeatures().contains("notInstalled")) continue;
 					if (v.isNetworkConnectionRequired() && !net) continue;
-					int q = v.getQuality() + (v.isNetworkConnectionRequired() ? 50 : 0);
-					int eq = (en == null) ? -1 : en.getQuality() + (en.isNetworkConnectionRequired() ? 50 : 0);
+					int q = puan(v), eq = (en == null) ? Integer.MIN_VALUE : puan(en);
 					if (q > eq) en = v;
 				}
-				if (en != null) tts.setVoice(en);
+				if (en != null) {
+					tts.setVoice(en);
+					secili = en.getName();
+				}
 			} catch (Throwable ignore) {
 			}
 			return;
@@ -132,11 +138,30 @@ public final class Konusucu {
 			for (android.speech.tts.Voice v : tts.getVoices()) {
 				if (v.getName().equals(ad)) {
 					tts.setVoice(v);
+					secili = v.getName() + " (elle)";
 					return;
 				}
 			}
 		} catch (Throwable ignore) {
 		}
+	}
+
+	/**
+	 * Ses seçme puanı: kadın sesi (doğal ses Hale ile aynı olsun diye) en önemli, sonra kalite, sonra
+	 * internet sesi. Android sesin cinsiyetini söylemez; motorların ad kalıplarından anlaşılır
+	 * (Samsung: ...f00 / ...m00, Google: cfs, efu, ama kadın; mfm, tmc erkek).
+	 */
+	/** Tanı için: kullanılan telefon sesi. */
+	public static volatile String secili = "-";
+
+	private static int puan(android.speech.tts.Voice v) {
+		String n = v.getName().toLowerCase(java.util.Locale.ROOT);
+		int p = v.getQuality() + (v.isNetworkConnectionRequired() ? 50 : 0);
+		boolean kadin = n.matches(".*(f0\\d|female|kadin|-cfs-|-efu-|-ama-|smtf).*");
+		boolean erkek = n.matches(".*(m0\\d|\\bmale|erkek|-mfm-|-tmc-|smtm).*") && !n.contains("female");
+		if (kadin) p += 1000;
+		if (erkek) p -= 1000;
+		return p;
 	}
 
 	/** Telefondaki Türkçe sesler (ad listesi). Motor hazır değilse boş döner ve hazırlamaya başlar. */
