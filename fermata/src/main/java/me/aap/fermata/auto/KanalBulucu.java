@@ -96,8 +96,8 @@ public final class KanalBulucu {
 			boolean video = videoMu(p);
 			if ((tur == RADYO) && video) continue;
 			if ((tur == TV) && !video) continue;
-			String ad = ((adlar != null) && (adlar.size() == l.size())) ? adlar.get(i) : norm(p.getName());
-			double s = puan(q, ad);
+			String pad = ((adlar != null) && (adlar.size() == l.size())) ? adlar.get(i) : norm(p.getName());
+			double s = puan(q, pad);
 			if (s > enPuan) {
 				enPuan = s;
 				en = p;
