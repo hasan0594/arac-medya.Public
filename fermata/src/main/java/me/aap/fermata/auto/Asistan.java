@@ -43,6 +43,8 @@ public final class Asistan {
 
 	/** Uygulamanın bilinen komutu işleyen kısmı (MainActivityDelegate.sesliKomutIsle). true: anlaşıldı. */
 	public static volatile java.util.function.Predicate<String> komutIsleyici;
+	/** komutIsleyici araba ekranından mı geldi (telefon ekranı onu ezmesin). */
+	public static volatile boolean arabaIsleyici;
 
 	private Asistan() {
 	}

@@ -246,7 +246,13 @@ public class MainActivityDelegate extends ActivityDelegate
 		init();
 		hazirRadyolariEkle();
 		// Araç Medya sesli asistanı: bilinen komutları uygulama işlesin
-		if (isCarActivity()) me.aap.fermata.auto.Asistan.komutIsleyici = this::sesliKomutIsle;
+		// (araba ekranı öncelikli; araba yokken telefondaki ekran da işler, ör. ayarlardaki "Dinle" denemesi)
+		if (isCarActivity()) {
+			me.aap.fermata.auto.Asistan.komutIsleyici = this::sesliKomutIsle;
+			me.aap.fermata.auto.Asistan.arabaIsleyici = true;
+		} else if ((me.aap.fermata.auto.Asistan.komutIsleyici == null) || !me.aap.fermata.auto.Asistan.arabaIsleyici) {
+			me.aap.fermata.auto.Asistan.komutIsleyici = this::sesliKomutIsle;
+		}
 
 		for (FermataAddon addon : AddonManager.get().getAddons()) {
 			if (addon instanceof FermataActivityAddon)
