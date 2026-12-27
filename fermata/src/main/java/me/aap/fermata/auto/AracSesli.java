@@ -24,6 +24,10 @@ public final class AracSesli {
 	public static volatile String bekleyen;
 
 	private static final Pattern YT = Pattern.compile("^(?:youtube'?(?:da|ta|dan|den)?|yutup'?(?:ta|da)?) (.+?)(?: (?:ara|aç|izle|bul|çal|oynat|dinle))?$");
+	/* "Melike Şahin YouTube", "Melike Şahin'i YouTube'da aç", "Tarkan YouTube'dan çal" */
+	private static final Pattern YT_SON = Pattern.compile("^(.+?)(?:'y?[ıiuü])? (?:youtube|yutup)'?(?:da|ta|dan|den|tan|ten)?(?: (?:ara|aç|izle|bul|çal|oynat|dinle|aç bakalım))?$");
+	/* "YouTube aç", "YouTube'u aç": arama değil, YouTube sayfası */
+	private static final Pattern YT_BOS = Pattern.compile("^(?:aç|açar mısın|aç bakalım|izle|ara|bul|çal|oynat|dinle|açılsın)$");
 	private static final Pattern EVE = Pattern.compile("^(eve|evime|ev) (götür|git|gidelim|dön|dönelim|yol tarifi|rota)$");
 	private static final Pattern YAKIN = Pattern.compile("^(?:en )?yakın(?:daki)? (.+?)(?: (?:nerede|bul|göster|ara|neresi|var mı))?$");
 	private static final Pattern GOTUR = Pattern.compile("^(.+?) (götür|git|gidelim|yol tarifi|rota|rota oluştur|navigasyon|yol tarifi ver)$");
@@ -39,7 +43,13 @@ public final class AracSesli {
 		if (c.isEmpty()) return false;
 
 		Matcher y = YT.matcher(c);
-		if (y.matches() && !y.group(1).isBlank()) {
+		boolean ytVar = y.matches() && !y.group(1).isBlank() && !YT_BOS.matcher(y.group(1).trim()).matches()
+				&& !y.group(1).trim().matches("^(u|yu|'u|'yu)( .*)?$");
+		if (!ytVar) {
+			y = YT_SON.matcher(c);
+			ytVar = y.matches() && !y.group(1).isBlank() && !YT_BOS.matcher(y.group(1).trim()).matches();
+		}
+		if (ytVar) {
 			String q = y.group(1).trim();
 			android.util.Log.w("AracTani", "sesli: youtube '" + q + "'");
 			// İlk sonucu doğrudan çal; çalınamazsa arama sayfasını aç
@@ -53,7 +63,11 @@ public final class AracSesli {
 				MediaLib.PlayableItem p = KanalBulucu.herhangiRadyo(lib);
 				android.util.Log.w("AracTani", "sesli: radyo -> " + ((p == null) ? "yok" : p.getName()));
 				a.post(() -> {
-					if (p == null) soyle(a, "Radyo listesi henüz hazır değil");
+					if (p == null) {
+						KanalBulucu.unut();
+						a.radyolariYenidenEkle();
+						soyle(a, "Radyo listesini yeniden yüklüyorum, birazdan tekrar söyle");
+					}
 					else a.getMediaServiceBinder().playItem(p);
 				});
 			}, "AracSesli").start();
@@ -84,6 +98,8 @@ public final class AracSesli {
 			}
 		}
 
+		// Uygulamanın kendi bölümleri ("YouTube aç", "TV aç"): Fermata'nın işleyicisi açar
+		if (c.matches("^(youtube|youtube'u|youtube'a gir|tv|televizyon|tarayıcı|klasörler|favoriler|çalma listeleri)( aç| açar mısın)?$")) return false;
 		// Kanal / radyo: "power fm aç", "kral pop radyosunu çal"
 		if (c.matches(".*\\b(aç|çal|başlat|oynat|dinle|dinlet|izle|koy)$") || c.matches(".*\\b(radyo\\S*|kanal\\S*|fm)\\b.*")) {
 			MediaLib lib = a.getLib();
@@ -105,7 +121,7 @@ public final class AracSesli {
 			}, "AracSesli").start();
 			// Yerel bir şeyi kaçırmamak için: bilinen fermata komutlarını ("dur", "devam") bu noktaya gelmeden
 			// işleyici zaten yakalar; buraya gelen "... aç" komutlarının çoğu kanaldır.
-			return !c.matches("^(youtube|tv|televizyon|tarayıcı|klasörler|favoriler|çalma listeleri)( aç)?$");
+			return !c.matches("^(youtube|youtube'u|youtube'a gir|tv|televizyon|tarayıcı|klasörler|favoriler|çalma listeleri)( aç)?$");
 		}
 		return false;
 	}

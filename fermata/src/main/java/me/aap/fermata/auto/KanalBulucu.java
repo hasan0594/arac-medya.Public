@@ -105,13 +105,40 @@ public final class KanalBulucu {
 	/** "Radyoyu aç": Power FM varsa o, yoksa listedeki ilk radyo. Arka planda çağrılmalı. */
 	@Nullable
 	public static MediaLib.PlayableItem herhangiRadyo(MediaLib lib) {
-		MediaLib.PlayableItem ilk = null;
-		for (MediaLib.PlayableItem p : liste(lib)) {
-			if (videoMu(p)) continue;
-			if (ilk == null) ilk = p;
-			if (norm(p.getName()).contains("power fm")) return p;
+		List<MediaLib.PlayableItem> l = liste(lib);
+		if (radyoYok(l)) {
+			unut(); // radyo listesi önbelleğe alındıktan sonra eklenmiş olabilir
+			l = liste(lib);
 		}
-		return ilk;
+		MediaLib.PlayableItem ilk = null, adli = null;
+		int ses = 0;
+		for (MediaLib.PlayableItem p : l) {
+			String n = norm(p.getName());
+			if (n.contains("power fm") || n.equals("power")) return p;
+			if (!videoMu(p)) {
+				ses++;
+				if (ilk == null) ilk = p;
+			}
+			if ((adli == null) && (n.matches(".*\\b(fm|radyo|radio)\\b.*"))) adli = p;
+		}
+		android.util.Log.w("AracTani", "sesli: radyo arama liste=" + l.size() + " ses=" + ses + " klasorler=" + klasorAdlari(lib));
+		return (ilk != null) ? ilk : adli;
+	}
+
+	private static boolean radyoYok(List<MediaLib.PlayableItem> l) {
+		for (MediaLib.PlayableItem p : l) if (!videoMu(p)) return false;
+		return true;
+	}
+
+	private static String klasorAdlari(MediaLib lib) {
+		try {
+			List<MediaLib.Item> kl = bekle(() -> lib.getFolders().<MediaLib.Item>getUnsortedChildren());
+			StringBuilder sb = new StringBuilder("[");
+			if (kl != null) for (MediaLib.Item i : kl) sb.append(i.getName()).append(", ");
+			return sb.append(']').toString();
+		} catch (Exception ex) {
+			return "? " + ex;
+		}
 	}
 
 	/** Uzantısız M3U yayınları (radyolar) Fermata'da video sayılır; biz onları ses sayarız. */
@@ -133,7 +160,8 @@ public final class KanalBulucu {
 			if (tv != null) topla(tv, out, 0);
 			List<MediaLib.Item> kl = bekle(() -> lib.getFolders().<MediaLib.Item>getUnsortedChildren());
 			if (kl != null) for (MediaLib.Item i : kl) {
-				if (HazirListeler.TURK_RADYOLARI_ADI.equals(i.getName())) topla(i, out, 0);
+				if (HazirListeler.TURK_RADYOLARI_ADI.equals(i.getName()) || norm(i.getName()).contains("radyo")
+						|| norm(i.getName()).contains("radio")) topla(i, out, 0);
 			}
 			topla(lib.getFavorites(), out, 0);
 		} catch (Exception ex) {

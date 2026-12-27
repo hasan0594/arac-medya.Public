@@ -45,6 +45,36 @@ class AracKopru {
 			java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 	private final java.util.concurrent.atomic.AtomicBoolean yerel = new java.util.concurrent.atomic.AtomicBoolean(true);
 
+	/* Açık tüm köprüler; sesli komut / paylaşım videoyu araba ekranındakine (yoksa en yenisine) gönderir. */
+	private static final java.util.List<java.lang.ref.WeakReference<AracKopru>> HEPSI = new java.util.ArrayList<>();
+	private static final java.util.function.Consumer<JSONObject> OYNATICI = v -> {
+		AracKopru k = null;
+		int enIyi = -1;
+		synchronized (HEPSI) {
+			for (java.lang.ref.WeakReference<AracKopru> r : HEPSI) {
+				AracKopru b = r.get();
+				if ((b == null) || !b.yerel.get()) continue;
+				int puan = (arabada(b.ctx) ? 2 : 0) + (b.web.isAttachedToWindow() ? 1 : 0);
+				if (puan >= enIyi) {
+					enIyi = puan;
+					k = b;
+				}
+			}
+		}
+		android.util.Log.w("AracTani", "yt oynatici: " + ((k == null) ? "yok" : (enIyi >= 2) ? "araba" : "telefon")
+				+ " -> " + v.optString("ad"));
+		if (k != null) k.ytCalIc(v.toString(), null);
+	};
+
+	private static boolean arabada(Context c) {
+		for (int i = 0; (c != null) && (i < 8); i++) {
+			if (c instanceof me.aap.fermata.ui.activity.FermataActivity f) return f.isCarActivity();
+			if (!(c instanceof android.content.ContextWrapper w)) break;
+			c = w.getBaseContext();
+		}
+		return false;
+	}
+
 	static boolean yerelAdres(String u) {
 		return (u != null) && u.startsWith("https://appassets.androidplatform.net/");
 	}
@@ -71,13 +101,13 @@ class AracKopru {
 				if (w != null) w.post(() -> w.evaluateJavascript("window.aracKlavye&&aracKlavye.ac('gizli')", null));
 			};
 		}
-		java.lang.ref.WeakReference<AracKopru> ben = new java.lang.ref.WeakReference<>(this);
-		me.aap.fermata.auto.YtKaynak.oynatici = (v) -> {
-			AracKopru k = ben.get();
-			if (k != null) k.ytCal(v.toString(), null);
-		};
 		this.ctx = ctx;
 		this.web = web;
+		synchronized (HEPSI) {
+			HEPSI.removeIf(r -> r.get() == null);
+			HEPSI.add(new java.lang.ref.WeakReference<>(this));
+		}
+		me.aap.fermata.auto.YtKaynak.oynatici = OYNATICI;
 		ArkaKoltuk.ayaraGore(ctx);
 	}
 
@@ -238,6 +268,10 @@ class AracKopru {
 	@JavascriptInterface
 	public void ytCal(String videoJson, String cb) {
 		if (!izin()) return;
+		ytCalIc(videoJson, cb);
+	}
+
+	void ytCalIc(String videoJson, String cb) {
 		new Thread(() -> {
 			try {
 				JSONObject v = new JSONObject(videoJson);
@@ -245,6 +279,7 @@ class AracKopru {
 				me.aap.fermata.auto.YtKaynak.gecmiseEkle(ctx, v);
 				App.get().run(() -> MainActivityDelegate.getActivityDelegate(ctx).onSuccess(a -> ytListe(a).onCompletion((m, err) -> {
 					if (m == null) {
+						android.util.Log.w("AracTani", "yt cal: liste acilamadi " + err);
 						cevap(cb, "{\"hata\":\"YouTube listesi açılamadı\"}");
 						return;
 					}
@@ -257,15 +292,18 @@ class AracKopru {
 							}
 						}
 						if (p == null) {
+							android.util.Log.w("AracTani", "yt cal: video listeye eklenemedi");
 							cevap(cb, "{\"hata\":\"Video listeye eklenemedi\"}");
 							return;
 						}
 						cevap(cb, "{\"tamam\":true}");
+						android.util.Log.w("AracTani", "yt cal: oynatiliyor (araba=" + a.isCarActivity() + ")");
 						a.getBody().playItem(p);
 					});
 				})));
 			} catch (Throwable err) {
 				Log.e(err, "YouTube videosu acilamadi");
+				android.util.Log.w("AracTani", "yt cal hata: " + err);
 				cevap(cb, hataJson(err));
 			}
 		}, "AracYtCal").start();
