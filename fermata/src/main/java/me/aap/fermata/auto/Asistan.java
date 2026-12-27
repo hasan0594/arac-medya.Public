@@ -83,17 +83,52 @@ public final class Asistan {
 	}
 
 	/** Bir süre sonra yeniden adını dinlemeye başla. */
+	private static final Runnable BASLAT = Asistan::uyandirmaBasla;
+
 	public static void dinlemeyeDon(long gecikme) {
-		ANA.removeCallbacks(Asistan::uyandirmaBasla);
-		ANA.postDelayed(Asistan::uyandirmaBasla, gecikme);
+		ANA.removeCallbacks(BASLAT);
+		ANA.postDelayed(BASLAT, gecikme);
 	}
+
+	/**
+	 * Mikrofon izni "uygulama kullanılırken" türünde: Araç Medya ekranda değilken başlatılan kayıt
+	 * Android tarafından sessize alınır (hiçbir şey duyulmaz). Arabaya bağlanınca uygulama yeniden
+	 * başlatılıp ekran açılmadan dinleme başlarsa asistan sağır kalıyordu. Bu yüzden yalnızca uygulama
+	 * görünürken dinlenir; arka plana geçerse dinleme durur, ekran gelince yeniden başlar.
+	 */
+	private static volatile int onem;
+
+	static boolean onde() {
+		try {
+			android.app.ActivityManager.RunningAppProcessInfo i = new android.app.ActivityManager.RunningAppProcessInfo();
+			android.app.ActivityManager.getMyMemoryState(i);
+			onem = i.importance;
+			return i.importance <= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE;
+		} catch (Throwable e) {
+			return true;
+		}
+	}
+
+	private static final Runnable BEKCI = new Runnable() {
+		@Override
+		public void run() {
+			if (uyandirma == null) return;
+			if (!onde()) {
+				neden = "Araç Medya arka planda (ekrana gelince dinler)";
+				uyandirmaDurdur();
+				dinlemeyeDon(3000);
+				return;
+			}
+			ANA.postDelayed(this, 20000);
+		}
+	};
 
 	/** Tanı için: asistan neden dinlemiyor, en son ne duydu. */
 	private static volatile String neden = "başlamadı", sonDuyulan = "";
-	private static volatile long sonDuyulanZaman;
+	private static volatile long sonDuyulanZaman, baslamaZaman;
 
 	public static String tani(Context c) {
-		String d = (uyandirma != null) ? "dinliyor" : neden;
+		String d = (uyandirma != null) ? ("dinliyor (" + ((System.currentTimeMillis() - baslamaZaman) / 1000) + " sn)") : neden;
 		String sd = sonDuyulan.isEmpty() ? "-" : sonDuyulan + " (" + ((System.currentTimeMillis() - sonDuyulanZaman) / 1000) + " sn önce)";
 		StringBuilder g = new StringBuilder();
 		synchronized (DUYULANLAR) {
@@ -102,7 +137,7 @@ public final class Asistan {
 		return "açık=" + acik(c) + " ad=" + ad(c) + " arabada=" + calisiyor + " durum=" + d
 				+ " sesModeli=" + CevrimdisiSes.durum(c)
 				+ " mikrofonİzni=" + (c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
-				+ " hata=" + hataSay + "\nson duyulan: " + sd + "\nduyduğu son cümleler:" + (g.length() == 0 ? " -" : g);
+				+ " hata=" + hataSay + " önem=" + onem + "\nson duyulan: " + sd + "\nduyduğu son cümleler:" + (g.length() == 0 ? " -" : g);
 	}
 
 	/** Tanı için duyulan son cümleler (saatleriyle). */
@@ -200,6 +235,11 @@ public final class Asistan {
 			return;
 		}
 		if (c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { neden = "mikrofon izni yok"; return; }
+		if (!onde()) {
+			neden = "Araç Medya arka planda (ekrana gelince dinler)";
+			dinlemeyeDon(3000);
+			return;
+		}
 		new Thread(() -> {
 			CevrimdisiSes.kapanmayiBekle();
 			try {
@@ -213,6 +253,9 @@ public final class Asistan {
 					try {
 						SpeechService s = new SpeechService(r, 16000f);
 						uyandirma = s;
+						baslamaZaman = System.currentTimeMillis();
+						ANA.removeCallbacks(BEKCI);
+						ANA.postDelayed(BEKCI, 20000);
 						String ad = sade(ad(c));
 						s.startListening(new RecognitionListener() {
 							boolean oldu;
