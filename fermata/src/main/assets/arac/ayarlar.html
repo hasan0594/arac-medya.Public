@@ -58,6 +58,7 @@
       <div class="satir"><div class="y"><p class="b">Açılış sesi</p><p class="a">Logo gelirken kısa efekt sesi</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Açılış sesi" data-y="acilisSes"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Kartları kullanıma göre sırala</p><p class="a">En çok açtığın kartlar ana ekranda başa gelir (elle düzenlersen senin sıran geçerli)</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Akıllı sıralama" data-y="akilliSira" id="akilliAnahtar"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Park sineması</p><p class="a">Araba giderken TV görüntüsü kapanır, ses devam eder</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Park sineması" data-y="parkSinema"><span></span></button></div>
+      <div class="satir" style="flex-wrap:wrap"><div class="y"><p class="b">Kadran görünümü</p><p class="a">Gösterge ve oynatıcıdaki hız kadranı. Kadrana dokunarak da sıradakine geçebilirsin</p></div><div class="seg" id="kadranStil"><button type="button" data-d="neon">Neon</button><button type="button" data-d="klasik">Klasik</button><button type="button" data-d="spor">Spor</button><button type="button" data-d="dijital">Dijital</button></div></div>
       <div class="satir"><div class="y"><p class="b">Kadranda harita</p><p class="a">Hız göstergesinin arkasında bulunduğun yeri gösteren hareketli harita</p></div><button class="anahtar" type="button" role="switch" aria-checked="true" aria-label="Kadranda harita" data-y="kadranHarita"><span></span></button></div>
       <div class="satir"><div class="y"><p class="b">Sürüş ekranı</p><p class="a">Araba giderken "sadece ses" ekranında ne görünsün</p></div>
         <div class="seg" id="surusEkran"><button type="button" data-d="gosterge">Gösterge</button><button type="button" data-d="sade">Sade</button></div></div>
@@ -302,7 +303,7 @@ document.getElementById("yYukle").onclick = () => {
 /* Mola gibi: ayarlar kategorilere ayrılır */
 (function () {
   const GRUPLAR = [
-    ["Görünüm", "Tema, açılış animasyonu ve karşılama", "🎨", "#4f7cff", ["Görünüm", "Gece teması", "Açılış animasyonu", "Açılış sesi", "Sabah selamı", "Renk ve desen", "Kadranda harita"]],
+    ["Görünüm", "Tema, açılış animasyonu ve karşılama", "🎨", "#4f7cff", ["Görünüm", "Gece teması", "Açılış animasyonu", "Açılış sesi", "Sabah selamı", "Renk ve desen", "Kadran görünümü", "Kadranda harita"]],
     ["Ses ve video", "Önizleme, park sineması, arka koltuk", "🎬", "#8a5cf6", ["Canlı önizleme", "Park sineması", "Sürüş ekranı", "Görüntü geri gelsin", "Arka koltuk ekranı", "Kaldığı yerden başlat", "Gelişmiş ayarlar"]],
     ["YouTube", "Kalite, hız, sonraki video, reklamsız", "▶️", "#ff3b3b", ["Video kalitesi", "Oynatma hızı", "Bitince sonraki video", "Reklamsız oynatma"]],
     ["Ana ekran", "Kartlar, favoriler, TV ve radyo listeleri", "🏠", "#f0a020", ["Kartları kullanıma göre sırala", "Favoriler", "IPTV listem", "Türk Radyoları"]],
@@ -522,6 +523,14 @@ document.getElementById("syDugme").onclick = () => {
   const bak = () => { const t = K.adbDurum ? K.adbDurum() : ""; if (t) d.textContent = t; if (++n < 30 && !/✓|Olmadı|kapalı|başlamadı/.test(t)) setTimeout(bak, 1000); };
   if (r.port) setTimeout(bak, 800);
 };
+</script>
+<script>
+/* Kadran görünümü (Gösterge ve oynatıcı) */
+(function () {
+  const g = () => document.querySelectorAll("#kadranStil button").forEach((b) => b.classList.toggle("secili", b.dataset.d === depoOku("kadranStil", "neon")));
+  document.querySelectorAll("#kadranStil button").forEach((b) => b.onclick = () => { depoYaz("kadranStil", b.dataset.d); g(); });
+  g();
+})();
 </script>
 </body>
 </html>
