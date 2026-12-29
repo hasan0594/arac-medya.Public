@@ -234,7 +234,8 @@
     // Varış
     if ([4, 5, 6].includes(a.type) && kalan < 35) { bitir(true); return; }
     // Kamera
-    if (harita && takip && Date.now() > takipZaman) {
+    // Harita gizliyken (başka sekme) kamera oynatılmaz: sıfır boyutlu haritada kamera bozulup boş kalıyordu
+    if (harita && takip && Date.now() > takipZaman && harita.getContainer().offsetWidth > 0) {
       harita.easeTo({ center: [k.lon, k.lat], zoom: hiz > 22 ? 15.5 : 16.5, pitch: 50, bearing: k.yon != null ? k.yon : harita.getBearing(), duration: 900 });
     }
   }

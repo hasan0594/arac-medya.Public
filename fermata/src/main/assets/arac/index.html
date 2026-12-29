@@ -21,6 +21,8 @@ main{flex:1;position:relative;overflow:hidden}
 section{position:absolute;inset:0;overflow-y:auto;padding:14px;display:none}
 section.acik{display:block}
 #harita{padding:0}
+/* Harita sekmesi gizlenince boyutu sıfırlanmasın (MapLibre boş kalıyordu): görünmez ama yerinde */
+#harita:not(.acik){display:block;visibility:hidden;pointer-events:none;z-index:-1}
 #map{position:absolute;inset:0;background:#f8f4f0}body.gece #map{background:#45516E}
 .kart{background:var(--kart);border-radius:18px;padding:16px;margin-bottom:12px}
 .satir{display:flex;align-items:center;gap:12px}
@@ -184,10 +186,21 @@ const wazeTarifi = (lat, lon) => "https://waze.com/ul?ll=" + lat + "," + lon + "
 document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
   document.querySelectorAll("nav button").forEach((x) => x.classList.toggle("secili", x === b));
   document.querySelectorAll("section").forEach((s) => s.classList.toggle("acik", s.id === b.dataset.s));
-  if (b.dataset.s === "harita" && harita) setTimeout(() => harita.resize(), 30);
-  if (b.dataset.s === "harita" && harita) harita.resize();
+  if (b.dataset.s === "harita" && harita) { harita.resize(); setTimeout(haritaToparla, 30); }
   if (b.dataset.s === "hava") havaGetir();
 });
+
+/* Harita sekmesine dönünce: boyutu yenile, kamera bozulduysa (NaN / aşırı yakın) konuma yeniden oturt */
+function haritaToparla() {
+  if (!harita) return;
+  harita.resize();
+  const c = harita.getCenter(), z = harita.getZoom();
+  const bozuk = !c || !isFinite(c.lng) || !isFinite(c.lat) || !isFinite(z) || z > 19.5;
+  const navda = document.body.classList.contains("navda");
+  if (konum && (bozuk || navda)) harita.jumpTo({ center: [konum.lon, konum.lat], zoom: navda ? 16.5 : 15, pitch: navda ? 50 : 0 });
+  harita.triggerRepaint();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(haritaToparla, 100); });
 
 // ---------- konum ----------
 let konum = null; // {lat, lon, hiz(m/s), zaman}
