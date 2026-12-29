@@ -146,6 +146,10 @@ body{background:radial-gradient(80% 110% at 50% 120%,#13234A 0%,#070B18 55%,#040
   .ray3{flex-direction:row;height:auto;padding:4px 8px}.ray3 .gezinti{flex-direction:row}
   .g3 .kadran{width:min(86vw,46vh)!important}.g3 .harita{height:260px}.gmetre{width:min(70vw,40vh)}
 }
+.kartHarita{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:inherit;background:#0B1020}
+.harita .navRozet{display:none!important}
+.harita{cursor:auto!important}
+.kartTam{position:absolute;right:8px;top:8px;z-index:4;width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(10,14,24,.82);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center}
 #gecmisPanel{position:fixed;inset:0;background:rgba(3,3,5,.78);display:flex;align-items:center;justify-content:center;z-index:30}
 #gecmisPanel[hidden]{display:none}
 .gp{width:min(560px,94vw);max-height:86vh;background:#121217;border:1px solid #2C2C35;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px}
@@ -242,7 +246,16 @@ body{background:radial-gradient(80% 110% at 50% 120%,#13234A 0%,#070B18 55%,#040
 <script src="ortak.js"></script>
 <script src="kadran.js"></script>
 <script src="harita-arka.js"></script>
-<script>try { arkaHarita(document.getElementById("hKart")).goster(true); } catch (e) {}</script>
+<script>
+/* Kartta bizim Harita sayfası: adres arama ve rota kartın içinde kalır, tam ekrana geçmez */
+(function () {
+  const k = document.getElementById("hKart"), f = document.createElement("iframe");
+  f.src = "index.html?yan=1&kart=1&alt=72"; f.title = "Harita"; f.setAttribute("allow", "geolocation"); f.className = "kartHarita";
+  k.insertBefore(f, k.firstChild);
+  const t = document.createElement("button"); t.type = "button"; t.className = "kartTam"; t.setAttribute("aria-label", "Haritayı tam ekran aç"); t.textContent = "⤢";
+  t.onclick = (e) => { e.stopPropagation(); git("index.html"); }; k.appendChild(t);
+})();
+</script>
 <script>
 const $ = (i) => document.getElementById(i);
 const OLCEK = 180, PARCA = 45;
@@ -451,7 +464,7 @@ calanGuncelle(); setInterval(calanGuncelle, 1000);
 $("onc").onclick = (e) => { e.stopPropagation(); if (K) { K.kontrol("onceki"); setTimeout(calanGuncelle, 500); } };
 $("snr").onclick = (e) => { e.stopPropagation(); if (K) { K.kontrol("sonraki"); setTimeout(calanGuncelle, 500); } };
 document.querySelectorAll(".altbar button[data-git]").forEach((b) => b.onclick = () => git(b.dataset.git));
-$("hKart").onclick = () => git("index.html");
+// Harita kartı artık kendi içinde çalışır (dokunuşlar haritaya gider)
 
 /* ---------- harita kartı: yol tarifi (Harita'da rota açıkken kaydedilen son adım) ---------- */
 function navGoster() {

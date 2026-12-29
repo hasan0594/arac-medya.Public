@@ -14,6 +14,23 @@ body{display:flex;flex-direction:column}
 body.yan nav{display:none}
 body.yan #harita-durum{top:auto;bottom:96px}
 body.yan #nav-ara{width:calc(100% - 24px);top:68px}
+/* Kadran kartı içinde (gösterge düzenleri): küçük alan, hız kadranda zaten var */
+body.kart,body.kart.metal{padding:0!important;margin:0!important;background:transparent!important}
+body.kart main,body.kart.metal main{border-radius:0!important;border:0!important;box-shadow:none!important;margin:0!important}
+body.kart #hiz-rozet{display:none}
+body.kart #nav-ara{top:8px;left:8px;width:calc(100% - 62px)}
+body.kart #nav-giris{height:42px;font-size:15px;padding:0 12px}
+body.kart #nav-kisa{margin-top:5px}body.kart #nav-kisa button{height:34px;font-size:13px;padding:0 10px}
+body.kart #nav-ust{left:8px;top:8px;width:calc(100% - 62px);padding:7px 10px;gap:8px;border-radius:14px}
+body.kart #nav-m{font-size:20px}body.kart #nav-t{font-size:13px}body.kart #nav-ok{font-size:30px;width:34px}
+body.kart #nav-isaret .yn{display:none}
+body.kart #nav-alt{left:8px;right:8px;bottom:calc(var(--kartAlt,0px) + 8px);padding:4px 6px 4px 10px;gap:6px;border-radius:14px}
+body.kart #nav-alt .y{font-size:13px}body.kart #nav-alt .y b{font-size:15px}body.kart #nav-alt button{height:36px;min-width:40px;font-size:14px;padding:0 8px}
+body.kart #harita-dugmeler{bottom:calc(var(--kartAlt,0px) + 10px)}
+body.kart.navda #harita-dugmeler{bottom:calc(var(--kartAlt,0px) + 58px)}
+body.kart #btn-konum{width:42px;height:42px;font-size:18px}
+body.kart #harita-durum{bottom:calc(var(--kartAlt,0px) + 60px)}
+body.kart .maplibregl-ctrl-attrib{font-size:9px}
 nav{display:flex;gap:6px;padding:8px;background:#0F1628;border-bottom:1px solid var(--cizgi);overflow-x:auto}
 nav button{flex:1;min-width:84px;min-height:52px;border:0;border-radius:14px;background:transparent;color:var(--soluk);font-size:17px;font-weight:600}
 nav button.secili{background:var(--kart);color:var(--vurgu)}
@@ -230,6 +247,11 @@ function konumBasla() {
 }
 function durumYaz(t) { if (!t && !harita && !window.maplibregl) t = "Harita yüklenemedi (internet?)"; const d = $("harita-durum"); d.textContent = t; d.style.display = t ? "block" : "none"; }
 
+// Kadran kartı içinde mi (?kart=1, alttaki örtü yüksekliği ?alt=NN)
+(function () {
+  const q = new URLSearchParams(location.search);
+  if (q.get("kart") === "1") { document.body.classList.add("kart"); document.body.style.setProperty("--kartAlt", (+q.get("alt") || 0) + "px"); }
+})();
 // ---------- harita ----------
 let harita = null, benimIsaret = null, ilkOdak = true;
 /* Gündüz açık (liberty), gece koyu mavi (fiord). Eski "dark" stil neredeyse simsiyahtı, yollar seçilmiyordu. */
