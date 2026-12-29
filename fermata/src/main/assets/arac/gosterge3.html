@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Araç Medya</title>
+<script src="duzen.js"></script>
+<link rel="stylesheet" href="ortak.css">
+<link rel="stylesheet" href="kokpit.css">
+<link rel="stylesheet" href="metal.css">
+<style>
+html,body{height:100%;overflow:hidden}
+body>.g{position:relative;z-index:1}
+body{background:radial-gradient(90% 120% at 50% 115%,#2A0707 0%,#050507 60%);color:#F3F1EC;font-family:Inter,system-ui,sans-serif}
+.g{height:100vh;display:flex;flex-direction:column;padding:12px 18px 12px;gap:10px;box-sizing:border-box}
+.ust{display:flex;align-items:center;gap:14px;flex:none}
+.ust .gezinti button{background:#111116;border-color:#2C2C35;color:#fff}
+.ust .saat{font-weight:800;font-size:22px}
+.ust .yon{font-size:13px;font-weight:700;letter-spacing:.08em;color:#9A98A3}
+.ust .gps{margin-left:auto;font-size:13px;color:#9A98A3;display:flex;align-items:center;gap:6px}
+.ust .gps i{width:9px;height:9px;border-radius:50%;background:#F2B65A}
+.ust .gps.iyi i{background:#3DDB8A}
+.olcek{display:none}
+.orta{flex:1;min-height:0;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:stretch}
+.yan{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(86px,auto);gap:10px;align-content:center;min-height:0}
+.kutu{background:linear-gradient(160deg,#1B1B22,#0D0D12);border:1px solid #25252D;border-radius:18px;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;min-height:0;min-width:0}
+.kutu.genis{grid-column:span 2}
+.kutu small{font-size:11px;font-weight:800;letter-spacing:.1em;color:#9A98A3}
+.kutu b{font-size:clamp(22px,5.6vh,34px);font-weight:800;line-height:1.1;white-space:nowrap}
+.kutu b em{font-style:normal;font-size:12px;color:#9A98A3;margin-left:4px;font-weight:600}
+.kadran{position:relative;width:min(42vw,calc(100vh - 86px));aspect-ratio:1;align-self:center}
+.kadran svg{width:100%;height:100%;display:block}
+#hiz{font-weight:900;transition:fill .3s}
+#hiz.asim{fill:#FF5A66}
+#kYay{transition:stroke-dasharray .4s ease}
+#kIbre{transition:transform .4s ease}
+.levha{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);width:13%;aspect-ratio:1;border-radius:50%;background:#fff;border:solid #E53935;border-width:clamp(3px,1.4vh,6px);display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:34px}
+.levha[hidden]{display:none}
+.levha b{color:#111;font-size:clamp(12px,3.6vh,18px);font-weight:900}
+.levha.asim{animation:levhaYan .6s ease-in-out infinite alternate}
+@keyframes levhaYan{to{box-shadow:0 0 0 6px rgba(229,57,53,.45)}}
+.mola{cursor:pointer}
+.mola .s{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mola .s span:last-child{font-size:clamp(16px,4.4vh,24px);font-weight:800;color:#F3F1EC;white-space:nowrap}
+.mola .s span:first-child{font-size:11px;font-weight:800;letter-spacing:.1em;color:#9A98A3}
+.mola .b{display:flex;gap:3px;height:6px;margin-top:8px}
+.mola .b i{flex:1;border-radius:3px;background:linear-gradient(90deg,#C9CED8,#F2C96A)}
+.mola .b i.sonmus{background:rgba(255,255,255,.1)}
+.mola.zaman .b i{background:#FF4A4A}.mola.zaman .s span:first-child{color:#FF8A80}
+.alt{cursor:pointer}
+.alt .satir{display:flex;align-items:center;gap:10px;min-width:0}
+.alt .ad{min-width:0;flex:1}
+.alt .ad b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alt .ad small{font-size:10px}
+.alt .oy{width:40px;height:40px;border-radius:50%;border:0;background:linear-gradient(145deg,#FBE3A0,#D9A441);color:#1A1206;display:flex;align-items:center;justify-content:center;flex:none}
+#dalga{width:100%;height:18px;margin-top:6px}
+/* ---------- mavi-mor neon görünüm ---------- */
+body{background:radial-gradient(80% 110% at 50% 120%,#13234A 0%,#070B18 55%,#04060C 100%)}
+.kutu{background:linear-gradient(160deg,rgba(20,32,62,.92),rgba(8,12,26,.95));border:1px solid rgba(80,150,255,.28);box-shadow:inset 0 1px 0 rgba(140,190,255,.08),0 0 18px rgba(40,110,255,.08)}
+.kutu small,.mola .s span:first-child{color:#8DA9D6}
+.kutu b em{color:#8DA9D6}
+.ust .gezinti button{background:#0C1428;border-color:rgba(80,150,255,.3)}
+.ust .yon{color:#7FB8FF}
+.mola .b i{background:linear-gradient(90deg,#2E8BFF,#36D6FF)}
+.alt .oy{background:linear-gradient(145deg,#6FD8FF,#3B6BFF);color:#06122B;box-shadow:0 0 14px rgba(60,140,255,.45)}
+.alt .ad small{color:#7FB8FF}
+#dalga{height:46px;margin-top:8px}
+/* ---------- resimdeki yerleşim: kadran | ses dalgası + müzik | harita + kutular, altta menü ---------- */
+.g{padding:10px 16px 8px;gap:8px}
+.ust .hava{font-size:15px;font-weight:700;color:#CFE2FF}
+.orta{display:grid;grid-template-columns:minmax(0,34fr) minmax(0,40fr) minmax(0,30fr);gap:14px;align-items:stretch}
+.kadran{width:auto;height:100%;max-height:100%;aspect-ratio:1;justify-self:center;align-self:center;max-width:100%}
+.merkez{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+#dalga{flex:1;min-height:60px;width:100%;height:auto;margin:0}
+.kart{background:linear-gradient(160deg,rgba(20,32,62,.92),rgba(8,12,26,.95));border:1px solid rgba(80,150,255,.28);border-radius:18px;box-shadow:inset 0 1px 0 rgba(140,190,255,.08),0 0 22px rgba(40,110,255,.10);min-width:0;position:relative;overflow:hidden}
+.muzik{display:flex;align-items:center;gap:12px;padding:10px 12px;flex:none;cursor:pointer}
+.kapak{width:clamp(48px,11vh,76px);aspect-ratio:1;border-radius:12px;flex:none;background:linear-gradient(145deg,#3B2B8F,#E04BD8 60%,#FF8A5B);background-size:cover;background-position:center;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.muzik .ad{flex:1;min-width:0}
+.muzik .ad b{display:block;font-size:clamp(14px,3vh,17px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.muzik .ad small{display:block;font-size:12px;color:#8DA9D6;letter-spacing:.04em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ilerle{height:4px;border-radius:2px;background:rgba(140,180,255,.16);margin-top:8px;overflow:hidden}
+.ilerle i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,#2E8BFF,#36D6FF);box-shadow:0 0 8px #36D6FF;transition:width .9s linear}
+.zaman{display:flex;justify-content:space-between;font-size:11px;color:#8DA9D6;margin-top:3px;font-variant-numeric:tabular-nums}
+.dugmeler{display:flex;align-items:center;gap:6px;flex:none}
+.dugmeler button{width:42px;height:42px;border-radius:50%;border:0;background:transparent;color:#E6EEFF;display:flex;align-items:center;justify-content:center}
+.dugmeler button.oy{width:48px;height:48px}
+.sag{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+.harita{flex:1;min-height:90px;cursor:pointer;background:radial-gradient(120% 100% at 70% 30%,#13284D,#070C18)}
+.harita .arkaHarita::after{background:linear-gradient(180deg,rgba(5,8,16,.15),rgba(5,8,16,.55))}
+.navRozet{position:absolute;left:10px;top:10px;right:10px;z-index:2;display:flex;align-items:center;gap:10px;background:rgba(8,14,30,.78);border:1px solid rgba(90,170,255,.35);border-radius:14px;padding:7px 10px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);max-width:calc(100% - 20px);box-sizing:border-box}
+.nok{font-size:24px;color:#36C8FF;flex:none;line-height:1}
+.nyazi{min-width:0}.nyazi b{display:block;font-size:clamp(15px,3.4vh,20px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nyazi small{display:block;font-size:12px;color:#A9C2E8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kutular{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none}
+.kutu.kucuk{padding:8px 10px;border-radius:14px}
+.kutu.kucuk b{font-size:clamp(16px,3.6vh,22px)}
+.kutu.kucuk b em{font-size:10px}.kutu.kucuk small{font-size:10px}
+.kutu.kucuk small.ek{margin-top:2px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kutu.kucuk small.ek em{font-style:normal;margin-left:2px}
+.ivme{display:flex;align-items:center;gap:6px}.ivme svg{width:clamp(24px,5vh,34px);height:auto;flex:none}
+#ivmeNokta{transition:cx .5s,cy .5s}
+.mola{flex:none;padding:8px 12px}
+.altbar{flex:none;display:flex;align-items:center;gap:4px;height:clamp(40px,8vh,52px);padding:0 10px;border-radius:16px;background:linear-gradient(180deg,rgba(16,26,52,.9),rgba(7,11,22,.95));border:1px solid rgba(80,150,255,.22)}
+.altbar button{height:100%;aspect-ratio:1.3;border:0;background:transparent;color:#8DA9D6;display:flex;align-items:center;justify-content:center;border-radius:12px}
+.altbar button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.altbar button.secili{color:#36D6FF;background:rgba(54,214,255,.1);box-shadow:inset 0 -2px 0 #36D6FF}
+.altbar .bosluk{flex:1}
+.altHava{font-size:15px;font-weight:700;color:#CFE2FF;padding-right:6px}
+@media (max-width:700px) and (min-height:601px){
+  .orta{grid-template-columns:1fr;grid-template-rows:auto auto auto;overflow-y:auto}
+  .kadran{width:min(86vw,46vh);height:auto}
+  #dalga{flex:none;height:70px}.harita{min-height:150px}
+  .ust .yon,.ust .gps span,.altHava,.altbar .bosluk{display:none}
+  .altbar{gap:0;padding:0 4px}.altbar button{flex:1;aspect-ratio:auto}
+}
+/* ---------- Düzen 3: ray | ibreli kadran | harita + müzik | ivme göstergesi ---------- */
+.g3{display:grid!important;grid-template-columns:64px minmax(0,34fr) minmax(0,40fr) minmax(0,28fr);gap:12px;padding:10px 12px!important;height:100vh;box-sizing:border-box;align-items:center}
+.ray3{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;padding:8px 0;border-radius:22px;background:linear-gradient(180deg,#1B1E25,#0D0F13);border:1px solid rgba(255,255,255,.08);box-sizing:border-box}
+.ray3 .gezinti{display:flex;flex-direction:column;gap:6px}
+.ray3 .saat{font-size:13px;font-weight:800;color:#C9CED8;margin:4px 0}
+.ray3 button{width:46px;height:42px;border:0;border-radius:12px;background:transparent;color:#AEB4BF;display:flex;align-items:center;justify-content:center}
+.ray3 button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ray3 .bosluk{flex:1}
+.g3 .kadran{width:100%!important;height:auto!important;max-height:calc(100vh - 24px);max-width:100%;aspect-ratio:1;justify-self:center;border-radius:50%;box-shadow:0 0 0 5px #3A3E46,0 0 0 7px #8A909A,0 10px 30px rgba(0,0,0,.6)}
+.g3 .harita{height:calc(100vh - 24px);min-height:0;border-radius:22px;border:1px solid rgba(255,255,255,.12);background:radial-gradient(120% 100% at 60% 30%,#2A2E36,#101216)}
+.g3 .navRozet{left:50%;right:auto;transform:translateX(-50%);top:10px;flex-direction:column;gap:0;text-align:center;padding:6px 16px;background:rgba(14,16,20,.82);border-color:rgba(255,255,255,.18)}
+.g3 .nok{font-size:20px;color:#fff}
+.g3 .nyazi small{color:#C9CED8}
+.muzik3{position:absolute;left:10px;right:10px;bottom:10px;z-index:2;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;background:rgba(14,16,20,.86);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.muzik3 .kapak{width:44px;border-radius:10px}
+.muzik3 .ad{flex:1;min-width:0}.muzik3 .ad b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.muzik3 .ad small{display:block;font-size:11px;color:#AEB4BF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.muzik3 .ilerle{margin-top:5px;height:3px}
+.muzik3 .dugmeler button{width:38px;height:38px}.muzik3 .dugmeler button.oy{width:42px;height:42px}
+.sag3{display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;min-width:0;justify-content:center}
+.ust3{display:flex;gap:10px;align-items:center;align-self:flex-end;font-size:14px;color:#C9CED8}
+.ust3 .gps span{display:none}
+.gmetre{width:100%;max-height:calc(100vh - 140px);aspect-ratio:1;border-radius:50%;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.gmetre svg{width:100%;height:100%;display:block}
+#gmNokta,#gmIz{transition:cx .45s ease,cy .45s ease}
+.bilgi3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+.bilgi3>div{background:linear-gradient(180deg,#1B1E25,#0D0F13);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:5px 8px;min-width:0}
+.bilgi3 small{display:block;font-size:9.5px;color:#8A9099;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bilgi3 b{font-size:16px;white-space:nowrap}.bilgi3 b em{font-size:9px;font-style:normal;margin-left:2px;color:#8A9099}
+@media (max-width:700px) and (min-height:601px){
+  .g3{grid-template-columns:1fr;grid-template-rows:auto auto auto auto;height:auto;overflow-y:auto}
+  .ray3{flex-direction:row;height:auto;padding:4px 8px}.ray3 .gezinti{flex-direction:row}
+  .g3 .kadran{width:min(86vw,46vh)!important}.g3 .harita{height:260px}.gmetre{width:min(70vw,40vh)}
+}
+#gecmisPanel{position:fixed;inset:0;background:rgba(3,3,5,.78);display:flex;align-items:center;justify-content:center;z-index:30}
+#gecmisPanel[hidden]{display:none}
+.gp{width:min(560px,94vw);max-height:86vh;background:#121217;border:1px solid #2C2C35;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.gpb{display:flex;align-items:center;justify-content:space-between}.gpb b{font-size:20px}
+.gpb button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;font-size:18px}
+#gpListe{overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.gs{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.05);border-radius:14px;padding:10px 14px}
+.gs small{color:#9A98A3;font-size:13px}.gs b{font-size:18px}
+#sureKutu{cursor:pointer}
+@media (max-width:700px) and (min-height:601px){
+  .orta{grid-template-columns:1fr;grid-template-rows:auto auto auto;align-content:start;overflow-y:auto}
+  .kadran{order:-1;width:min(86vw,46vh);height:auto;max-width:none;justify-self:center}
+  .kutu b{font-size:28px}
+}
+
+/* Harita açıkken: kadran ve kutular saydam, renkler canlı */
+.haritali:not(#surus){background:transparent!important}
+.haritali .kadran svg>circle:first-of-type,.haritali #gKad svg>circle:first-of-type{fill:rgba(8,10,16,.28)!important;stroke:rgba(255,255,255,.35)!important}
+.haritali .kadran svg>circle[r="88"],.haritali #gKad svg>circle[r="88"]{fill:rgba(6,8,14,.55)!important;stroke:rgba(255,255,255,.45)!important}
+.haritali svg circle[r="128"]:not([id]){stroke:rgba(255,255,255,.22)!important}
+.haritali #hiz,.haritali #gHiz{paint-order:stroke;stroke:rgba(0,0,0,.65);stroke-width:4px}
+.haritali .kutu{background:rgba(10,12,20,.42)!important;border-color:rgba(255,255,255,.18)!important;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.haritali .kutu small,.haritali .gYan small{color:#E6E9F2!important;text-shadow:0 1px 3px #000}
+.haritali .kutu b,.haritali .gYan span{text-shadow:0 2px 6px rgba(0,0,0,.85)}
+.haritali .ust,.haritali .gs{text-shadow:0 1px 4px #000}
+</style>
+</head>
+<body>
+<div class="g g3">
+  <nav class="ray3" aria-label="Bölümler">
+    <div class="gezinti"><button id="geri" type="button" aria-label="Geri"></button><button id="evDug" type="button" aria-label="Ana ekran"></button></div>
+    <span class="saat">--:--</span>
+    <button type="button" data-git="index.html" aria-label="Harita"><svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg></button>
+    <button type="button" data-git="radyo.html" aria-label="Radyo"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
+    <button type="button" data-git="tv.html" aria-label="TV"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 3l4 3 4-3"/></svg></button>
+    <button type="button" data-git="youtube.html" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9v6l5-3z" fill="currentColor"/></svg></button>
+    <span class="bosluk"></span>
+    <button type="button" id="duzenDug" aria-label="Gösterge düzenini değiştir"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="2"/><rect x="14" y="4" width="7" height="7" rx="2"/><rect x="14" y="13" width="7" height="7" rx="2"/></svg></button>
+  </nav>
+  <div class="kadran">
+    <svg id="kSvg" viewBox="0 0 320 320" aria-hidden="true"></svg>
+    <span class="levha" id="levha" hidden title="Hız sınırı"><b id="levhaSayi">—</b></span>
+  </div>
+  <div class="kart harita" id="hKart" role="button" aria-label="Haritayı aç">
+    <div class="navRozet" id="navRozet"><span class="nok" id="nOk">➤</span><div class="nyazi"><b id="nM">Nereye gidelim?</b><small id="nT">Haritayı açmak için dokun</small></div></div>
+    <div class="muzik3 alt" id="alt" role="button" aria-label="Çalan">
+      <div class="kapak" id="kapak"></div>
+      <div class="ad"><b id="calAd">Çalan yok</b><small id="calAlt">ÇALAN YOK</small><div class="ilerle"><i id="ilerDolu"></i></div></div>
+      <div class="dugmeler">
+        <button type="button" id="onc" aria-label="Önceki"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+        <button class="oy" id="oy" type="button" aria-label="Oynat / duraklat"></button>
+        <button type="button" id="snr" aria-label="Sonraki"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      </div>
+      <span style="display:none"><span id="zKonum"></span><span id="zSure"></span></span>
+    </div>
+  </div>
+  <div class="sag3">
+    <div class="ust3"><span class="hava" id="hava"></span><span class="gps" id="gps"><i></i><span id="gpsYazi">Konum bekleniyor</span></span></div>
+    <div class="gmetre">
+      <svg viewBox="0 0 320 320" aria-hidden="true">
+        <defs>
+          <radialGradient id="gmZ" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#1C1F26"/><stop offset=".75" stop-color="#0E1014"/><stop offset="1" stop-color="#060709"/></radialGradient>
+          <linearGradient id="gmK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9AA0AA"/><stop offset=".5" stop-color="#3A3E46"/><stop offset="1" stop-color="#7C828C"/></linearGradient>
+          <filter id="gmI" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <circle cx="160" cy="160" r="154" fill="url(#gmZ)" stroke="url(#gmK)" stroke-width="5"/>
+        <g id="gmCizgi"></g>
+        <circle cx="160" cy="160" r="105" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="1.2"/>
+        <circle cx="160" cy="160" r="70" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="1"/>
+        <circle cx="160" cy="160" r="35" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1"/>
+        <line x1="160" y1="45" x2="160" y2="275" stroke="rgba(255,255,255,.16)" stroke-width="1"/>
+        <line x1="45" y1="160" x2="275" y2="160" stroke="rgba(255,255,255,.16)" stroke-width="1"/>
+        <text x="160" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#C9CED8">Gaz</text>
+        <text x="160" y="296" text-anchor="middle" font-size="14" font-weight="700" fill="#C9CED8">Fren</text>
+        <text x="32" y="165" text-anchor="middle" font-size="14" font-weight="700" fill="#C9CED8">Sol</text>
+        <text x="288" y="165" text-anchor="middle" font-size="14" font-weight="700" fill="#C9CED8">Sağ</text>
+        <circle id="gmIz" cx="160" cy="160" r="5" fill="rgba(255,59,48,.25)"/>
+        <circle id="gmNokta" cx="160" cy="160" r="11" fill="#FF3B30" filter="url(#gmI)"/>
+        <text x="160" y="232" text-anchor="middle" font-size="12" font-weight="700" fill="#8A9099" letter-spacing="1">İVME</text>
+        <text id="gmDeger" x="160" y="256" text-anchor="middle" font-size="22" font-weight="800" fill="#F4F6FA">0,00 G</text>
+      </svg>
+    </div>
+    <div class="bilgi3">
+      <div id="sureKutu" role="button" aria-label="Son yolculuklar"><small>SÜRE ›</small><b id="sure">0<em>dk</em></b></div>
+      <div><small>ORTALAMA</small><b id="ort">0<em>km/s</em></b></div>
+      <div class="mola" id="mola" role="button" aria-label="Mola süresini değiştir"><small id="molaYazi">MOLAYA</small><b id="molaKalan">2 sa</b><div class="b" id="molaBar"></div></div>
+    </div>
+  </div>
+  <div hidden><span id="yon"></span><span id="mesafe"></span><span id="max"></span><span id="altHava"></span><b id="ivme"></b><svg><circle id="ivmeNokta"/></svg><canvas id="dalga"></canvas><div id="cubuk"></div></div>
+</div>
+<div id="gecmisPanel" hidden>
+  <div class="gp"><div class="gpb"><b>Son yolculuklar</b><button type="button" id="gpKapat" aria-label="Kapat">✕</button></div><div id="gpListe"></div></div>
+</div>
+<script src="ortak.js"></script>
+<script src="kadran.js"></script>
+<script src="harita-arka.js"></script>
+<script>try { arkaHarita(document.getElementById("hKart")).goster(true); } catch (e) {}</script>
+<script>
+const $ = (i) => document.getElementById(i);
+const OLCEK = 180, PARCA = 45;
+for (let i = 0; i < PARCA; i++) $("cubuk").appendChild(document.createElement("i"));
+for (let i = 0; i < 12; i++) $("molaBar").appendChild(document.createElement("i"));
+$("geri").innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+$("geri").onclick = geriGit;
+$("evDug").innerHTML = EV_SVG; $("evDug").onclick = () => sayfaGit("ana.html");
+
+/* ---------- yolculuk: sayfa kapanıp açılsa da sürer (30 dk duruş = yeni yolculuk) ---------- */
+let y = json(depoOku("gostergeYol", "null"), null);
+const simdi = () => Date.now();
+if (!y || simdi() - y.son > 30 * 60000) y = { bas: simdi(), son: simdi(), mesafe: 0, hareket: 0, max: 0, molaBas: simdi(), durus: 0, uyarildi: false };
+let molaDk = +depoOku("molaDk", "120") || 120;
+let onceki = null, sonYon = null;
+function kaydet() { try { depoYaz("gostergeYol", JSON.stringify(y)); } catch (e) {} }
+
+function mesafeM(a, b) {
+  const r = Math.PI / 180, R = 6371000, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function yonAdi(d) { return ["KUZEY", "KUZEYDOĞU", "DOĞU", "GÜNEYDOĞU", "GÜNEY", "GÜNEYBATI", "BATI", "KUZEYBATI"][Math.round(d / 45) % 8]; }
+function yonHesap(a, b) {
+  const r = Math.PI / 180, yy = Math.sin((b.lon - a.lon) * r) * Math.cos(b.lat * r);
+  const x = Math.cos(a.lat * r) * Math.sin(b.lat * r) - Math.sin(a.lat * r) * Math.cos(b.lat * r) * Math.cos((b.lon - a.lon) * r);
+  return (Math.atan2(yy, x) / r + 360) % 360;
+}
+const sayi1 = (x) => (x < 10 ? x.toFixed(1) : Math.round(x).toString()).replace(".", ",");
+
+/* ---------- kadran (0–180 km/s, 270 derece) ---------- */
+const YAY = 603.2, CEVRE = 804.2;
+kadranKur($("kSvg"), { p: "k", hiz: "hiz" });
+function kadran(kmh) {
+  const o = Math.max(0, Math.min(kmh, 180)) / 180;
+  $("kYay").setAttribute("stroke-dasharray", (o * YAY).toFixed(1) + " " + CEVRE);
+  $("kIbre").style.transform = "rotate(" + (-135 + o * 270).toFixed(1) + "deg)";
+}
+let kSinirDeger = 0;
+function kadranSinir(v) {
+  kSinirDeger = v || 0;
+  const l = $("kSinir");
+  if (!v) { l.setAttribute("visibility", "hidden"); return; }
+  l.setAttribute("visibility", "visible");
+  l.setAttribute("transform", "rotate(" + (-135 + Math.min(v, 180) / 180 * 270) + " 160 160)");
+}
+let ivmeSon = null, ivmeG = 0;
+function ivmeGoster(kmh) {
+  const t = Date.now();
+  if (ivmeSon && t - ivmeSon.t > 300 && t - ivmeSon.t < 4000) {
+    const a = ((kmh - ivmeSon.v) / 3.6) / ((t - ivmeSon.t) / 1000) / 9.81;
+    ivmeG += (a - ivmeG) * 0.5;
+    $("ivme").innerHTML = Math.abs(ivmeG).toFixed(2).replace(".", ",") + "<em>G</em>";
+    $("ivmeNokta").setAttribute("cy", (20 - Math.max(-1, Math.min(1, ivmeG / 0.5)) * 14).toFixed(1));
+  }
+  if (!ivmeSon || t - ivmeSon.t > 300) ivmeSon = { v: kmh, t };
+}
+function goster(kmh) {
+  ivmeGoster(kmh);
+  $("hiz").textContent = Math.round(kmh);
+  kadran(kmh);
+  const n = Math.round(Math.min(kmh, OLCEK) / OLCEK * PARCA);
+  [...$("cubuk").children].forEach((c, i) => {
+    const oran = i / PARCA * OLCEK;
+    c.style.background = i < n ? (oran < 90 ? "#5AA2FF" : oran < 120 ? "#F2B65A" : "#FF5A4E") : "";
+  });
+  $("hiz").classList.toggle("asim", kmh > 120);
+  kadranRenk($("kSvg"), "k", kSinirDeger > 0 && kmh > kSinirDeger + 3);
+  $("kAlt").textContent = sayi1(y.mesafe / 1000) + " km";
+  $("mesafe").innerHTML = sayi1(y.mesafe / 1000) + "<em>km</em>";
+  const dk = Math.round((simdi() - y.bas) / 60000);
+  $("sure").innerHTML = (dk < 60 ? dk + "<em>dk</em>" : Math.floor(dk / 60) + "<em>sa</em> " + (dk % 60) + "<em>dk</em>");
+  $("ort").innerHTML = (y.hareket > 0 ? Math.round(y.mesafe / (y.hareket / 1000) * 3.6) : 0) + "<em>km/s</em>";
+  $("max").innerHTML = Math.round(y.max) + "<em>km/s</em>";
+  molaGoster();
+}
+function molaGoster() {
+  const surus = (simdi() - y.molaBas) / 60000, kalan = Math.max(0, molaDk - surus);
+  const dolu = Math.round(kalan / molaDk * 12);
+  [...$("molaBar").children].forEach((c, i) => c.classList.toggle("sonmus", i >= dolu));
+  const zaman = kalan <= 0;
+  $("mola").classList.toggle("zaman", zaman);
+  $("molaYazi").textContent = zaman ? "MOLA ZAMANI" : "MOLAYA";
+  $("molaKalan").textContent = zaman ? Math.round(surus) + " dk'dır yoldasın" : ((k) => k >= 60 ? Math.floor(k / 60) + " sa" + (k % 60 ? " " + (k % 60) + " dk" : "") : k + " dk")(Math.ceil(kalan));
+  if (zaman && !y.uyarildi && !(K && K.surus)) {
+    y.uyarildi = true; kaydet();
+    const sa = (molaDk / 60).toString().replace(".5", " buçuk");
+    if (K && K.soyle) K.soyle(sa + " saattir yoldasın. Uygun bir yerde mola vermeni öneririm.");
+  }
+}
+$("mola").onclick = () => {
+  molaDk = molaDk === 90 ? 120 : molaDk === 120 ? 150 : 90; depoYaz("molaDk", String(molaDk));
+  if (K && K.molaDk) K.molaDk(molaDk);
+  y.uyarildi = false; molaGoster();
+  const b = $("molaYazi"); b.textContent = "MOLA ARALIĞI " + (molaDk / 60).toString().replace(".", ",") + " SAAT"; setTimeout(molaGoster, 1800);
+};
+
+/* Uygulamada ölçüm arka planda (SurusTakip) yapılır; sayfa her saniye durumu okur.
+   Köprü yoksa (önizleme) sayfa kendisi ölçer. */
+const ARKA = !!(K && K.surus);
+if (ARKA) {
+  K.surusSayfa(true);
+  addEventListener("pagehide", () => K.surusSayfa(false));
+  const oku = () => {
+    const d = json(K.surus(), {});
+    if (d.yol && d.yol.bas) y = d.yol;
+    if (d.molaDk) molaDk = d.molaDk;
+    if (d.yon >= 0) { $("yon").textContent = "YÖN " + yonAdi(d.yon); $("kMod").textContent = yonAdi(d.yon); }
+    if (d.aktif && d.dogruluk < 900) { $("gps").classList.toggle("iyi", d.dogruluk < 25); $("gpsYazi").textContent = "GPS ±" + Math.round(d.dogruluk) + " m"; }
+    else if (!d.taze) $("gpsYazi").textContent = "Konum bekleniyor";
+    sinir = d.sinir > 0 ? d.sinir : null;
+    const kmh = d.taze ? (d.hiz || 0) : 0;
+    goster(kmh); sinirGoster(kmh);
+  };
+  oku(); setInterval(oku, 1000);
+} else if (navigator.geolocation) navigator.geolocation.watchPosition((p) => {
+  const c = p.coords, k = { lat: c.latitude, lon: c.longitude, t: p.timestamp || simdi() };
+  let hiz = (c.speed != null && c.speed >= 0) ? c.speed : null;
+  if (onceki) {
+    const d = mesafeM(onceki, k), dt = (k.t - onceki.t) / 1000;
+    if (hiz == null) hiz = dt > 0 ? d / dt : 0;
+    if (c.accuracy < 40 && hiz > 0.8 && d < 500) { y.mesafe += d; y.hareket += Math.max(0, k.t - onceki.t); }
+    if (d > 4) sonYon = (c.heading != null && !isNaN(c.heading) && hiz > 2) ? c.heading : yonHesap(onceki, k);
+  }
+  hiz = hiz || 0;
+  const kmh = hiz * 3.6;
+  if (kmh > y.max && c.accuracy < 30) y.max = kmh;
+  // 10 dk'dan uzun duruş mola sayılır, sayaç baştan başlar
+  if (hiz < 1) { if (!y.durus) y.durus = simdi(); else if (simdi() - y.durus > 10 * 60000) { y.molaBas = simdi(); y.uyarildi = false; } }
+  else y.durus = 0;
+  y.son = simdi(); onceki = k; kaydet();
+  if (sonYon != null) { $("yon").textContent = "YÖN " + yonAdi(sonYon); $("kMod").textContent = yonAdi(sonYon); }
+  $("gps").classList.toggle("iyi", c.accuracy < 25);
+  $("gpsYazi").textContent = "GPS ±" + Math.round(c.accuracy) + " m";
+  goster(kmh);
+  sinirBak(k, kmh);
+  geceBak(hiz);
+}, () => { $("gpsYazi").textContent = "Konum izni yok"; }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
+goster(0);
+setInterval(() => { molaGoster(); }, 30000);
+
+/* ---------- hız sınırı (OpenStreetMap'teki yol bilgisinden) ---------- */
+var sinir = null, sinirYer = null, sinirZaman = 0, sinirSorgu = false, sinirUyari = 0;
+var VARSAYILAN = { "TR:urban": 50, "TR:rural": 90, "TR:motorway": 120, "TR:trunk": 110 };
+function sinirSayi(v) { if (!v) return null; if (VARSAYILAN[v]) return VARSAYILAN[v]; const m = /\d+/.exec(v); return m ? +m[0] : null; }
+async function sinirBak(k, kmh) {
+  if (sinirSorgu || kmh < 10) return;
+  if (sinirYer && mesafeM(sinirYer, k) < 250 && Date.now() - sinirZaman < 45000) { sinirGoster(kmh); return; }
+  sinirSorgu = true;
+  try {
+    const q = '[out:json][timeout:8];way(around:18,' + k.lat + ',' + k.lon + ')[highway][maxspeed];out tags 4;';
+    let j = { elements: [] };
+    for (const s of ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"]) {
+      const ac = new AbortController(), zs = setTimeout(() => ac.abort(), 6000);
+      try { const r = await fetch(s + "?data=" + encodeURIComponent(q), { signal: ac.signal }); if (r.ok) { j = await r.json(); clearTimeout(zs); break; } } catch (e) {}
+      clearTimeout(zs);
+    }
+    const s = (j.elements || []).map((e) => sinirSayi(e.tags && (e.tags.maxspeed || e.tags["maxspeed:forward"]))).filter(Boolean);
+    sinir = s.length ? s[0] : null; sinirYer = k; sinirZaman = Date.now();
+  } catch (e) { /* internet yoksa levha gizli kalır */ }
+  sinirSorgu = false;
+  sinirGoster(kmh);
+}
+function sinirGoster(kmh) {
+  $("levha").hidden = !sinir;
+  kadranSinir(sinir);
+  if (!sinir) return;
+  $("levhaSayi").textContent = sinir;
+  const asim = kmh > sinir + 5;
+  $("levha").classList.toggle("asim", asim);
+  $("hiz").classList.toggle("asim", asim || kmh > 120);
+  if (asim && !(K && K.surus) && Date.now() - sinirUyari > 90000) { sinirUyari = Date.now(); if (K && K.soyle) K.soyle("Hız sınırı " + sinir); }
+}
+
+/* ---------- gece yolculuğu uyarısı (00:00–06:00, 45 dakikada bir) ---------- */
+function geceBak(hiz) {
+  const sa = new Date().getHours();
+  if (sa >= 6 || hiz < 5) return;
+  const son = +depoOku("geceUyari", "0");
+  const surus = (Date.now() - y.molaBas) / 60000;
+  if (surus < 30 || Date.now() - son < 45 * 60000) return;
+  depoYaz("geceUyari", String(Date.now()));
+  if (K && K.soyle) K.soyle("Gece yolculuğu. Gözlerin ağırlaşırsa ilk uygun yerde mola ver, kısa bir uyku en iyisidir.");
+}
+
+/* ---------- çalan ve ses dalgası ---------- */
+let caliyor = false;
+const OYNAT = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+const DUR = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+function calanGuncelle() {
+  const c = calanBilgi();
+  caliyor = !!(c.var && c.caliyor);
+  $("calAd").textContent = c.var ? temizAd(c.ad) : "Çalan yok";
+  $("calAlt").textContent = c.var ? ((c.alt && !/^https?:/i.test(c.alt) ? c.alt : "") || (c.video ? "TV" : "Radyo")).toUpperCase() : "ÇALAN YOK";
+  $("oy").innerHTML = caliyor ? DUR : OYNAT;
+  const kap = $("kapak"), logo = c.var && c.logo ? c.logo : "";
+  if (kap.dataset.logo !== logo) { kap.dataset.logo = logo; kap.style.backgroundImage = logo ? 'url("' + logo.replace(/"/g, "%22") + '")' : ""; kap.style.backgroundColor = logo ? "#0B1222" : ""; }
+  const sure = c.var ? +c.sure : -1, konum = c.var ? +c.konum : -1;
+  const sa = (ms) => { const t = Math.max(0, Math.floor(ms / 1000)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
+  if (sure > 0 && konum >= 0) { $("ilerDolu").style.width = Math.min(100, konum / sure * 100) + "%"; $("zKonum").textContent = sa(konum); $("zSure").textContent = sa(sure); }
+  else { $("ilerDolu").style.width = c.var ? "100%" : "0"; $("zKonum").textContent = c.var ? "● CANLI" : ""; $("zSure").textContent = ""; }
+}
+$("oy").onclick = () => { if (K) { K.kontrol(caliyor ? "duraklat" : "oynat"); setTimeout(calanGuncelle, 400); } };
+$("alt").addEventListener("click", (e) => { if (e.target.closest("#oy")) return; location.href = "calan.html"; });
+calanGuncelle(); setInterval(calanGuncelle, 1000);
+$("onc").onclick = (e) => { e.stopPropagation(); if (K) { K.kontrol("onceki"); setTimeout(calanGuncelle, 500); } };
+$("snr").onclick = (e) => { e.stopPropagation(); if (K) { K.kontrol("sonraki"); setTimeout(calanGuncelle, 500); } };
+document.querySelectorAll(".altbar button[data-git]").forEach((b) => b.onclick = () => git(b.dataset.git));
+$("hKart").onclick = () => git("index.html");
+
+/* ---------- harita kartı: yol tarifi (Harita'da rota açıkken kaydedilen son adım) ---------- */
+function navGoster() {
+  let n = null;
+  try { n = JSON.parse(localStorage.getItem("navAnlik") || "null"); } catch (e) {}
+  const taze = n && Date.now() - n.z < 20000;
+  $("nOk").textContent = taze ? (n.ok || "↑") : "➤";
+  $("nM").textContent = taze ? n.m : "Nereye gidelim?";
+  $("nT").textContent = taze ? (n.t || "") : "Haritayı açmak için dokun";
+}
+navGoster(); setInterval(navGoster, 2000);
+
+/* ---------- hava (Open-Meteo) ---------- */
+const HKOD = { 0: "☀️", 1: "🌤️", 2: "⛅", 3: "☁️", 45: "🌫️", 48: "🌫️", 51: "🌦️", 53: "🌦️", 55: "🌦️", 61: "🌧️", 63: "🌧️", 65: "🌧️", 71: "🌨️", 73: "🌨️", 75: "❄️", 80: "🌦️", 81: "🌧️", 82: "⛈️", 95: "⛈️", 96: "⛈️", 99: "⛈️" };
+function havaAl(lat, lon) {
+  fetch("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current=temperature_2m,weather_code&timezone=auto")
+    .then((r) => r.json()).then((v) => {
+      const t = (HKOD[v.current.weather_code] || "") + " " + Math.round(v.current.temperature_2m) + "°C";
+      $("hava").textContent = t; $("altHava").textContent = Math.round(v.current.temperature_2m) + "°C";
+    }).catch(() => {});
+}
+if (navigator.geolocation) navigator.geolocation.getCurrentPosition((p) => havaAl(p.coords.latitude, p.coords.longitude), () => {}, { maximumAge: 15 * 60 * 1000, timeout: 20000 });
+
+const cv = $("dalga"), g = cv.getContext("2d");
+function boyut() { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d; }
+addEventListener("resize", boyut); boyut();
+let degerler = new Array(64).fill(0);
+function ciz(t) {
+  let v = null;
+  if (caliyor && K && K.spektrum) v = json(K.spektrum(), null);
+  const n = degerler.length;
+  for (let i = 0; i < n; i++) {
+    let h;
+    if (Array.isArray(v) && v.length) h = (v[Math.floor(i / n * v.length)] || 0) / 100;
+    else h = caliyor ? 0.25 + 0.25 * Math.sin(t / 260 + i * 0.7) * Math.sin(t / 610 + i * 0.23) + 0.15 : 0.05;
+    degerler[i] += (Math.max(0.04, Math.min(1, h)) - degerler[i]) * 0.35;
+  }
+  const W = cv.width, H = cv.height, w = W / n, taban = H * 0.74;
+  g.clearRect(0, 0, W, H);
+  // mavi → mor → pembe çubuklar, altta soluk yansıma
+  const renk = g.createLinearGradient(0, 0, W, 0);
+  renk.addColorStop(0, "#2E8BFF"); renk.addColorStop(0.45, "#8A5CFF"); renk.addColorStop(0.75, "#E04BD8"); renk.addColorStop(1, "#FF4D6D");
+  g.fillStyle = renk;
+  for (let i = 0; i < n; i++) {
+    const h = Math.max(2, degerler[i] * taban);
+    g.globalAlpha = 0.45 + degerler[i] * 0.55;
+    g.fillRect(i * w + w * 0.2, taban - h, w * 0.6, h);
+    g.globalAlpha = 0.16;
+    g.fillRect(i * w + w * 0.22, taban + 2, w * 0.56, Math.min(h * 0.35, H - taban - 2));
+  }
+  g.globalAlpha = 1;
+  requestAnimationFrame(ciz);
+}
+requestAnimationFrame(ciz);
+addEventListener("pagehide", () => { if (K && K.spektrumBirak) K.spektrumBirak(); });
+
+/* ---------- son yolculuklar ---------- */
+$("sureKutu").onclick = () => {
+  const l = K && K.surusGecmis ? json(K.surusGecmis(), []) : [];
+  const L = $("gpListe"); L.innerHTML = "";
+  if (!l.length) L.innerHTML = '<p style="color:#9FB0D0">Henüz kayıtlı yolculuk yok. 300 metreden uzun yolculuklar burada görünür.</p>';
+  l.forEach((o) => {
+    const t = new Date(o.bas), d = document.createElement("div"); d.className = "gs";
+    const sure = o.dk < 60 ? o.dk + " dk" : Math.floor(o.dk / 60) + " sa " + (o.dk % 60) + " dk";
+    d.innerHTML = "<div><b></b><br><small></small></div><div style='text-align:right'><b></b><br><small></small></div>";
+    const b = d.querySelectorAll("b"), sm = d.querySelectorAll("small");
+    b[0].textContent = String(o.km).replace(".", ",") + " km"; sm[0].textContent = t.toLocaleDateString("tr-TR", { day: "numeric", month: "short", weekday: "short" }) + " " + t.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    b[1].textContent = sure; sm[1].textContent = "ort. " + o.ort + " · en yüksek " + o.max + " km/s";
+    L.appendChild(d);
+  });
+  $("gecmisPanel").hidden = false;
+};
+$("gpKapat").onclick = () => { $("gecmisPanel").hidden = true; };
+
+/* ---------- Düzen 3: ivme göstergesi (G) – ileri/geri GPS hız değişiminden, yanal yön değişiminden ---------- */
+(function () {
+  let h = "";
+  for (let a = 0; a < 360; a += 6) {
+    const r = a * Math.PI / 180, uzun = a % 30 === 0, r1 = uzun ? 128 : 136;
+    h += '<line x1="' + (160 + r1 * Math.cos(r)).toFixed(1) + '" y1="' + (160 + r1 * Math.sin(r)).toFixed(1) + '" x2="' + (160 + 146 * Math.cos(r)).toFixed(1) + '" y2="' + (160 + 146 * Math.sin(r)).toFixed(1) +
+      '" stroke="' + (uzun ? "rgba(255,255,255,.7)" : "rgba(255,255,255,.25)") + '" stroke-width="' + (uzun ? 2 : 1) + '"/>';
+  }
+  $("gmCizgi").innerHTML = h;
+})();
+let gmOnce = null, gmBoy = 0, gmYan = 0;
+function gMetre(kmh, yon) {
+  const t = Date.now();
+  if (gmOnce && t - gmOnce.t > 300 && t - gmOnce.t < 4000) {
+    const dt = (t - gmOnce.t) / 1000, v = kmh / 3.6;
+    const boy = ((kmh - gmOnce.v) / 3.6) / dt / 9.81;
+    let yan = 0;
+    if (yon != null && gmOnce.yon != null && v > 3) {
+      let d = yon - gmOnce.yon; if (d > 180) d -= 360; if (d < -180) d += 360;
+      yan = v * (d * Math.PI / 180) / dt / 9.81;
+    }
+    gmBoy += (boy - gmBoy) * 0.5; gmYan += (yan - gmYan) * 0.5;
+    const s = (g) => Math.max(-1, Math.min(1, g / 0.6)) * 105;   // 0,6 G kenarda
+    $("gmNokta").setAttribute("cx", (160 + s(gmYan)).toFixed(1)); $("gmNokta").setAttribute("cy", (160 - s(gmBoy)).toFixed(1));
+    $("gmIz").setAttribute("cx", (160 + s(gmYan) * 0.6).toFixed(1)); $("gmIz").setAttribute("cy", (160 - s(gmBoy) * 0.6).toFixed(1));
+    $("gmDeger").textContent = Math.hypot(gmBoy, gmYan).toFixed(2).replace(".", ",") + " G";
+  }
+  if (!gmOnce || t - gmOnce.t > 300) gmOnce = { v: kmh, t, yon };
+}
+const gosterAsil = goster;
+goster = function (kmh) { gosterAsil(kmh); gMetre(kmh, (typeof sonYon === "number") ? sonYon : gmSonYon); };
+let gmSonYon = null;
+if (K && K.surus) setInterval(() => { const d = json(K.surus(), {}); if (d.yon >= 0) gmSonYon = d.yon; }, 1000);
+</script>
+</body>
+</html>
