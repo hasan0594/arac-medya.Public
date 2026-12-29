@@ -15,6 +15,8 @@ public final class Spektrum {
 	private static Visualizer vis;
 	private static int oturum = -1;
 	private static final float[] yumusak = new float[BANT];
+	private static final float[] ham = new float[BANT];
+	private static float kazancTepe;
 	private static long sonHata;
 
 	private Spektrum() {
@@ -52,7 +54,17 @@ public final class Spektrum {
 				}
 				double ort = (say == 0) ? 0 : t / say;
 				double db = (ort <= 0) ? 0 : 20 * Math.log10(ort);
-				float v = (float) Math.max(0, Math.min(1, db / 42.0));
+				// Müzikte tizlerin enerjisi azdır: sağa doğru eğim telafisi (~18 dB), yoksa sağ yarı hep boş kalır
+				if (db > 0) db += 18.0 * b / (BANT - 1);
+				ham[b] = (float) Math.max(0, db / 60.0);
+			}
+			// Otomatik kazanç: en yüksek bant ~%90'a gelsin; sessizlikte büyütmesin
+			float tepe = 0;
+			for (float h : ham) tepe = Math.max(tepe, h);
+			kazancTepe = Math.max(tepe, kazancTepe * 0.996f);
+			float k = (kazancTepe > 0.15f) ? 0.9f / kazancTepe : 1f;
+			for (int b = 0; b < BANT; b++) {
+				float v = Math.max(0, Math.min(1, ham[b] * k));
 				yumusak[b] = Math.max(v, yumusak[b] * 0.82f);
 				out[b] = Math.round(yumusak[b] * 100);
 			}
