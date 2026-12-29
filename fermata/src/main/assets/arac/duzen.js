@@ -1,8 +1,8 @@
-/* Gösterge ekranı düzeni: 1 = gosterge.html (yeni), 2 = gosterge2.html (ilk gösterge), 3 = gosterge3.html (ibreli + ivme).
+/* Gösterge ekranı düzeni: 1 = gosterge.html (yeni), 2 = gosterge2.html (ilk gösterge), 3 = gosterge3.html (ibreli + ivme), 4 = gosterge4.html (kırmızı yarış).
  * Seçim localStorage "gostergeDuzen"de. Her gösterge sayfası <head>'de bunu yükler; seçili düzen başka sayfaysa oraya geçer. */
 (function () {
-  const SAYFALAR = ["gosterge.html", "gosterge2.html", "gosterge3.html"];
-  const ADLAR = ["Düzen 1", "Düzen 2", "Düzen 3"];
+  const SAYFALAR = ["gosterge.html", "gosterge2.html", "gosterge3.html", "gosterge4.html"];
+  const ADLAR = ["Düzen 1", "Düzen 2", "Düzen 3", "Düzen 4"];
   const oku = () => { let n = 1; try { n = +(localStorage.getItem("gostergeDuzen") || 1); } catch (e) {} return (n >= 1 && n <= SAYFALAR.length) ? n : 1; };
   const bu = location.pathname.split("/").pop() || "gosterge.html";
   const hedef = SAYFALAR[oku() - 1];
