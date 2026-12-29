@@ -40,7 +40,17 @@ const dik = () => matchMedia("(max-width:700px) and (min-height:601px)").matches
 let oran = +depoOku("yanOran", "46") || 46;
 function uygula() { $("sol").style.flexBasis = oran + "%"; requestAnimationFrame(yerlestir); }
 // ⤢ ✕ düğmeleri haritanın sağ üst köşesinde dursun
-function yerlestir() { const r = $("sag").getBoundingClientRect(), d = document.querySelector(".dugmeler"); d.style.top = (r.top + 8) + "px"; d.style.right = (innerWidth - r.right + 8) + "px"; }
+function yerlestir() { const r = $("sag").getBoundingClientRect(), d = document.querySelector(".dugmeler"); d.style.top = (r.top + 8) + "px"; d.style.right = (innerWidth - r.right + 8) + "px"; alanBildir(); }
+/* Seçilen video tam ekran yerine sol yarıda açılsın: video alanı = sol taraf eksi alttaki 76 px kontrol çubuğu */
+function alanBildir() { const r = $("sol").getBoundingClientRect(); if (K && K.yanAlan) K.yanAlan(r.left, r.top, r.width, Math.max(0, r.height - 76)); }
+addEventListener("pagehide", () => { if (K && K.yanAlan) K.yanAlan(0, 0, 0, 0); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) alanBildir(); });
+// Video sol yarıda başlayınca: solda kontrol çubuklu büyük video
+window.miniDokundu = () => window.yanVideoBasladi();
+window.yanVideoBasladi = () => {
+  try { const w = $("sol").contentWindow; if (w && w.buyukAc && /ana\.html/.test(w.location.pathname)) { w.buyukAc(); return; } } catch (e) {}
+  $("sol").src = "ana.html?yan=1&buyuk=1";
+};
 addEventListener("resize", yerlestir);
 uygula();
 $("tut").addEventListener("pointerdown", (e) => {

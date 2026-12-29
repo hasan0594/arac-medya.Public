@@ -166,7 +166,7 @@
     const c = calanBilgi(), kutu = document.getElementById("onizKutu");
     if (!document.hidden && c.var && c.video) {
       const r = kutu.getBoundingClientRect();
-      K.mini(r.left, r.top, r.width, r.height); miniAcik = true;
+      kMini(r.left, r.top, r.width, r.height); miniAcik = true;
     } else if (miniAcik) { K.mini(0, 0, 0, 0); miniAcik = false; }
   }
   function panelGuncelle() {
@@ -190,7 +190,7 @@
     if (panel && x.video) {
       // Önce küçük pencere yerine oturur, kanal orada başlar
       const r = document.getElementById("onizKutu").getBoundingClientRect();
-      K.mini(r.left, r.top, r.width, r.height); miniAcik = true;
+      kMini(r.left, r.top, r.width, r.height); miniAcik = true;
       K.cal(x.id);
       document.getElementById("onizAd").textContent = temizAd(x.ad);
       setTimeout(() => { panelGuncelle(); calanIsaretle(); }, 800);

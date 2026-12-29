@@ -34,9 +34,17 @@ function git(adres) {
   const ana = /ana\.html/.test(location.pathname);
   if (ana) location.href = adres; else location.replace(adres);
 }
-/* Yan yana görünümde (iframe içinde) sayfa geçişleri bütün ekranda olur */
+/* Yan yana görünümde (iframe içinde): ana ekran, TV, Radyo, YouTube ve çalan sol yarıda açılır
+ * (harita sağda kalır); diğer sayfalar bütün ekranda */
 const YAN = window.top !== window;
-function sayfaGit(u) { (YAN ? window.top : window).location.href = u; }
+const YAN_ICINDE = /^(ana|tv|radyo|youtube|calan)\.html/;
+function sayfaGit(u) { (YAN && !YAN_ICINDE.test(u) ? window.top : window).location.href = u; }
+/* Video önizlemesi: çerçeve içindeysek konum bütün sayfaya göre kaydırılır */
+function kMini(x, y, g, h) {
+  if (!K || !K.mini) return;
+  if (YAN && g > 0 && window.frameElement) { const f = window.frameElement.getBoundingClientRect(); x += f.left; y += f.top; }
+  K.mini(x, y, g, h);
+}
 function rayKur(aktif) {
   if (YAN) return; // iframe içinde şerit yok
   const r = document.createElement("aside");

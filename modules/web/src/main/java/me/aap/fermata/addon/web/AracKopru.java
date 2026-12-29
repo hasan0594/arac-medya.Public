@@ -236,8 +236,11 @@ class AracKopru {
 		App.get().run(() -> MainActivityDelegate.getActivityDelegate(ctx).onSuccess(a ->
 				a.getLib().getItem(id).main().onSuccess(i -> {
 					if (!(i instanceof MediaLib.PlayableItem p)) return;
-					if (AracFragment.videoMu(p)) a.getBody().playItem(p);
-					else a.getMediaServiceBinder().playItem(p);
+					if (AracFragment.videoMu(p)) {
+						boolean yan = yanVideoAc(a);
+						a.getBody().playItem(p);
+						if (yan) yanBildir();
+					} else a.getMediaServiceBinder().playItem(p);
 				})));
 	}
 
@@ -303,7 +306,9 @@ class AracKopru {
 						}
 						cevap(cb, "{\"tamam\":true}");
 						android.util.Log.w("AracTani", "yt cal: oynatiliyor (araba=" + a.isCarActivity() + ")");
+						boolean yan = yanVideoAc(a);
 						a.getBody().playItem(p);
+						if (yan) yanBildir();
 					});
 				})));
 			} catch (Throwable err) {
@@ -859,10 +864,65 @@ class AracKopru {
 			web.getLocationInWindow(w);
 			b.getLocationInWindow(gv);
 			int sol = Math.round(w[0] - gv[0] + x * d), ust = Math.round(w[1] - gv[1] + y * d);
-			me.aap.fermata.ui.view.MiniVideo.dokununca = () -> web.post(this::tamEkran);
+			me.aap.fermata.ui.view.MiniVideo.dokununca = dokununcaTam ? () -> web.post(this::tamEkran) : this::miniDokundu;
 			me.aap.fermata.ui.view.MiniVideo.goster(b, new android.graphics.Rect(sol, ust,
 					sol + Math.round(g * d), ust + Math.round(y2 * d)));
 		}));
+	}
+
+	/* ---------------- Yan yana görünüm: video sol yarıda, harita sağda ---------------- */
+	/** Sol yarıdaki video alanı (sayfanın CSS pikseli: x, y, genişlik, yükseklik); yan yana kapalıysa null. */
+	private static volatile float[] yanAlan;
+	/** Önizlemeye dokununca tam ekrana geçilsin mi (sol yarıdaki büyük videoda hayır). */
+	private static volatile boolean dokununcaTam = true;
+	/** Sürüşte video yok: bu hızın üstünde (km/s) sol yarıya video açılmaz, oynatıcının kilidi devreye girer. */
+	private static final double YAN_HIZ = 15;
+
+	@JavascriptInterface
+	public void yanAlan(float x, float y, float g, float h) {
+		if (!izin()) return;
+		yanAlan = (g > 0 && h > 0) ? new float[]{x, y, g, h} : null;
+	}
+
+	@JavascriptInterface
+	public void miniDokunma(boolean tam) {
+		if (!izin()) return;
+		dokununcaTam = tam;
+	}
+
+	/** Yan yana açıksa ve araç durgunsa videoyu sol yarıya yerleştirir (playItem'dan önce: tam ekrana geçmesin). */
+	private boolean yanVideoAc(MainActivityDelegate a) {
+		float[] r = yanAlan;
+		if (r == null) return false;
+		String u = web.getUrl();
+		if ((u == null) || !u.contains("yanyana")) { yanAlan = null; return false; } // yan yana kapanmış
+		double hiz = me.aap.fermata.auto.SurusTakip.anlikHiz();
+		if (hiz >= YAN_HIZ) {
+			android.util.Log.w("AracTani", "yan video: surus (" + Math.round(hiz) + " km/s), tam ekran oynatici");
+			return false;
+		}
+		me.aap.fermata.ui.view.BodyLayout b = a.getBody();
+		if ((b == null) || !b.isFrameMode()) return false;
+		float d = web.getResources().getDisplayMetrics().density * web.getScaleX();
+		int[] w = new int[2], gv = new int[2];
+		web.getLocationInWindow(w);
+		b.getLocationInWindow(gv);
+		int sol = Math.round(w[0] - gv[0] + r[0] * d), ust = Math.round(w[1] - gv[1] + r[1] * d);
+		dokununcaTam = false;
+		me.aap.fermata.ui.view.MiniVideo.dokununca = this::miniDokundu;
+		me.aap.fermata.ui.view.MiniVideo.goster(b, new android.graphics.Rect(sol, ust, sol + Math.round(r[2] * d), ust + Math.round(r[3] * d)));
+		android.util.Log.w("AracTani", "yan video: sol yarida");
+		return me.aap.fermata.ui.view.MiniVideo.acik(b);
+	}
+
+	/** Yan yana görünümde videoya dokunulunca: sol yarıda büyük görünüm (tam ekran değil). */
+	private void miniDokundu() {
+		web.post(() -> web.evaluateJavascript("window.miniDokundu && miniDokundu()", null));
+	}
+
+	/** Yan yana sayfasına haber ver: sol tarafta video kontrolleri açılsın. */
+	private void yanBildir() {
+		web.post(() -> web.evaluateJavascript("window.yanVideoBasladi && yanVideoBasladi()", null));
 	}
 
 	/** Çalan videoyu tam ekran aç. */

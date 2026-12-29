@@ -199,6 +199,17 @@ body.gece .kart,body.gece .son{background:linear-gradient(155deg,rgba(255,255,25
   body{display:flex;flex-direction:column}
   .ekran{flex:1;height:auto!important;min-height:0}
 }
+/* Yan yana: video sol yarıda büyük (harita sağda kalır) */
+#buyuk{position:fixed;inset:0;z-index:60;background:#000;display:none;flex-direction:column}
+body.buyukAcik #buyuk{display:flex}
+#buyukVideo{flex:1;position:relative;background:#000;min-height:0}
+#buyukSurus{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#fff;text-align:center;padding:20px;font-size:18px;font-weight:700;background:radial-gradient(circle at 50% 40%,#1B2236,#05070C)}
+#buyukSurus small{font-size:14px;font-weight:500;color:#AEB8CF}
+#buyuk.surus #buyukSurus{display:flex}
+.bbar{height:76px;flex:none;display:flex;align-items:center;gap:8px;padding:0 10px;background:#0B0E16;border-top:1px solid rgba(255,255,255,.08);box-sizing:border-box}
+.bbar button{width:52px;height:52px;flex:none;border-radius:16px;border:0;background:rgba(255,255,255,.08);color:#fff;display:flex;align-items:center;justify-content:center}
+.bbar button svg{width:24px;height:24px}
+.bbar .bad{flex:1;min-width:0;color:#E6ECF8;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 <link rel="stylesheet" href="kokpit.css">
 <link rel="stylesheet" href="metal.css">
@@ -247,6 +258,17 @@ body.gece .kart,body.gece .son{background:linear-gradient(155deg,rgba(255,255,25
     <label>Adı<input id="kAd" type="text" placeholder="Ör. Netflix"></label>
     <label>Adresi<input id="kUrl" type="url" placeholder="Ör. netflix.com"></label>
     <div class="satir"><button id="kIptal" type="button">Vazgeç</button><button id="kKaydet" type="button" class="vurgu">Ekle</button></div>
+  </div>
+</div>
+<div id="buyuk" aria-label="Video">
+  <div id="buyukVideo"><div id="buyukSurus"><span>🚗 Sürüş sırasında video gösterilmez</span><small>Ses devam ediyor · araç durunca görüntü geri gelir</small></div></div>
+  <div class="bbar">
+    <button type="button" id="bKucult" aria-label="Küçült"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <span class="bad" id="bAd"></span>
+    <button type="button" id="bOnc" aria-label="Önceki"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+    <button type="button" id="bOy" aria-label="Oynat / duraklat"></button>
+    <button type="button" id="bSnr" aria-label="Sonraki"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+    <button type="button" id="bTam" aria-label="Tam ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
 </div>
 <script src="ortak.js"></script>
@@ -466,7 +488,7 @@ function sonGuncelle() {
   $("sonAlt").textContent = (c.yt || /youtube/i.test(c.id || "")) ? ((c.alt && c.alt !== "Canlı" ? c.alt + " · " : "") + "YouTube") : c.video ? "Canlı TV" : (c.alt || "Radyo");
   // Kart dar ise (bölünmüş ekranın sol tarafı) canlı önizleme yerine logo gösterilir
   const genis = $("gorsel").getBoundingClientRect().width >= 120;
-  const canli = genis && !YAN && !!(simdi.var && simdi.video && K && K.mini && K.videoArka && K.videoArka());
+  const canli = genis && !!(simdi.var && simdi.video && K && K.mini && K.videoArka && K.videoArka());
   if (!gosterilen || gosterilen.id !== c.id || canli !== !!$("canli")) {
     $("sonAd").textContent = temizAd(c.ad);
     $("son").style.setProperty("--sonRenk", renk(c.ad));
@@ -481,12 +503,13 @@ function sonGuncelle() {
 /* Canlı önizleme: video penceresini SON kartındaki kutunun tam üstüne koy */
 let miniAcik = false;
 function miniYerlestir() {
-  const v = $("canli");
+  const v = buyuk ? (buyukSurus ? null : $("buyukVideo")) : $("canli");
   if (!K || !K.mini) return;
   if (!v || document.hidden || document.getElementById("acilis")) { if (miniAcik) { K.mini(0, 0, 0, 0); miniAcik = false; } return; }
   const r = v.getBoundingClientRect();
   if (r.width < 100) { if (miniAcik) { K.mini(0, 0, 0, 0); miniAcik = false; } return; }
-  K.mini(r.left, r.top, r.width, r.height); miniAcik = true;
+  if (K.miniDokunma) K.miniDokunma(!YAN); // yan yanada dokununca sol yarıda büyür, tam ekrana geçmez
+  kMini(r.left, r.top, r.width, r.height); miniAcik = true;
 }
 window.addEventListener("resize", () => setTimeout(miniYerlestir, 60));
 window.addEventListener("acilisBitti", () => setTimeout(miniYerlestir, 50));
@@ -495,6 +518,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && K &
 window.videoKapandi = () => { gosterilen = null; setTimeout(sonGuncelle, 300); };
 $("gorsel").onclick = () => {
   if (!gosterilen) { sayfaGit("tv.html"); return; }
+  if (YAN && $("canli")) { buyukAc(); return; }
   if ($("canli") && K && K.tamEkran) { K.mini(0, 0, 0, 0); miniAcik = false; K.tamEkran(); return; }
   if (gosterilen.video) { if (K) K.cal(gosterilen.id); } else { if (!caliyor && K) K.cal(gosterilen.id); sayfaGit("calan.html"); }
 };
@@ -592,6 +616,45 @@ aktifKart(); setInterval(aktifKart, 2500);
   requestAnimationFrame(ciz);
   addEventListener("pagehide", () => { if (K && K.spektrumBirak) K.spektrumBirak(); });
 })();
+</script>
+<script>
+/* ---------- Yan yana: sol yarıda büyük video ---------- */
+let buyuk = false, buyukSurus = false;
+function buyukAc() {
+  if (!YAN) return;
+  buyuk = true; document.body.classList.add("buyukAcik");
+  buyukGuncelle(); setTimeout(miniYerlestir, 60);
+}
+window.buyukAc = buyukAc;
+function buyukKapat() {
+  buyuk = false; buyukSurus = false; document.body.classList.remove("buyukAcik"); $("buyuk").classList.remove("surus");
+  gosterilen = null; sonGuncelle(); setTimeout(miniYerlestir, 60);
+}
+function buyukGuncelle() {
+  const c = calanBilgi();
+  $("bAd").textContent = c.var ? temizAd(c.ad) : "";
+  $("bOy").innerHTML = (c.var && c.caliyor) ? DURAKLAT_SVG : OYNAT_SVG;
+  if (buyuk && !(c.var && c.video)) buyukKapat();
+}
+$("bKucult").onclick = buyukKapat;
+$("bOnc").onclick = () => { if (K) K.kontrol("onceki"); };
+$("bSnr").onclick = () => { if (K) K.kontrol("sonraki"); };
+$("bOy").onclick = () => { if (!K) return; const c = calanBilgi(); K.kontrol(c.caliyor ? "duraklat" : "oynat"); setTimeout(buyukGuncelle, 400); };
+$("bTam").onclick = () => { if (!K || !K.tamEkran) return; buyuk = false; document.body.classList.remove("buyukAcik"); if (K.miniDokunma) K.miniDokunma(true); K.mini(0, 0, 0, 0); miniAcik = false; K.tamEkran(); };
+// Sürüşte video yok (kapatılamaz): 15 km/s üstünde 3 sn → görüntü gizlenir, 5 km/s altında 4 sn → geri gelir
+let bHizli = 0, bYavas = 0;
+setInterval(() => {
+  if (!buyuk) return;
+  buyukGuncelle();
+  let kmh = null;
+  try { const d = JSON.parse(K.surus()); if (d.aktif && d.taze && typeof d.hiz === "number") kmh = d.hiz; } catch (e) {}
+  if (kmh === null) return;
+  const t = Date.now();
+  if (kmh >= 15) { bYavas = 0; if (!bHizli) bHizli = t; if (!buyukSurus && t - bHizli >= 3000) { buyukSurus = true; $("buyuk").classList.add("surus"); miniYerlestir(); } }
+  else if (kmh <= 5) { bHizli = 0; if (!bYavas) bYavas = t; if (buyukSurus && t - bYavas >= 4000) { buyukSurus = false; $("buyuk").classList.remove("surus"); miniYerlestir(); } }
+  else bHizli = 0;
+}, 1000);
+if (YAN && /[?&]buyuk=1/.test(location.search)) setTimeout(buyukAc, 300);
 </script>
 </body>
 </html>
