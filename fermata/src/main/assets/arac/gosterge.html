@@ -53,6 +53,64 @@ body{background:radial-gradient(90% 120% at 50% 115%,#2A0707 0%,#050507 60%);col
 .alt .ad small{font-size:10px}
 .alt .oy{width:40px;height:40px;border-radius:50%;border:0;background:linear-gradient(145deg,#FBE3A0,#D9A441);color:#1A1206;display:flex;align-items:center;justify-content:center;flex:none}
 #dalga{width:100%;height:18px;margin-top:6px}
+/* ---------- mavi-mor neon görünüm ---------- */
+body{background:radial-gradient(80% 110% at 50% 120%,#13234A 0%,#070B18 55%,#04060C 100%)}
+.kutu{background:linear-gradient(160deg,rgba(20,32,62,.92),rgba(8,12,26,.95));border:1px solid rgba(80,150,255,.28);box-shadow:inset 0 1px 0 rgba(140,190,255,.08),0 0 18px rgba(40,110,255,.08)}
+.kutu small,.mola .s span:first-child{color:#8DA9D6}
+.kutu b em{color:#8DA9D6}
+.ust .gezinti button{background:#0C1428;border-color:rgba(80,150,255,.3)}
+.ust .yon{color:#7FB8FF}
+.mola .b i{background:linear-gradient(90deg,#2E8BFF,#36D6FF)}
+.alt .oy{background:linear-gradient(145deg,#6FD8FF,#3B6BFF);color:#06122B;box-shadow:0 0 14px rgba(60,140,255,.45)}
+.alt .ad small{color:#7FB8FF}
+#dalga{height:46px;margin-top:8px}
+/* ---------- resimdeki yerleşim: kadran | ses dalgası + müzik | harita + kutular, altta menü ---------- */
+.g{padding:10px 16px 8px;gap:8px}
+.ust .hava{font-size:15px;font-weight:700;color:#CFE2FF}
+.orta{display:grid;grid-template-columns:minmax(0,34fr) minmax(0,40fr) minmax(0,30fr);gap:14px;align-items:stretch}
+.kadran{width:auto;height:100%;max-height:100%;aspect-ratio:1;justify-self:center;align-self:center;max-width:100%}
+.merkez{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+#dalga{flex:1;min-height:60px;width:100%;height:auto;margin:0}
+.kart{background:linear-gradient(160deg,rgba(20,32,62,.92),rgba(8,12,26,.95));border:1px solid rgba(80,150,255,.28);border-radius:18px;box-shadow:inset 0 1px 0 rgba(140,190,255,.08),0 0 22px rgba(40,110,255,.10);min-width:0;position:relative;overflow:hidden}
+.muzik{display:flex;align-items:center;gap:12px;padding:10px 12px;flex:none;cursor:pointer}
+.kapak{width:clamp(48px,11vh,76px);aspect-ratio:1;border-radius:12px;flex:none;background:linear-gradient(145deg,#3B2B8F,#E04BD8 60%,#FF8A5B);background-size:cover;background-position:center;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.muzik .ad{flex:1;min-width:0}
+.muzik .ad b{display:block;font-size:clamp(14px,3vh,17px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.muzik .ad small{display:block;font-size:12px;color:#8DA9D6;letter-spacing:.04em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ilerle{height:4px;border-radius:2px;background:rgba(140,180,255,.16);margin-top:8px;overflow:hidden}
+.ilerle i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,#2E8BFF,#36D6FF);box-shadow:0 0 8px #36D6FF;transition:width .9s linear}
+.zaman{display:flex;justify-content:space-between;font-size:11px;color:#8DA9D6;margin-top:3px;font-variant-numeric:tabular-nums}
+.dugmeler{display:flex;align-items:center;gap:6px;flex:none}
+.dugmeler button{width:42px;height:42px;border-radius:50%;border:0;background:transparent;color:#E6EEFF;display:flex;align-items:center;justify-content:center}
+.dugmeler button.oy{width:48px;height:48px}
+.sag{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+.harita{flex:1;min-height:90px;cursor:pointer;background:radial-gradient(120% 100% at 70% 30%,#13284D,#070C18)}
+.harita .arkaHarita::after{background:linear-gradient(180deg,rgba(5,8,16,.15),rgba(5,8,16,.55))}
+.navRozet{position:absolute;left:10px;top:10px;right:10px;z-index:2;display:flex;align-items:center;gap:10px;background:rgba(8,14,30,.78);border:1px solid rgba(90,170,255,.35);border-radius:14px;padding:7px 10px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);max-width:calc(100% - 20px);box-sizing:border-box}
+.nok{font-size:24px;color:#36C8FF;flex:none;line-height:1}
+.nyazi{min-width:0}.nyazi b{display:block;font-size:clamp(15px,3.4vh,20px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nyazi small{display:block;font-size:12px;color:#A9C2E8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kutular{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none}
+.kutu.kucuk{padding:8px 10px;border-radius:14px}
+.kutu.kucuk b{font-size:clamp(16px,3.6vh,22px)}
+.kutu.kucuk b em{font-size:10px}.kutu.kucuk small{font-size:10px}
+.kutu.kucuk small.ek{margin-top:2px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kutu.kucuk small.ek em{font-style:normal;margin-left:2px}
+.ivme{display:flex;align-items:center;gap:6px}.ivme svg{width:clamp(24px,5vh,34px);height:auto;flex:none}
+#ivmeNokta{transition:cx .5s,cy .5s}
+.mola{flex:none;padding:8px 12px}
+.altbar{flex:none;display:flex;align-items:center;gap:4px;height:clamp(40px,8vh,52px);padding:0 10px;border-radius:16px;background:linear-gradient(180deg,rgba(16,26,52,.9),rgba(7,11,22,.95));border:1px solid rgba(80,150,255,.22)}
+.altbar button{height:100%;aspect-ratio:1.3;border:0;background:transparent;color:#8DA9D6;display:flex;align-items:center;justify-content:center;border-radius:12px}
+.altbar button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.altbar button.secili{color:#36D6FF;background:rgba(54,214,255,.1);box-shadow:inset 0 -2px 0 #36D6FF}
+.altbar .bosluk{flex:1}
+.altHava{font-size:15px;font-weight:700;color:#CFE2FF;padding-right:6px}
+@media (max-width:700px) and (min-height:601px){
+  .orta{grid-template-columns:1fr;grid-template-rows:auto auto auto;overflow-y:auto}
+  .kadran{width:min(86vw,46vh);height:auto}
+  #dalga{flex:none;height:70px}.harita{min-height:150px}
+  .ust .yon,.ust .gps span,.altHava,.altbar .bosluk{display:none}
+  .altbar{gap:0;padding:0 4px}.altbar button{flex:1;aspect-ratio:auto}
+}
 #gecmisPanel{position:fixed;inset:0;background:rgba(3,3,5,.78);display:flex;align-items:center;justify-content:center;z-index:30}
 #gecmisPanel[hidden]{display:none}
 .gp{width:min(560px,94vw);max-height:86vh;background:#121217;border:1px solid #2C2C35;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px}
@@ -85,33 +143,57 @@ body{background:radial-gradient(90% 120% at 50% 115%,#2A0707 0%,#050507 60%);col
   <div class="ust">
     <div class="gezinti"><button id="geri" type="button" aria-label="Geri"></button><button id="evDug" type="button" aria-label="Ana ekran"></button></div>
     <span class="saat">--:--</span>
+    <span class="hava" id="hava"></span>
     <span class="yon" id="yon">YÖN —</span>
     <span class="gps" id="gps"><i></i><span id="gpsYazi">Konum bekleniyor</span></span>
   </div>
   <div class="olcek"><div class="cubuk" id="cubuk"></div></div>
   <div class="orta">
-    <div class="yan">
-      <div class="kutu"><small>MESAFE</small><b id="mesafe">0<em>km</em></b></div>
-      <div class="kutu" id="sureKutu" role="button" aria-label="Son yolculuklar"><small>SÜRE ›</small><b id="sure">0<em>dk</em></b></div>
+    <div class="kadran">
+      <svg id="kSvg" viewBox="0 0 320 320" aria-hidden="true"></svg>
+      <span class="levha" id="levha" hidden title="Hız sınırı"><b id="levhaSayi">—</b></span>
+    </div>
+    <div class="merkez">
+      <canvas id="dalga"></canvas>
+      <div class="kart muzik alt" id="alt" role="button" aria-label="Çalan">
+        <div class="kapak" id="kapak"></div>
+        <div class="ad">
+          <b id="calAd">Çalan yok</b><small id="calAlt">ÇALAN YOK</small>
+          <div class="ilerle"><i id="ilerDolu"></i></div>
+          <div class="zaman"><span id="zKonum"></span><span id="zSure"></span></div>
+        </div>
+        <div class="dugmeler">
+          <button type="button" id="onc" aria-label="Önceki"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+          <button class="oy" id="oy" type="button" aria-label="Oynat / duraklat"></button>
+          <button type="button" id="snr" aria-label="Sonraki"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="sag">
+      <div class="kart harita" id="hKart" role="button" aria-label="Haritayı aç">
+        <div class="navRozet" id="navRozet"><span class="nok" id="nOk">➤</span><div class="nyazi"><b id="nM">Nereye gidelim?</b><small id="nT">Haritayı açmak için dokun</small></div></div>
+      </div>
+      <div class="kutular">
+        <div class="kutu kucuk"><small>İVME</small><div class="ivme"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="rgba(90,175,255,.35)" stroke-width="1.5"/><circle cx="20" cy="20" r="9" fill="none" stroke="rgba(90,175,255,.2)" stroke-width="1"/><circle id="ivmeNokta" cx="20" cy="20" r="3.2" fill="#36D6FF"/></svg><b id="ivme">0,00<em>G</em></b></div></div>
+        <div class="kutu kucuk" id="sureKutu" role="button" aria-label="Son yolculuklar"><small>SÜRE ›</small><b id="sure">0<em>dk</em></b><span id="mesafe" hidden></span></div>
+        <div class="kutu kucuk"><small>ORTALAMA</small><b id="ort">0<em>km/s</em></b><small class="ek">MAKS. <span id="max">0</span></small></div>
+      </div>
       <div class="kutu genis mola" id="mola" role="button" aria-label="Mola süresini değiştir">
         <div class="s"><span id="molaYazi">MOLAYA</span><span id="molaKalan">2 sa</span></div>
         <div class="b" id="molaBar"></div>
       </div>
     </div>
-    <div class="kadran">
-      <svg id="kSvg" viewBox="0 0 320 320" aria-hidden="true"></svg>
-      <span class="levha" id="levha" hidden title="Hız sınırı"><b id="levhaSayi">—</b></span>
-    </div>
-    <div class="yan">
-      <div class="kutu"><small>ORTALAMA</small><b id="ort">0<em>km/s</em></b></div>
-      <div class="kutu"><small>EN YÜKSEK</small><b id="max">0<em>km/s</em></b></div>
-      <div class="kutu genis alt" id="alt">
-        <div class="satir"><button class="oy" id="oy" type="button" aria-label="Oynat / duraklat"></button>
-        <div class="ad"><small id="calAlt">ÇALIYOR</small><b id="calAd">Çalan yok</b></div></div>
-        <canvas id="dalga"></canvas>
-      </div>
-    </div>
   </div>
+  <nav class="altbar" aria-label="Bölümler">
+    <button type="button" data-git="ana.html" aria-label="Ana"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
+    <button type="button" data-git="index.html" aria-label="Harita"><svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg></button>
+    <button type="button" data-git="radyo.html" aria-label="Radyo"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
+    <button type="button" data-git="tv.html" aria-label="TV"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 3l4 3 4-3"/></svg></button>
+    <button type="button" data-git="youtube.html" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9v6l5-3z" fill="currentColor"/></svg></button>
+    <button type="button" class="secili" aria-label="Gösterge"><svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg></button>
+    <span class="bosluk"></span>
+    <span class="altHava" id="altHava"></span>
+  </nav>
 </div>
 <div id="gecmisPanel" hidden>
   <div class="gp"><div class="gpb"><b>Son yolculuklar</b><button type="button" id="gpKapat" aria-label="Kapat">✕</button></div><div id="gpListe"></div></div>
@@ -119,7 +201,7 @@ body{background:radial-gradient(90% 120% at 50% 115%,#2A0707 0%,#050507 60%);col
 <script src="ortak.js"></script>
 <script src="kadran.js"></script>
 <script src="harita-arka.js"></script>
-<script>try { arkaHarita(document.body).goster(true); } catch (e) {}</script>
+<script>try { arkaHarita(document.getElementById("hKart")).goster(true); } catch (e) {}</script>
 <script>
 const $ = (i) => document.getElementById(i);
 const OLCEK = 180, PARCA = 45;
@@ -166,7 +248,19 @@ function kadranSinir(v) {
   l.setAttribute("visibility", "visible");
   l.setAttribute("transform", "rotate(" + (-135 + Math.min(v, 180) / 180 * 270) + " 160 160)");
 }
+let ivmeSon = null, ivmeG = 0;
+function ivmeGoster(kmh) {
+  const t = Date.now();
+  if (ivmeSon && t - ivmeSon.t > 300 && t - ivmeSon.t < 4000) {
+    const a = ((kmh - ivmeSon.v) / 3.6) / ((t - ivmeSon.t) / 1000) / 9.81;
+    ivmeG += (a - ivmeG) * 0.5;
+    $("ivme").innerHTML = Math.abs(ivmeG).toFixed(2).replace(".", ",") + "<em>G</em>";
+    $("ivmeNokta").setAttribute("cy", (20 - Math.max(-1, Math.min(1, ivmeG / 0.5)) * 14).toFixed(1));
+  }
+  if (!ivmeSon || t - ivmeSon.t > 300) ivmeSon = { v: kmh, t };
+}
 function goster(kmh) {
+  ivmeGoster(kmh);
   $("hiz").textContent = Math.round(kmh);
   kadran(kmh);
   const n = Math.round(Math.min(kmh, OLCEK) / OLCEK * PARCA);
@@ -303,15 +397,47 @@ function calanGuncelle() {
   $("calAd").textContent = c.var ? temizAd(c.ad) : "Çalan yok";
   $("calAlt").textContent = c.var ? ((c.alt && !/^https?:/i.test(c.alt) ? c.alt : "") || (c.video ? "TV" : "Radyo")).toUpperCase() : "ÇALAN YOK";
   $("oy").innerHTML = caliyor ? DUR : OYNAT;
+  const kap = $("kapak"), logo = c.var && c.logo ? c.logo : "";
+  if (kap.dataset.logo !== logo) { kap.dataset.logo = logo; kap.style.backgroundImage = logo ? 'url("' + logo.replace(/"/g, "%22") + '")' : ""; kap.style.backgroundColor = logo ? "#0B1222" : ""; }
+  const sure = c.var ? +c.sure : -1, konum = c.var ? +c.konum : -1;
+  const sa = (ms) => { const t = Math.max(0, Math.floor(ms / 1000)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
+  if (sure > 0 && konum >= 0) { $("ilerDolu").style.width = Math.min(100, konum / sure * 100) + "%"; $("zKonum").textContent = sa(konum); $("zSure").textContent = sa(sure); }
+  else { $("ilerDolu").style.width = c.var ? "100%" : "0"; $("zKonum").textContent = c.var ? "● CANLI" : ""; $("zSure").textContent = ""; }
 }
 $("oy").onclick = () => { if (K) { K.kontrol(caliyor ? "duraklat" : "oynat"); setTimeout(calanGuncelle, 400); } };
 $("alt").addEventListener("click", (e) => { if (e.target.closest("#oy")) return; location.href = "calan.html"; });
-calanGuncelle(); setInterval(calanGuncelle, 3000);
+calanGuncelle(); setInterval(calanGuncelle, 1000);
+$("onc").onclick = (e) => { e.stopPropagation(); if (K) { K.kontrol("onceki"); setTimeout(calanGuncelle, 500); } };
+$("snr").onclick = (e) => { e.stopPropagation(); if (K) { K.kontrol("sonraki"); setTimeout(calanGuncelle, 500); } };
+document.querySelectorAll(".altbar button[data-git]").forEach((b) => b.onclick = () => git(b.dataset.git));
+$("hKart").onclick = () => git("index.html");
+
+/* ---------- harita kartı: yol tarifi (Harita'da rota açıkken kaydedilen son adım) ---------- */
+function navGoster() {
+  let n = null;
+  try { n = JSON.parse(localStorage.getItem("navAnlik") || "null"); } catch (e) {}
+  const taze = n && Date.now() - n.z < 20000;
+  $("nOk").textContent = taze ? (n.ok || "↑") : "➤";
+  $("nM").textContent = taze ? n.m : "Nereye gidelim?";
+  $("nT").textContent = taze ? (n.t || "") : "Haritayı açmak için dokun";
+}
+navGoster(); setInterval(navGoster, 2000);
+
+/* ---------- hava (Open-Meteo) ---------- */
+const HKOD = { 0: "☀️", 1: "🌤️", 2: "⛅", 3: "☁️", 45: "🌫️", 48: "🌫️", 51: "🌦️", 53: "🌦️", 55: "🌦️", 61: "🌧️", 63: "🌧️", 65: "🌧️", 71: "🌨️", 73: "🌨️", 75: "❄️", 80: "🌦️", 81: "🌧️", 82: "⛈️", 95: "⛈️", 96: "⛈️", 99: "⛈️" };
+function havaAl(lat, lon) {
+  fetch("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current=temperature_2m,weather_code&timezone=auto")
+    .then((r) => r.json()).then((v) => {
+      const t = (HKOD[v.current.weather_code] || "") + " " + Math.round(v.current.temperature_2m) + "°C";
+      $("hava").textContent = t; $("altHava").textContent = Math.round(v.current.temperature_2m) + "°C";
+    }).catch(() => {});
+}
+if (navigator.geolocation) navigator.geolocation.getCurrentPosition((p) => havaAl(p.coords.latitude, p.coords.longitude), () => {}, { maximumAge: 15 * 60 * 1000, timeout: 20000 });
 
 const cv = $("dalga"), g = cv.getContext("2d");
 function boyut() { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d; }
 addEventListener("resize", boyut); boyut();
-let degerler = new Array(48).fill(0);
+let degerler = new Array(64).fill(0);
 function ciz(t) {
   let v = null;
   if (caliyor && K && K.spektrum) v = json(K.spektrum(), null);
@@ -322,13 +448,20 @@ function ciz(t) {
     else h = caliyor ? 0.25 + 0.25 * Math.sin(t / 260 + i * 0.7) * Math.sin(t / 610 + i * 0.23) + 0.15 : 0.05;
     degerler[i] += (Math.max(0.04, Math.min(1, h)) - degerler[i]) * 0.35;
   }
-  const W = cv.width, H = cv.height, w = W / n;
+  const W = cv.width, H = cv.height, w = W / n, taban = H * 0.74;
   g.clearRect(0, 0, W, H);
+  // mavi → mor → pembe çubuklar, altta soluk yansıma
+  const renk = g.createLinearGradient(0, 0, W, 0);
+  renk.addColorStop(0, "#2E8BFF"); renk.addColorStop(0.45, "#8A5CFF"); renk.addColorStop(0.75, "#E04BD8"); renk.addColorStop(1, "#FF4D6D");
+  g.fillStyle = renk;
   for (let i = 0; i < n; i++) {
-    const h = Math.max(2, degerler[i] * H);
-    g.fillStyle = "rgba(242,201,106," + (0.35 + degerler[i] * 0.65) + ")";
-    g.fillRect(i * w + w * 0.2, (H - h) / 2, w * 0.6, h);
+    const h = Math.max(2, degerler[i] * taban);
+    g.globalAlpha = 0.45 + degerler[i] * 0.55;
+    g.fillRect(i * w + w * 0.2, taban - h, w * 0.6, h);
+    g.globalAlpha = 0.16;
+    g.fillRect(i * w + w * 0.22, taban + 2, w * 0.56, Math.min(h * 0.35, H - taban - 2));
   }
+  g.globalAlpha = 1;
   requestAnimationFrame(ciz);
 }
 requestAnimationFrame(ciz);

@@ -735,7 +735,8 @@ class AracKopru {
 			} else if (alt.startsWith("http")) alt = "";
 			return o.put("var", true).put("ad", ad).put("alt", alt).put("caliyor", b.isPlaying())
 					.put("id", i.getId()).put("video", AracFragment.videoMu(i)).put("logo", (logo == null) ? "" : logo)
-					.put("fav", a.getLib().getFavorites().isFavoriteItem(i)).toString();
+					.put("fav", a.getLib().getFavorites().isFavoriteItem(i))
+					.put("konum", b.aracKonumSure()[0]).put("sure", b.aracKonumSure()[1]).toString();
 		});
 		App.get().run(t);
 		try {

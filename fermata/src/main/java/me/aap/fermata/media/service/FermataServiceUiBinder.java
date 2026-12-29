@@ -75,6 +75,23 @@ public class FermataServiceUiBinder extends BasicEventBroadcaster<FermataService
 	}
 
 	@NonNull
+	/** Araç Medya: çalanın konumu ve süresi (ms) {konum, sure}; bilinmiyorsa -1. */
+	public long[] aracKonumSure() {
+		long konum = -1, sure = -1;
+		try {
+			PlaybackStateCompat st = mediaController.getPlaybackState();
+			if (st != null) {
+				konum = st.getPosition();
+				if (st.getState() == PlaybackStateCompat.STATE_PLAYING)
+					konum += (long) ((android.os.SystemClock.elapsedRealtime() - st.getLastPositionUpdateTime()) * st.getPlaybackSpeed());
+			}
+			android.support.v4.media.MediaMetadataCompat m = mediaController.getMetadata();
+			if (m != null) sure = m.getLong(android.support.v4.media.MediaMetadataCompat.METADATA_KEY_DURATION);
+		} catch (Throwable ignore) {
+		}
+		return new long[]{konum, (sure > 0) ? sure : -1};
+	}
+
 	public MediaSessionCallback getMediaSessionCallback() {
 		return sessionCallback;
 	}

@@ -218,6 +218,7 @@
     g("nav-m").textContent = mYazi(kalanAdim);
     g("nav-t").textContent = a.instruction || "";
     isaretGoster(a, kalanAdim);
+    try { localStorage.setItem("navAnlik", JSON.stringify({ m: g("nav-m").textContent, t: a.instruction || "", ok: g("nav-ok").textContent, z: Date.now() })); } catch (e) {}
     const sn = rota.toplamSn * (kalan / Math.max(1, rota.toplamM));
     g("nav-kalan").textContent = mYazi(kalan);
     g("nav-sure").textContent = sureYazi(sn);
