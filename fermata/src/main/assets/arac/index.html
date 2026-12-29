@@ -21,7 +21,7 @@ main{flex:1;position:relative;overflow:hidden}
 section{position:absolute;inset:0;overflow-y:auto;padding:14px;display:none}
 section.acik{display:block}
 #harita{padding:0}
-#map{position:absolute;inset:0}
+#map{position:absolute;inset:0;background:#f8f4f0}body.gece #map{background:#45516E}
 .kart{background:var(--kart);border-radius:18px;padding:16px;margin-bottom:12px}
 .satir{display:flex;align-items:center;gap:12px}
 .buyuk{font-size:44px;font-weight:700;line-height:1}
@@ -236,6 +236,8 @@ try { new MutationObserver(haritaStilGuncelle).observe(document.body, { attribut
 const yerIsaretleri = [];
 function haritaKur() {
   if (!window.maplibregl) { durumYaz("Harita yüklenemedi (internet?)"); return; }
+  // Gece/gündüz önce belirlensin: yoksa harita gündüz açılıp bir saniye sonra geceye geçiyor (boş ekran görünüyordu)
+  try { temaGuncelle(); } catch (e) {}
   harita = new maplibregl.Map({ container: "map", style: haritaStili(),
     center: [31.6061, 40.7350], zoom: 12, attributionControl: { compact: true } });
   const el = document.createElement("div");
