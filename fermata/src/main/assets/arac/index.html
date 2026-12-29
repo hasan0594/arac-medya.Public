@@ -219,10 +219,24 @@ function durumYaz(t) { if (!t && !harita && !window.maplibregl) t = "Harita yük
 
 // ---------- harita ----------
 let harita = null, benimIsaret = null, ilkOdak = true;
+/* Gündüz açık (liberty), gece koyu mavi (fiord). Eski "dark" stil neredeyse simsiyahtı, yollar seçilmiyordu. */
+const HARITA_GUNDUZ = "https://tiles.openfreemap.org/styles/liberty", HARITA_GECE = "https://tiles.openfreemap.org/styles/fiord";
+function haritaStili() { return document.body.classList.contains("gece") ? HARITA_GECE : HARITA_GUNDUZ; }
+let haritaSonStil = null;
+function haritaStilGuncelle() {
+  if (!harita) return;
+  const st = haritaStili();
+  if (st === haritaSonStil) return;
+  haritaSonStil = st;
+  harita.setStyle(st);
+  // Stil değişince rota katmanı silinir: yeniden çiz
+  harita.once("style.load", () => { try { if (window.navRotaCiz) window.navRotaCiz(); } catch (e) {} });
+}
+try { new MutationObserver(haritaStilGuncelle).observe(document.body, { attributes: true, attributeFilter: ["class"] }); } catch (e) {}
 const yerIsaretleri = [];
 function haritaKur() {
   if (!window.maplibregl) { durumYaz("Harita yüklenemedi (internet?)"); return; }
-  harita = new maplibregl.Map({ container: "map", style: "https://tiles.openfreemap.org/styles/dark",
+  harita = new maplibregl.Map({ container: "map", style: haritaStili(),
     center: [31.6061, 40.7350], zoom: 12, attributionControl: { compact: true } });
   const el = document.createElement("div");
   el.style.cssText = "width:22px;height:22px;border-radius:50%;background:#3DDBC4;border:3px solid #fff;box-shadow:0 0 0 6px #3DDBC455";
@@ -230,6 +244,7 @@ function haritaKur() {
   $("btn-konum").onclick = () => { if (konum) harita.easeTo({ center: [konum.lon, konum.lat], zoom: 15 }); };
   // Gizli sekmede açılınca ya da bölünmüş ekranda genişlik değişince harita boyutunu yenile (siyah ekran olmasın)
   try { new ResizeObserver(() => harita.resize()).observe($("map")); } catch (e) {}
+  haritaSonStil = haritaStili();
   harita.on("error", (e) => { if (e && e.error && /Failed to fetch|NetworkError/i.test(String(e.error.message))) durumYaz("Harita yüklenemiyor (internet?)"); });
 }
 dinleyiciler.push((k) => {

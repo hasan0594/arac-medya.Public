@@ -128,6 +128,7 @@
     };
     if (harita.isStyleLoaded()) kur(); else harita.once("load", kur);
   }
+  window.navRotaCiz = () => { if (rota) rotaCiz(); };
   let hedefIsaret = null;
   async function git(lat, lon, ad) {
     // Harita sekmesine geç
