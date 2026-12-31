@@ -381,7 +381,7 @@
 
     <string name="about">About</string>
     <string name="about_html"><![CDATA[<H1 align="center">Araç Medya</H1>
-        <p>Android Auto app for TV, radio, YouTube and navigation, by Hasan (hasan0594).</p>
+        <p>Android Auto app for TV, radio, YouTube and navigation, by KILIÇOĞLU MEDYA.</p>
         <p>Modified version of <b>Fermata Media Player</b> by Andrey Pavlenko. Licensed under GPL-3.0, without any warranty.</p>
         <p><b>Version:</b> %1$s (%2$d)</p>
         <p><b>Source code:</b> <a href="%3$s">%3$s</a></p>

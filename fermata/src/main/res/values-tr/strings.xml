@@ -363,7 +363,7 @@
 
     <string name="about">Hakkında</string>
     <string name="about_html"><![CDATA[<H1 align="center">Araç Medya</H1>
-        <p>Android Auto için TV, radyo, YouTube ve navigasyon uygulaması. Hazırlayan: Hasan (hasan0594).</p>
+        <p>Android Auto için TV, radyo, YouTube ve navigasyon uygulaması. Hazırlayan: KILIÇOĞLU MEDYA.</p>
         <p>Andrey Pavlenko\'nun <b>Fermata Media Player</b> uygulamasının değiştirilmiş hâlidir. GPL-3.0 lisanslıdır, garanti verilmez.</p>
         <p><b>Sürüm:</b> %1$s (%2$d)</p>
         <p><b>Kaynak kodu:</b> <a href="%3$s">%3$s</a></p>
