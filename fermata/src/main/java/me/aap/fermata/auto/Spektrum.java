@@ -18,6 +18,9 @@ public final class Spektrum {
 	private static final float[] ham = new float[BANT];
 	private static float kazancTepe;
 	private static long sonHata;
+	/** Sessiz (hep sıfır) gelen oturum: YouTube/TV başka bir oynatıcıdan çalınca olur. */
+	private static int bosOturum = Integer.MIN_VALUE;
+	private static int sifirSay;
 
 	private Spektrum() {
 	}
@@ -27,6 +30,8 @@ public final class Spektrum {
 		if (System.currentTimeMillis() - sonHata < 10000) return null; // hata sonrası 10 sn bekle
 		try {
 			int s = AudioEffects.aracSonOturum;
+			// Çalan oturum sessizse genel ses çıkışını (oturum 0) dinle
+			if (s == bosOturum) s = 0;
 			if ((vis == null) || (s != oturum)) {
 				birak();
 				oturum = s;
@@ -40,6 +45,18 @@ public final class Spektrum {
 			byte[] fft = new byte[vis.getCaptureSize()];
 			if (vis.getFft(fft) != Visualizer.SUCCESS) return null;
 			int n = fft.length / 2;
+			int dolu = 0;
+			for (int k = 2; k < fft.length; k++) if (fft[k] != 0) dolu++;
+			if (dolu < 4) {
+				// ~2 sn boyunca hiç ses yoksa bu oturum yanlış: genel çıkışa geç
+				if ((oturum != 0) && (++sifirSay > 120)) {
+					Log.i("Spektrum: oturum ", oturum, " sessiz, genel cikisa geciliyor");
+					bosOturum = oturum;
+					sifirSay = 0;
+				}
+			} else {
+				sifirSay = 0;
+			}
 			int[] out = new int[BANT];
 			// Logaritmik bantlar: bas sesler solda, tizler sağda
 			for (int b = 0; b < BANT; b++) {
@@ -71,6 +88,7 @@ public final class Spektrum {
 			return out;
 		} catch (Throwable ex) {
 			Log.d("Spektrum yok: ", ex);
+			if (oturum == 0) bosOturum = Integer.MIN_VALUE; // genel çıkış da olmadı: oturuma dön
 			birak();
 			oturum = -1;
 			sonHata = System.currentTimeMillis();
