@@ -67,7 +67,11 @@
         <div class="seg" id="geriGel"><button type="button" data-d="1">1 sn</button><button type="button" data-d="4">4 sn</button><button type="button" data-d="8">8 sn</button></div></div>
       <div class="satir"><div class="y"><p class="b">Yedekle</p><p class="a" id="yDurum">Favoriler, kısayollar, ev, ayarlar ve geçmiş tek dosyaya (İndirilenler/AracMedya)</p></div><button class="dg" type="button" id="yKaydet">Yedekle</button><button class="dg" type="button" id="yYukle">Geri yükle</button></div>
       <div class="satir"><div class="y"><p class="b">Fermata ayarları</p><p class="a">Fermata Auto'nun orijinal ayar ekranı: oynatıcı, ses, altyazı, eklentiler</p></div><button class="dg" type="button" data-h="gelismis">Aç</button></div>
-      <div class="satir"><div class="y"><p class="b">Tanılama raporu</p><p class="a" id="tDurum">Sorun olursa kopyala, Claude'a yapıştır</p></div><button class="dg" type="button" id="tKopyala">Kopyala</button></div>
+      <div class="satir"><div class="y"><p class="b">Tanılama raporu</p><p class="a" id="tDurum">Sorun olursa kopyala, uygulamayı aldığın kişiye gönder</p></div><button class="dg" type="button" id="tKopyala">Kopyala</button></div>
+      <div class="satir"><div class="y"><p class="b">Araç Medya</p><p class="a" id="hSurum">Sürüm bilgisi yalnızca uygulamada görünür</p><p class="a">Hazırlayan: Hasan (GitHub: hasan0594)</p></div></div>
+      <div class="satir"><div class="y"><p class="b">Resmî sürüm</p><p class="a">Yalnızca şu adresten indirilir: github.com/hasan0594/arac-medya.Public. Başka yerden gelen ya da değiştirilmiş sürümler hazırlayana ait değildir.</p></div></div>
+      <div class="satir"><div class="y"><p class="b">Lisans</p><p class="a">Andrey Pavlenko'nun Fermata Auto uygulaması temel alınarak hazırlandı. GPL-3.0 lisanslıdır, garanti verilmez. Kaynak kodu ve lisans metni yukarıdaki adrestedir. Değiştirilmiş sürümler Araç Medya adını ve HK logosunu kullanamaz.</p></div></div>
+      <div class="satir"><div class="y"><p class="b">Sürüş güvenliği</p><p class="a">Sürerken video izleme. Radar, hız sınırı ve yol bilgileri eksik ya da yanlış olabilir, trafik levhalarına uy.</p></div></div>
       <div class="satir"><div class="y"><p class="b">Telefon kilidi</p><p class="a" id="kDurum">…</p></div><button class="dg" type="button" id="kDugme">Ayarlar</button></div>
       <div class="satir"><div class="y"><p class="b">Konum izni</p><p class="a" id="lDurum">…</p></div><button class="dg" type="button" id="lDugme">Her zaman</button></div>
       <div class="satir"><div class="y"><p class="b">Arabada görünürlük</p><p class="a" id="vDurum">…</p><p class="a" id="vKaynak" style="opacity:.7;font-size:.85em"></p></div><button class="dg vurgu" type="button" id="vDugme">Shizuku ile onar</button></div>
@@ -173,6 +177,7 @@ function guncellemeBak() {
   document.getElementById("gDurum").textContent = "v" + K.surum() + " yüklü · " + (bekleyen ? "v" + bekleyen + " kurulmaya hazır" : y);
   document.getElementById("gDugme").textContent = bekleyen ? "Kur" : "Denetle";
   document.getElementById("surumNot").textContent = "Araç Medya v" + K.surum() + " · Fermata Auto tabanlı (GPL-3.0)";
+  document.getElementById("hSurum").textContent = "Sürüm " + K.surum();
 }
 document.getElementById("gDugme").onclick = () => {
   if (!K) return;
@@ -186,7 +191,7 @@ document.getElementById("tKopyala").onclick = () => {
   const d = document.getElementById("tDurum");
   if (!K || !K.tanilamaKopyala) { d.textContent = "Sadece uygulamada çalışır"; return; }
   d.textContent = "Hazırlanıyor…";
-  setTimeout(() => { const t = K.tanilamaKopyala(); d.textContent = "Kopyalandı (" + t.split("\n").length + " satır). Sohbete yapıştırabilirsin."; }, 50);
+  setTimeout(() => { const t = K.tanilamaKopyala(); d.textContent = "Kopyalandı (" + t.split("\n").length + " satır). Mesaja yapıştırıp gönderebilirsin."; }, 50);
 };
 
 /* İnternetsiz ses tanıma */
@@ -313,6 +318,7 @@ document.getElementById("yYukle").onclick = () => {
     ["Android Auto", "Gizli ekran, telefon karartma, kilit ve izinler", "🚗", "#20b07a", ["Bölünmüş ekranda gizli ekran", "Gizli ekranda ilk açılan", "Gizli ekranda yazı", "Araç Medya klavyesi", "Direksiyon tuş testi", "Ayrı ayna uygulaması", "Shizuku'yu yeniden başlat", "Gizli ekran türü", "Araca bağlanınca uygulamayı aç", "Telefon ekranını karart", "Ekran yansıtma", "Shizuku (kilitliyken çalışma)", "Telefon kilidi", "Konum izni"]],
     ["Sistem", "Güncelleme, yedek, Fermata ayarları", "⚙️", "#6b7280", ["Güncelleme", "Yedekle", "Fermata ayarları", "Tanılama raporu"]],
     ["Onarma ekranı", "Uygulama arabada görünmüyorsa", "🛠️", "#14a3c7", ["Arabada görünürlük", "Görünürlüğü test et", "Bilgisayarla onar"]],
+    ["Hakkında", "Sürüm, hazırlayan ve lisans", "ℹ️", "#c9a24a", ["Araç Medya", "Resmî sürüm", "Lisans", "Sürüş güvenliği"]],
   ];
   const ikili = document.querySelector(".ikili");
   const satirlar = {};

@@ -4,6 +4,17 @@ Android Auto için video, YouTube, IPTV, radyo ve ekran yansıtma uygulaması.
 
 Bu proje, Andrey Pavlenko'nun açık kaynak **Fermata Auto** uygulamasının (https://github.com/AndreyPavlenko/Fermata) kişisel bir uyarlamasıdır ve onun gibi **GPL-3.0** lisanslıdır (LICENSE dosyasına bakın).
 
+**Kurulum:** [KURULUM.md](KURULUM.md) · **İndirme:** [Releases](https://github.com/hasan0594/arac-medya.Public/releases/latest)
+
+## Ad ve logo
+
+Kaynak kodu GPL-3.0 koşullarıyla kullanılabilir, değiştirilebilir ve dağıtılabilir. Araç Medya için eklenen bölümlerde, GPL-3.0'ın 7. maddesinin (c) ve (e) bentlerine göre şu ek koşullar geçerlidir:
+
+- Değiştirilmiş sürümler, değiştirildiklerini açıkça belirtmeli ve özgün Araç Medya gibi tanıtılmamalıdır.
+- "Araç Medya" adı ve HK logosu için kullanım izni verilmez. Değiştirilmiş sürümler başka bir ad ve logo kullanmalıdır.
+
+Fermata'dan gelen bölümler kendi GPL-3.0 koşullarına bağlıdır. Uygulama garanti verilmeden sunulur.
+
 ## Derleme ve güncelleme
 
 - `main` dalına her gönderimde GitHub Actions APK derler (Actions › son çalışma › Artifacts).

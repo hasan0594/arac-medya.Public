@@ -181,7 +181,8 @@ public class FermataApplication extends NetSplitCompatApp {
 	@Nullable
 	@Override
 	public String getCrashReportEmail() {
-		return "andrey.a.pavlenko@gmail.com";
+		// Araç Medya: çökme raporu özgün Fermata yazarına gitmesin; alıcıyı kullanıcı seçer
+		return "";
 	}
 
 	public boolean isMirroringMode() {
