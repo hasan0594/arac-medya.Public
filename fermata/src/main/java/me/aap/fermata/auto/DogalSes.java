@@ -106,6 +106,11 @@ public final class DogalSes {
 						android.util.Log.w("AracTani", "dogal ses inmedi: " + e);
 					}
 				}
+				// Artık listede olmayan eski ses dosyalarını sil (ses seviyesi düzeltilince adresler değişti)
+				java.util.Set<String> gecerli = new java.util.HashSet<>();
+				for (String u : m.values()) gecerli.add(dosya(a, u).getName());
+				File[] hepsi = new File(a.getFilesDir(), "dogal_ses").listFiles();
+				if (hepsi != null) for (File x : hepsi) if (!gecerli.contains(x.getName())) x.delete();
 			} finally {
 				indiriliyor = false;
 				android.util.Log.w("AracTani", "dogal ses indirildi: " + ok + " yeni, toplam " + durum(a));
