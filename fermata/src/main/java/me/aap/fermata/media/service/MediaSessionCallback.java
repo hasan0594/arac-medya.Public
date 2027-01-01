@@ -475,6 +475,8 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 		KeyEvent e = mediaButtonEvent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
 		me.aap.fermata.auto.TusTesti.tus(e, "medya tuşu");
 		if (e == null) return super.onMediaButtonEvent(mediaButtonEvent);
+		if ((e.getAction() == KeyEvent.ACTION_DOWN) && (e.getRepeatCount() == 0))
+			me.aap.fermata.auto.Asistan.olay("medya tuşu " + KeyEvent.keyCodeToString(e.getKeyCode()));
 		// Araç Medya: medya dışı tuşlar (medya tuşları aşağıda komuta çevrilip orada asistana bakılır)
 		if (me.aap.fermata.auto.Asistan.kimlik(e).startsWith("tus:")) {
 			if ((e.getAction() == KeyEvent.ACTION_DOWN) && (e.getRepeatCount() == 0)

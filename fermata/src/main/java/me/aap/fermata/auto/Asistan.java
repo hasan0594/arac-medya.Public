@@ -145,6 +145,7 @@ public final class Asistan {
 		if (ekranTusu || (kimlik == null)) return false;
 		long simdi = android.os.SystemClock.uptimeMillis();
 		String[] at0 = atama(c);
+		olay("tuş " + kimlik + (tanitiliyor() ? " (tanıtma)" : "") + " atama=" + ((at0 == null) ? "-" : at0[0] + "/" + at0[1]) + " arabada=" + calisiyor);
 		android.util.Log.w("AracTani", "tus geldi: " + kimlik + " atama=" + ((at0 == null) ? "-" : at0[0] + "/" + at0[1])
 				+ " acik=" + acik(c) + " arabada=" + calisiyor);
 		if (tanitiliyor()) {
@@ -164,6 +165,7 @@ public final class Asistan {
 		if ((a == null) || !a[0].equals(kimlik)) return false;
 		if ("tek".equals(a[1])) {
 			android.util.Log.w("AracTani", "asistan: direksiyon tusu " + kimlik);
+			olay("→ asistan açıldı");
 			uyandir(c);
 			return true;
 		}
@@ -171,6 +173,7 @@ public final class Asistan {
 			ANA.removeCallbacks(bekleyenTus);
 			bekleyenTus = null;
 			android.util.Log.w("AracTani", "asistan: direksiyon cift basis " + kimlik);
+			olay("→ çift basış: asistan açıldı");
 			uyandir(c);
 			return true;
 		}
@@ -185,6 +188,22 @@ public final class Asistan {
 		bekleyenTusZaman = simdi;
 		ANA.postDelayed(r, 650);
 		return true;
+	}
+
+	/** Tanı raporu için son tuşlar ve yapay zekâ denemeleri. */
+	private static final java.util.ArrayDeque<String> SON_OLAYLAR = new java.util.ArrayDeque<>();
+
+	public static void olay(String s) {
+		synchronized (SON_OLAYLAR) {
+			SON_OLAYLAR.addLast(new java.text.SimpleDateFormat("HH:mm:ss", TR).format(new java.util.Date()) + " " + s);
+			while (SON_OLAYLAR.size() > 15) SON_OLAYLAR.removeFirst();
+		}
+	}
+
+	static String olaylar() {
+		synchronized (SON_OLAYLAR) {
+			return SON_OLAYLAR.isEmpty() ? " -" : "\n  " + String.join("\n  ", SON_OLAYLAR);
+		}
 	}
 
 	/** Bu tuş asistana atanmış mı (ya da şu an tanıtılıyor mu). */
@@ -278,7 +297,7 @@ public final class Asistan {
 		return "açık=" + acik(c) + " ad=" + ad(c) + " adlaUyanma=" + kelimeAcik(c) + " tuş=" + tusModu(c) + ("ozel".equals(tusModu(c)) ? "(" + tusAdi(prefs(c).getString("tusKimlik", "")) + "," + prefs(c).getString("tusSayi", "cift") + ")" : "") + " doğalSes=" + DogalSes.durum(c) + " anahtar=" + !anahtar(c).isEmpty() + (sonYzHata.isEmpty() ? "" : " yzHata=" + sonYzHata) + "\ntelefon sesi: " + Konusucu.secili + " · Türkçe sesler: " + Konusucu.sesler(c) + " arabada=" + calisiyor + " durum=" + d
 				+ " sesModeli=" + CevrimdisiSes.durum(c)
 				+ " mikrofonİzni=" + (c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
-				+ " hata=" + hataSay + " önem=" + onem + "\nson duyulan: " + sd + "\nduyduğu son cümleler:" + (g.length() == 0 ? " -" : g);
+				+ " hata=" + hataSay + " önem=" + onem + "\nson duyulan: " + sd + "\nduyduğu son cümleler:" + (g.length() == 0 ? " -" : g) + "\nson tuşlar ve yapay zekâ:" + olaylar();
 	}
 
 	/** Tanı için duyulan son cümleler (saatleriyle). */
@@ -468,6 +487,7 @@ public final class Asistan {
 
 	/** Elle (düğmeyle) uyandırma: ayarlardaki "Şimdi dene" ve mikrofon düğmesi. */
 	public static void uyandir(Context c) {
+		olay("asistan dinlemeye başladı");
 		app = c.getApplicationContext();
 		uyandi(app, null);
 	}
@@ -520,6 +540,7 @@ public final class Asistan {
 
 	/** Komutu işler: hafıza, bilinen komutlar, sonra yapay zekâ. */
 	public static void isle(Context c, String metin) {
+		olay("duydu: " + ((metin == null) ? "-" : metin));
 		String m = metin.trim(), k = m.toLowerCase(TR);
 		android.util.Log.w("AracTani", "asistan komut: " + m);
 		if (k.matches("^(bunu )?hatırla[:,]? .+") || k.matches("^.+ (olduğunu )?hatırla$")) {
@@ -658,12 +679,14 @@ public final class Asistan {
 					try {
 						cevap = gemini(c, key, model, soru);
 						hata = null;
+						olay("yapay zekâ cevap verdi (" + model + ")");
 						sonYzHata = "";
 						break outer;
 					} catch (Throwable err) {
 						String e = String.valueOf(err.getMessage());
 						sonYzHata = model + ": " + err.getClass().getSimpleName() + " " + e;
 						android.util.Log.w("AracTani", "yapay zeka hata " + sonYzHata);
+						olay("yapay zekâ hata " + sonYzHata.substring(0, Math.min(160, sonYzHata.length())));
 						if (e.contains("403") || e.contains("API_KEY_INVALID") || e.contains("API key not valid")) {
 							hata = "Yapay zekâ anahtarı kabul edilmedi. Ayarlardan anahtarı kontrol et.";
 							break outer;
