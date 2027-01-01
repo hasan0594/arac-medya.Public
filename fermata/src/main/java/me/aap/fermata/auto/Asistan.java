@@ -144,6 +144,9 @@ public final class Asistan {
 	public static boolean tus(Context c, String kimlik, Runnable normal) {
 		if (ekranTusu || (kimlik == null)) return false;
 		long simdi = android.os.SystemClock.uptimeMillis();
+		String[] at0 = atama(c);
+		android.util.Log.w("AracTani", "tus geldi: " + kimlik + " atama=" + ((at0 == null) ? "-" : at0[0] + "/" + at0[1])
+				+ " acik=" + acik(c) + " arabada=" + calisiyor);
 		if (tanitiliyor()) {
 			tanitBitis = 0;
 			tanitYut = simdi + 1200;
@@ -182,6 +185,14 @@ public final class Asistan {
 		bekleyenTusZaman = simdi;
 		ANA.postDelayed(r, 650);
 		return true;
+	}
+
+	/** Bu tuş asistana atanmış mı (ya da şu an tanıtılıyor mu). */
+	public static boolean tusAsistanin(Context c, String kimlik) {
+		if (tanitiliyor()) return true;
+		if (!acik(c) || !calisiyor) return false;
+		String[] a = atama(c);
+		return (a != null) && a[0].equals(kimlik);
 	}
 
 	public static String ad(Context c) {
@@ -264,7 +275,7 @@ public final class Asistan {
 		synchronized (DUYULANLAR) {
 			for (String x : DUYULANLAR) g.append("\n  · ").append(x);
 		}
-		return "açık=" + acik(c) + " ad=" + ad(c) + " adlaUyanma=" + kelimeAcik(c) + " tuş=" + tusModu(c) + ("ozel".equals(tusModu(c)) ? "(" + tusAdi(prefs(c).getString("tusKimlik", "")) + "," + prefs(c).getString("tusSayi", "cift") + ")" : "") + " doğalSes=" + DogalSes.durum(c) + "\ntelefon sesi: " + Konusucu.secili + " · Türkçe sesler: " + Konusucu.sesler(c) + " arabada=" + calisiyor + " durum=" + d
+		return "açık=" + acik(c) + " ad=" + ad(c) + " adlaUyanma=" + kelimeAcik(c) + " tuş=" + tusModu(c) + ("ozel".equals(tusModu(c)) ? "(" + tusAdi(prefs(c).getString("tusKimlik", "")) + "," + prefs(c).getString("tusSayi", "cift") + ")" : "") + " doğalSes=" + DogalSes.durum(c) + " anahtar=" + !anahtar(c).isEmpty() + (sonYzHata.isEmpty() ? "" : " yzHata=" + sonYzHata) + "\ntelefon sesi: " + Konusucu.secili + " · Türkçe sesler: " + Konusucu.sesler(c) + " arabada=" + calisiyor + " durum=" + d
 				+ " sesModeli=" + CevrimdisiSes.durum(c)
 				+ " mikrofonİzni=" + (c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
 				+ " hata=" + hataSay + " önem=" + onem + "\nson duyulan: " + sd + "\nduyduğu son cümleler:" + (g.length() == 0 ? " -" : g);
@@ -623,6 +634,9 @@ public final class Asistan {
 		return prefs(c).getString("anahtar", "").trim();
 	}
 
+	/** Son yapay zekâ hatası (tanı raporu için). */
+	static volatile String sonYzHata = "";
+
 	public interface Cevap {
 		void geldi(String cevap, String hata);
 	}
@@ -637,28 +651,40 @@ public final class Asistan {
 		new Thread(() -> {
 			String cevap = null, hata = null;
 			String ozel = prefs(c).getString("model", "").trim();
-			String[] modeller = ozel.isEmpty() ? new String[]{"gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash"} : new String[]{ozel};
+			String[] modeller = ozel.isEmpty() ? new String[]{"gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-lite", "gemini-flash-lite-latest"} : new String[]{ozel};
+			outer:
 			for (String model : modeller) {
-				try {
-					cevap = gemini(c, key, model, soru);
-					hata = null;
-					break;
-				} catch (Throwable err) {
-					String e = String.valueOf(err.getMessage());
-					Log.e(err, "Gemini: ", model);
-					if (e.contains("400") || e.contains("403") || e.contains("API key")) {
-						hata = "Yapay zekâ anahtarı kabul edilmedi. Ayarlardan anahtarı kontrol et.";
-						break;
+				for (int deneme = 0; deneme < 2; deneme++) {
+					try {
+						cevap = gemini(c, key, model, soru);
+						hata = null;
+						sonYzHata = "";
+						break outer;
+					} catch (Throwable err) {
+						String e = String.valueOf(err.getMessage());
+						sonYzHata = model + ": " + err.getClass().getSimpleName() + " " + e;
+						android.util.Log.w("AracTani", "yapay zeka hata " + sonYzHata);
+						if (e.contains("403") || e.contains("API_KEY_INVALID") || e.contains("API key not valid")) {
+							hata = "Yapay zekâ anahtarı kabul edilmedi. Ayarlardan anahtarı kontrol et.";
+							break outer;
+						}
+						if (err instanceof java.net.UnknownHostException) {
+							hata = "İnternet bağlantısı yok.";
+							break outer;
+						}
+						if (e.contains("429")) {
+							hata = "Yapay zekâ kotası doldu, biraz sonra tekrar dene.";
+							continue outer; // başka modelin kotası olabilir
+						}
+						hata = "Yapay zekâya ulaşılamadı.";
+						// Sunucu yoğunsa / zaman aşımıysa aynı modeli bir kez daha dene
+						boolean gecici = e.contains("HTTP 5") || (err instanceof java.net.SocketTimeoutException);
+						if (!gecici) break;
+						try {
+							Thread.sleep(1200);
+						} catch (InterruptedException ignore) {
+						}
 					}
-					if (e.contains("429")) {
-						hata = "Yapay zekâ kotası doldu, biraz sonra tekrar dene.";
-						break;
-					}
-					if (err instanceof java.net.UnknownHostException) {
-						hata = "İnternet bağlantısı yok.";
-						break;
-					}
-					hata = "Yapay zekâya ulaşılamadı.";
 				}
 			}
 			String c2 = cevap, h2 = hata;
@@ -684,7 +710,7 @@ public final class Asistan {
 				.put("systemInstruction", new JSONObject().put("parts", new JSONArray().put(new JSONObject().put("text", sys.toString()))))
 				.put("contents", new JSONArray().put(new JSONObject().put("role", "user")
 						.put("parts", new JSONArray().put(new JSONObject().put("text", soru)))))
-				.put("generationConfig", new JSONObject().put("maxOutputTokens", 400).put("temperature", 0.6));
+				.put("generationConfig", yzAyar(model));
 		HttpURLConnection h2 = (HttpURLConnection) new URL("https://generativelanguage.googleapis.com/v1beta/models/"
 				+ model + ":generateContent").openConnection();
 		h2.setRequestMethod("POST");
@@ -700,12 +726,22 @@ public final class Asistan {
 		String yanit = oku((kod >= 400) ? h2.getErrorStream() : h2.getInputStream());
 		if (kod >= 400) throw new java.io.IOException("HTTP " + kod + " " + yanit.substring(0, Math.min(200, yanit.length())));
 		JSONObject j = new JSONObject(yanit);
-		JSONArray parts = j.getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts");
+		JSONArray cand = j.optJSONArray("candidates");
+		JSONObject icerik = ((cand == null) || (cand.length() == 0)) ? null : cand.getJSONObject(0).optJSONObject("content");
+		JSONArray parts = (icerik == null) ? null : icerik.optJSONArray("parts");
+		if (parts == null) throw new java.io.IOException("metin yok " + yanit.substring(0, Math.min(200, yanit.length())));
 		StringBuilder sb = new StringBuilder();
 		for (int i = 0; i < parts.length(); i++) sb.append(parts.getJSONObject(i).optString("text"));
 		String s = sb.toString().replaceAll("[*#_`>]+", "").replaceAll("\\s+", " ").trim();
 		if (s.isEmpty()) throw new java.io.IOException("bos cevap");
 		return s;
+	}
+
+	/** 2.5 modellerinde "düşünme" kapalı: yoksa kısa çıktı sınırını düşünmeye harcayıp boş döner. */
+	private static JSONObject yzAyar(String model) throws org.json.JSONException {
+		JSONObject g = new JSONObject().put("maxOutputTokens", 1024).put("temperature", 0.6);
+		if (model.contains("2.5")) g.put("thinkingConfig", new JSONObject().put("thinkingBudget", 0));
+		return g;
 	}
 
 	private static String oku(InputStream in) throws java.io.IOException {

@@ -486,6 +486,9 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 		// look like Fermata's own, as AndroidX MediaButtonReceiver passes the buttons it receives on
 		// through Fermata's controller. This is also kept for an action that runs after this returns
 		// (e.g. waiting for a double click).
+		// Araç Medya: asistana atanmış medya tuşu Fermata'nın çift tıklama işleyicisine gitmesin
+		// (yoksa ikinci basışı "çift tık" eylemi olarak yutar, asistan hiç uyanmaz)
+		if (asistanMedyaTusu(e)) return true;
 		return handleKeyEvent(this, e, true, (i, ke) -> super.onMediaButtonEvent(mediaButtonEvent));
 	}
 
@@ -833,6 +836,35 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 				tusGecir = false;
 			}
 		});
+	}
+
+	private boolean asistanMedyaTusu(KeyEvent e) {
+		String kim = me.aap.fermata.auto.Asistan.kimlik(e);
+		if (kim.startsWith("tus:")) return false;
+		android.content.Context c = me.aap.fermata.FermataApplication.get();
+		if (!me.aap.fermata.auto.Asistan.tusAsistanin(c, kim)) return false;
+		if ("Oynat/Duraklat".equals(kim) && (System.currentTimeMillis() - me.aap.fermata.auto.Asistan.baglantiZamani < 15000)) return false;
+		if ((e.getAction() != KeyEvent.ACTION_DOWN) || (e.getRepeatCount() != 0)) return true;
+		Runnable normal = switch (kim) {
+			case "Sonraki" -> this::onSkipToNext;
+			case "Önceki" -> this::onSkipToPrevious;
+			case "İleri sar" -> this::onFastForward;
+			case "Geri sar" -> this::onRewind;
+			default -> () -> {
+				android.support.v4.media.session.PlaybackStateCompat st = session.getController().getPlaybackState();
+				if ((st != null) && (st.getState() == android.support.v4.media.session.PlaybackStateCompat.STATE_PLAYING)) onPause();
+				else onPlay();
+			};
+		};
+		me.aap.fermata.auto.Asistan.tus(c, kim, () -> {
+			tusGecir = true;
+			try {
+				normal.run();
+			} finally {
+				tusGecir = false;
+			}
+		});
+		return true;
 	}
 
 	/** Oynat/Duraklat yalnızca dışarıdan (direksiyon) gelince ve araca bağlanır bağlanmaz değilse asistana gider. */
