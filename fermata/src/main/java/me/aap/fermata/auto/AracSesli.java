@@ -31,6 +31,12 @@ public final class AracSesli {
 	private static final Pattern EVE = Pattern.compile("^(eve|evime|ev) (götür|git|gidelim|dön|dönelim|yol tarifi|rota)$");
 	private static final Pattern YAKIN = Pattern.compile("^(?:en )?yakın(?:daki)? (.+?)(?: (?:nerede|bul|göster|ara|neresi|var mı))?$");
 	private static final Pattern GOTUR = Pattern.compile("^(.+?) (götür|git|gidelim|yol tarifi|rota|rota oluştur|navigasyon|yol tarifi ver)$");
+	/* "Bolu-İzmir arası rota", "Bolu ile İzmir arasında yol tarifi" -> varış ikinci yer */
+	private static final Pattern ARASI = Pattern.compile("^(.+?)\\s*(?:-|–| ile | ve )\\s*(.+?) aras[ıi](?:nda|na)? (?:rota|yol tarifi|yol|navigasyon)$");
+	/* "Bolu'dan İzmir'e rota", "Bolu'dan İzmir'e götür" */
+	private static final Pattern DAN_YE = Pattern.compile("^(.+?)'?(?:dan|den|tan|ten) (.+?) (?:rota|yol tarifi|götür|git|gidelim|navigasyon)$");
+	/* Nazik sonlar: "... rota oluşturur musun", "... yol tarifi verir misin", "lütfen" */
+	private static final Pattern NAZIK = Pattern.compile("(?:\\s+(?:lütfen|hadi|bana))*(?:\\s+(?:oluştur|oluşturur|oluştursana|oluşturabilir|çiz|çizer|yap|yapar|yapabilir|aç|açar|ver|verir|verebilir|göster|gösterir|başlat|başlatır)(?:\\s*m[ıiuü](?:s[ıiuü]n)?)?)?(?:\\s+lütfen)?$");
 	private static final Pattern NAV_BAS = Pattern.compile("^(?:navigasyon|yol tarifi|rota) (.+)$");
 
 	private AracSesli() {
@@ -99,9 +105,22 @@ public final class AracSesli {
 				return true;
 			}
 		}
-		m = GOTUR.matcher(c);
+		String n = NAZIK.matcher(c).replaceFirst("").trim();
+		m = ARASI.matcher(n);
+		boolean ara = m.matches();
+		if (!ara) m = DAN_YE.matcher(n);
+		if (ara || m.matches()) {
+			String yer = yerAdi(m.group(2), !ara);
+			if (!yer.isEmpty()) {
+				android.util.Log.w("AracTani", "sesli: rota -> " + yer);
+				harita(a, "git:" + yer);
+				soyle(a, Asistan.sec("rota", "Tamam, rotanı açıyorum.", "Haritayı açıyorum."));
+				return true;
+			}
+		}
+		m = GOTUR.matcher(n);
 		boolean yonelme = m.matches();
-		if (!yonelme) m = NAV_BAS.matcher(c);
+		if (!yonelme) m = NAV_BAS.matcher(n);
 		if (m.matches()) {
 			String yer = yerAdi(m.group(1), yonelme);
 			if (!yer.isEmpty()) {

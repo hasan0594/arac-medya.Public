@@ -672,7 +672,7 @@ public final class Asistan {
 		new Thread(() -> {
 			String cevap = null, hata = null;
 			String ozel = prefs(c).getString("model", "").trim();
-			String[] modeller = ozel.isEmpty() ? new String[]{"gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-lite", "gemini-flash-lite-latest"} : new String[]{ozel};
+			String[] modeller = ozel.isEmpty() ? new String[]{"gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"} : new String[]{ozel};
 			outer:
 			for (String model : modeller) {
 				for (int deneme = 0; deneme < 2; deneme++) {
@@ -738,7 +738,8 @@ public final class Asistan {
 				+ model + ":generateContent").openConnection();
 		h2.setRequestMethod("POST");
 		h2.setConnectTimeout(10000);
-		h2.setReadTimeout(25000);
+		// Hızlı model önce; yavaş "düşünen" model sürücüyü bekletmesin
+		h2.setReadTimeout(model.contains("lite") ? 12000 : 15000);
 		h2.setDoOutput(true);
 		h2.setRequestProperty("Content-Type", "application/json; charset=utf-8");
 		h2.setRequestProperty("x-goog-api-key", key);
