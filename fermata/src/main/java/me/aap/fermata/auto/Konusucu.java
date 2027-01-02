@@ -109,7 +109,8 @@ public final class Konusucu {
 	public static void ayarUygula(Context c) {
 		if (tts == null) return;
 		android.content.SharedPreferences p = c.getSharedPreferences("arac_asistan", Context.MODE_PRIVATE);
-		tts.setSpeechRate(p.getFloat("hiz", 1f));
+		// Biraz daha yavaş ve yumuşak (ayarda hız seçilmişse o geçerli)
+		tts.setSpeechRate(p.getFloat("hiz", 0.93f));
 		// Doğal ses (Hale, kadın) açıksa telefon sesi de kadın olsun: eski seçimi bir kez sıfırla
 		if (DogalSes.acik(c) && !p.getBoolean("kadinSesGecis1", false)) {
 			p.edit().putBoolean("kadinSesGecis1", true).remove("ses").apply();

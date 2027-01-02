@@ -720,6 +720,9 @@ public final class Asistan {
 		StringBuilder sys = new StringBuilder();
 		sys.append("Sen arabadaki sürücüye yardım eden Türkçe sesli asistansın. Adın ").append(ad(c)).append(". ");
 		sys.append("Cevabın sesli okunacak: en fazla üç kısa cümle kur; madde işareti, emoji, tablo ya da işaretleme kullanma. ");
+		sys.append("Sıcak, kibar ve nazik konuş: samimi ama saygılı ol, sürücüye 'sen' diye hitap et. "
+				+ "Uygun yerde 'tabii', 'memnuniyetle', 'hemen bakayım' gibi yumuşak ifadeler kullan; asla sert, kuru ya da emir verir gibi konuşma. "
+				+ "Bir şeyi yapamıyorsan ya da bilmiyorsan bunu kibarca söyle ve özür dile. ");
 		sys.append("Sürücünün dikkatini dağıtacak uzun açıklamalardan kaçın. Bilmediğin bir şeyi uydurma. ");
 		sys.append(String.format(TR, "Şu an %1$td.%1$tm.%1$tY, saat %1$tH:%1$tM. ", t));
 		String isim = c.getSharedPreferences("arac_surus", Context.MODE_PRIVATE).getString("isim", "");
