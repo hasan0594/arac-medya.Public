@@ -43,6 +43,26 @@ public final class Asistan {
 
 	/** Uygulamanın bilinen komutu işleyen kısmı (MainActivityDelegate.sesliKomutIsle). true: anlaşıldı. */
 	public static volatile java.util.function.Predicate<String> komutIsleyici;
+	/** Ekrandaki konuşma görseli: (durum, metin). durum: karsila, dinliyor, kismi, dusunuyor, konusuyor, kapat */
+	public static volatile java.util.function.BiConsumer<String, String> gorselDinleyici;
+	/** Mikrofon ses seviyesi 0..1 (konuşma görseli için). */
+	public static volatile java.util.function.DoubleConsumer seviyeDinleyici;
+
+	static void gorsel(String durum, String metin) {
+		java.util.function.BiConsumer<String, String> g = gorselDinleyici;
+		if (g == null) return;
+		ANA.post(() -> {
+			try {
+				g.accept(durum, (metin == null) ? "" : metin);
+			} catch (Throwable ignore) {
+			}
+		});
+	}
+
+	static void seviye(float rmsdB) {
+		java.util.function.DoubleConsumer d = seviyeDinleyici;
+		if (d != null) d.accept(Math.max(0, Math.min(1, (rmsdB + 2) / 12.0)));
+	}
 	/** komutIsleyici araba ekranından mı geldi (telefon ekranı onu ezmesin). */
 	public static volatile boolean arabaIsleyici;
 
@@ -506,11 +526,13 @@ public final class Asistan {
 			return;
 		}
 		String kar = karsilama();
+		gorsel("karsila", ad(c));
 		// karşılama bitince dinle (konuşmayı mikrofon duymasın). İnternet varsa Google'ın Türkçe tanıması
 		// (uzun komutları çok daha doğru anlar), yoksa çevrimdışı model.
-		Konusucu.soyle(c, kar, () -> ANA.postDelayed(() -> komutDinle(c, new CevrimdisiSes.Dinleyici() {
+		Konusucu.soyle(c, kar, () -> ANA.postDelayed(() -> { gorsel("dinliyor", ad(c)); komutDinle(c, new CevrimdisiSes.Dinleyici() {
 			@Override
 			public void kismi(String metin) {
+				gorsel("kismi", metin);
 			}
 
 			@Override
@@ -528,11 +550,12 @@ public final class Asistan {
 				}
 				isle(c, metin);
 			}
-		}), 250), 4000);
+		}); }, 250), 4000);
 	}
 
 	private static void bitti(Context c, long gecikme) {
 		mesgul = false;
+		ANA.postDelayed(() -> { if (!mesgul) gorsel("kapat", ""); }, Math.min(gecikme, 6000));
 		if (calisiyor) dinlemeyeDon(Math.max(gecikme, 1500));
 	}
 
@@ -540,6 +563,7 @@ public final class Asistan {
 
 	/** Komutu işler: hafıza, bilinen komutlar, sonra yapay zekâ. */
 	public static void isle(Context c, String metin) {
+		gorsel("dusunuyor", metin);
 		olay("duydu: " + ((metin == null) ? "-" : metin));
 		String m = metin.trim(), k = m.toLowerCase(TR);
 		android.util.Log.w("AracTani", "asistan komut: " + m);
@@ -833,6 +857,7 @@ public final class Asistan {
 	/* ---------------- yardımcılar ---------------- */
 
 	private static void soyle(Context c, String t) {
+		gorsel("konusuyor", t);
 		Konusucu.soyle(c, t);
 	}
 

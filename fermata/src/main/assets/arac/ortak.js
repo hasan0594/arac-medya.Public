@@ -242,6 +242,13 @@ window.sesDurum = function (o) {
   }
 };
 
+/* Asistan konuşma görseli */
+(function () {
+  if (window.top !== window || document.querySelector('script[src="asistan-gorsel.js"]')) return;
+  const yukle = () => { const s = document.createElement("script"); s.src = "asistan-gorsel.js"; document.head.appendChild(s); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", yukle); else yukle();
+})();
+
 /* Araç Medya klavyesi (araba ekranında Türkçe ekran klavyesi) */
 (function () {
   if (document.querySelector('script[src="klavye.js"]')) return;

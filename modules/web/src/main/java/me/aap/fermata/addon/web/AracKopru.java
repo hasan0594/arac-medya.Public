@@ -111,6 +111,7 @@ class AracKopru {
 		synchronized (HEPSI) {
 			HEPSI.removeIf(r -> r.get() == null);
 			HEPSI.add(new java.lang.ref.WeakReference<>(this));
+			gorselBagla();
 		}
 		me.aap.fermata.auto.YtKaynak.oynatici = OYNATICI;
 		ArkaKoltuk.ayaraGore(ctx);
@@ -142,6 +143,38 @@ class AracKopru {
 		App.get().run(t);
 		FutureSupplier<T> f = t.get(10, TimeUnit.SECONDS);
 		return (f == null) ? null : f.get(sn, TimeUnit.SECONDS);
+	}
+
+	/** Asistanın konuşma görselini açık olan tüm sayfalara iletir (sayfa yalnızca en üstte gösterir). */
+	private static long sonSeviye;
+
+	private static void gorselBagla() {
+		me.aap.fermata.auto.Asistan.gorselDinleyici = (d, m) -> {
+			String j = "{\"d\":" + JSONObject.quote(d) + ",\"m\":" + JSONObject.quote(m) + "}";
+			for (AracKopru k : hepsi()) k.js("window.asistanGorsel&&asistanGorsel(" + j + ")");
+		};
+		me.aap.fermata.auto.Asistan.seviyeDinleyici = v -> {
+			long t = android.os.SystemClock.uptimeMillis();
+			if (t - sonSeviye < 45) return;
+			sonSeviye = t;
+			String j = String.format(java.util.Locale.US, "window.asistanSeviye&&asistanSeviye(%.2f)", v);
+			for (AracKopru k : hepsi()) k.js(j);
+		};
+	}
+
+	private static java.util.List<AracKopru> hepsi() {
+		java.util.List<AracKopru> l = new java.util.ArrayList<>();
+		synchronized (HEPSI) {
+			for (java.lang.ref.WeakReference<AracKopru> r : HEPSI) {
+				AracKopru k = r.get();
+				if (k != null) l.add(k);
+			}
+		}
+		return l;
+	}
+
+	private void js(String kod) {
+		web.post(() -> web.evaluateJavascript(kod, null));
 	}
 
 	private void cevap(String cb, String json) {
@@ -1608,7 +1641,6 @@ class AracKopru {
 					case "ana" -> a.showFragment(R.id.ana_ekran_fragment);
 					case "ses" -> {
 						if (!"yt".equals(ek) && me.aap.fermata.auto.Asistan.acik(ctx)) {
-							cevap("sesDurum", "{\"d\":\"tamam\",\"m\":" + JSONObject.quote(me.aap.fermata.auto.Asistan.ad(ctx) + " dinliyor") + "}");
 							me.aap.fermata.auto.Asistan.uyandir(ctx);
 							return;
 						}

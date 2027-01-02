@@ -75,6 +75,7 @@ final class GoogleDinle {
 
 			@Override
 			public void onRmsChanged(float rmsdB) {
+				Asistan.seviye(rmsdB);
 			}
 
 			@Override

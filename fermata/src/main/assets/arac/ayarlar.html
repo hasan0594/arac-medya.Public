@@ -119,6 +119,7 @@
       <div class="satir"><div class="y"><p class="b">Sesli asistan</p><p class="a" id="asDurum">🎤 düğmesine dokun ya da direksiyon tuşunu kullan; asistan karşılar ve komutu dinler</p></div><button class="anahtar" type="button" role="switch" aria-checked="false" aria-label="Sesli asistan" id="asAcik"><span></span></button></div>
       <div class="satir" style="flex-wrap:wrap"><div class="y"><p class="b">Direksiyon tuşuyla çağır</p><p class="a">Asistanı açan direksiyon tuşu. "2 kez Sonraki": Sonraki'ye hızlıca iki kez bas (tek basış yine şarkı geçer)</p></div><div class="seg" id="asTus"><button type="button" data-d="kapali">Kapalı</button><button type="button" data-d="cift">2 kez Sonraki</button><button type="button" data-d="sonraki">Sonraki</button><button type="button" data-d="onceki">Önceki</button><button type="button" data-d="ozel" id="asTusOzel">Tanıtılan</button></div></div>
       <div class="satir" style="flex-wrap:wrap"><div class="y"><p class="b">Tuşu tanıt</p><p class="a" id="asTanitNot">Direksiyondaki istediğin tuşu asistana ata: "Tanıt"a dokun, sonra 15 saniye içinde o tuşa bir kez bas</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" id="asTusSayi"><button type="button" data-d="tek">Bir kez</button><button type="button" data-d="cift">İki kez</button></div><button class="dg" type="button" id="asTanit">Tanıt</button></div></div>
+      <div class="satir" style="flex-wrap:wrap"><div class="y"><p class="b">Asistan görünümü</p><p class="a">Asistan açılınca ekranın altında sesine göre canlanan görsel</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" id="asGorselSec"><button type="button" data-d="kure">Küre</button><button type="button" data-d="dalga">Dalga</button><button type="button" data-d="cubuk">Çubuklar</button></div><button class="dg" type="button" id="asGorselDene">Göster</button></div></div>
       <div class="satir"><div class="y"><p class="b">Adıyla uyanma</p><p class="a">Açıkken adıyla seslenince de uyanır. Mikrofon sürekli dinler; gürültüde yanlış duyabilir ve pili biraz daha fazla kullanır</p></div><button class="anahtar" type="button" role="switch" aria-checked="false" aria-label="Adıyla uyanma" id="asKelime"><span></span></button></div>
       <div class="satir" style="flex-wrap:wrap"><div class="y"><p class="b">Asistanın adı</p><p class="a">Bu adla seslen. Kısa ve yaygın bir ad seç (ör. Mehmet, Ayşe, Kaptan)</p></div><div style="display:flex;gap:8px;flex:1;min-width:220px"><input id="asAd" maxlength="20" style="font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--cizgi,#333);background:var(--kart2,#1a1a1a);color:inherit;min-width:0;flex:1" placeholder="Asistan"><button class="dg" type="button" id="asAdKaydet">Kaydet</button></div></div>
       <div class="satir" style="flex-wrap:wrap"><div class="y"><p class="b">Yapay zekâ anahtarı</p><p class="a" id="asAnahtarNot">İsteğe bağlı: Google Gemini anahtarı (AIza…). Bilmediği soruları yapay zekâya sorar; soru Google'a gönderilir. Ücretsiz anahtar: aistudio.google.com/apikey</p></div><div style="display:flex;gap:8px;flex:1;min-width:220px"><input id="asAnahtar" type="password" autocomplete="off" style="font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--cizgi,#333);background:var(--kart2,#1a1a1a);color:inherit;min-width:0;flex:1" placeholder="AIza…"><button class="dg" type="button" id="asAnahtarKaydet">Kaydet</button></div></div>
@@ -314,7 +315,7 @@ document.getElementById("yYukle").onclick = () => {
     ["YouTube", "Kalite, hız, sonraki video, reklamsız", "▶️", "#ff3b3b", ["Video kalitesi", "Oynatma hızı", "Bitince sonraki video", "Reklamsız oynatma"]],
     ["Ana ekran", "Kartlar, favoriler, TV ve radyo listeleri", "🏠", "#f0a020", ["Kartları kullanıma göre sırala", "Favoriler", "IPTV listem", "Türk Radyoları"]],
     ["Sürüş uyarıları", "Radar/EDS, yol çalışması, hız sınırı", "📡", "#22b8cf", ["Radar ve EDS uyarıları", "Yol çalışması uyarıları", "Hız sınırı uyarısı", "Varınca sesli karşılama", "Sürüş tarzı yorumları"]],
-    ["Asistan", "Direksiyon tuşu, adıyla uyanma, yapay zekâ, ses ve hafıza", "🎤", "#e0564a", ["Sesli asistan", "Direksiyon tuşuyla çağır", "Tuşu tanıt", "Adıyla uyanma", "Asistanın adı", "Doğal ses", "Yapay zekâ anahtarı", "Asistanın sesi", "Asistan hafızası", "Asistanı dene", "Sesli komut", "İnternetsiz ses tanıma"]],
+    ["Asistan", "Direksiyon tuşu, adıyla uyanma, yapay zekâ, ses ve hafıza", "🎤", "#e0564a", ["Sesli asistan", "Direksiyon tuşuyla çağır", "Tuşu tanıt", "Asistan görünümü", "Adıyla uyanma", "Asistanın adı", "Doğal ses", "Yapay zekâ anahtarı", "Asistanın sesi", "Asistan hafızası", "Asistanı dene", "Sesli komut", "İnternetsiz ses tanıma"]],
     ["Android Auto", "Gizli ekran, telefon karartma, kilit ve izinler", "🚗", "#20b07a", ["Bölünmüş ekranda gizli ekran", "Gizli ekranda ilk açılan", "Gizli ekranda yazı", "Araç Medya klavyesi", "Direksiyon tuş testi", "Ayrı ayna uygulaması", "Shizuku'yu yeniden başlat", "Gizli ekran türü", "Araca bağlanınca uygulamayı aç", "Telefon ekranını karart", "Ekran yansıtma", "Shizuku (kilitliyken çalışma)", "Telefon kilidi", "Konum izni"]],
     ["Sistem", "Güncelleme, yedek, Fermata ayarları", "⚙️", "#6b7280", ["Güncelleme", "Yedekle", "Fermata ayarları", "Tanılama raporu"]],
     ["Onarma ekranı", "Uygulama arabada görünmüyorsa", "🛠️", "#14a3c7", ["Arabada görünürlük", "Görünürlüğü test et", "Bilgisayarla onar"]],
@@ -537,6 +538,24 @@ document.getElementById("syDugme").onclick = () => {
   const g = () => document.querySelectorAll("#kadranStil button").forEach((b) => b.classList.toggle("secili", b.dataset.d === depoOku("kadranStil", "neon")));
   document.querySelectorAll("#kadranStil button").forEach((b) => b.onclick = () => { depoYaz("kadranStil", b.dataset.d); g(); });
   g();
+})();
+
+/* Asistan görünümü (asistan-gorsel.js localStorage "asistanGorsel"i okur) */
+(function () {
+  const sec = document.getElementById("asGorselSec"); if (!sec) return;
+  const oku = () => { try { return localStorage.getItem("asistanGorsel") || "kure"; } catch (e) { return "kure"; } };
+  const goster = () => sec.querySelectorAll("button").forEach((b) => b.classList.toggle("secili", b.dataset.d === oku()));
+  const dene = () => {
+    if (!window.asistanGorsel) return;
+    asistanGorsel({ d: "dinliyor", m: "Asistan" });
+    setTimeout(() => asistanGorsel({ d: "kismi", m: "Bolu'dan İzmir'e rota" }), 900);
+    setTimeout(() => asistanGorsel({ d: "dusunuyor", m: "Bolu'dan İzmir'e rota oluşturur musun" }), 2200);
+    setTimeout(() => asistanGorsel({ d: "konusuyor", m: "Tabii, rotanı hemen açıyorum." }), 3400);
+    setTimeout(() => asistanGorsel({ d: "kapat" }), 6000);
+  };
+  sec.querySelectorAll("button").forEach((b) => b.onclick = () => { try { localStorage.setItem("asistanGorsel", b.dataset.d); } catch (e) {} goster(); dene(); });
+  document.getElementById("asGorselDene").onclick = dene;
+  goster();
 })();
 
 /* Gösterge düzeni (duzen.js localStorage "gostergeDuzen"i okur) */
